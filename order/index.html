@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Seal &amp; Scroll · Your wedding details</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EFEDE9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,200;0,300;1,200;1,300&family=Outfit:wght@300;400;500&family=Syne:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main>
+<div class="wrap page-hd" style="padding-bottom:12px">
+  <p class="kick" id="thanks">Thank you for booking</p>
+  <h1>Your wedding, <em>in your words</em></h1>
+  <p class="lead">This is everything we need to make your site. It takes about 20 minutes. Anything you don’t have yet, leave blank and email it to us later.</p>
+</div>
+
+<div class="wrap" style="padding-bottom:60px">
+<form class="order" id="order" novalidate>
+
+  <div class="ostep">
+    <h2><small>1 · You</small>Your plan and contact</h2>
+    <fieldset class="field"><legend>Plan</legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="plan" value="dfy" checked><span><b>Done For You</b><span class="r" data-price="dfy">$199</span></span></label>
+        <label class="choice"><input type="radio" name="plan" value="sig"><span><b>Signature</b><span class="r" data-price="sig">$349</span></span></label>
+        <label class="choice"><input type="radio" name="plan" value="cus"><span><b>The Atelier · Custom</b><span class="r" data-price="cus">$799</span></span></label>
+      </div>
+    </fieldset>
+    <label class="check" id="seatAdd"><input type="checkbox" name="addonSeating" value="yes"><span>Add the seating chart ($49): guests type their name and see their table</span></label>
+    <div class="grid2">
+      <label class="field"><span>Email you paid with *</span><input type="email" name="email" required autocomplete="email"></label>
+      <label class="field"><span>WhatsApp or phone</span><input type="text" name="phone" autocomplete="tel" inputmode="tel"></label>
+    </div>
+  </div>
+
+  <div class="ostep">
+    <h2><small>2 · The couple</small>Names as they should appear</h2>
+    <div class="grid2">
+      <label class="field"><span>First partner’s name *</span><input type="text" name="name1" required placeholder="Isabelle"></label>
+      <label class="field"><span>Second partner’s name *</span><input type="text" name="name2" required placeholder="Julian"></label>
+    </div>
+    <label class="field"><span>Families or hosts line (optional)</span><input type="text" name="hosts" placeholder="Together with their families"></label>
+  </div>
+
+  <div class="ostep">
+    <h2><small>3 · The day</small>Date, venue and dress code</h2>
+    <div class="grid2">
+      <label class="field"><span>Wedding date *</span><input type="date" name="date" required></label>
+      <label class="field"><span>RSVP by</span><input type="date" name="rsvpBy"></label>
+      <label class="field"><span>Venue name *</span><input type="text" name="venue" required placeholder="Villa Medici"></label>
+      <label class="field"><span>Venue address or Google Maps link</span><input type="text" name="venueAddress" placeholder="Fiesole, Tuscany, Italy"></label>
+    </div>
+    <label class="field"><span>Dress code</span><input type="text" name="dress" placeholder="Black tie, garden-friendly shoes"></label>
+    <fieldset class="field"><legend>Languages for your guests</legend>
+      <small id="langNote"></small>
+      <div class="choices two" id="langs">
+        <label class="choice"><input type="checkbox" name="lang" value="English" checked><span>English</span></label>
+        <label class="choice"><input type="checkbox" name="lang" value="Italian"><span>Italian</span></label>
+        <label class="choice"><input type="checkbox" name="lang" value="French"><span>French</span></label>
+        <label class="choice"><input type="checkbox" name="lang" value="Spanish"><span>Spanish</span></label>
+        <label class="choice"><input type="checkbox" name="lang" value="German"><span>German</span></label>
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="ostep">
+    <h2><small>4 · Schedule</small>The day, hour by hour</h2>
+    <div class="rows" id="sched"></div>
+    <button type="button" class="add" data-add="sched">+ Add a moment</button>
+  </div>
+
+  <div class="ostep sig-only">
+    <h2><small>5 · Events · Signature</small>Other events and meals</h2>
+    <p class="note" style="margin:0">Each event gets its own RSVP. List the meal choices for any event with a dinner, and we’ll add them as options.</p>
+    <div class="rows" id="events"></div>
+    <button type="button" class="add" data-add="events">+ Add an event</button>
+    <label class="field"><span>Guest groups and what they’re invited to</span><textarea name="groups" placeholder="Family: welcome dinner, wedding, brunch&#10;Friends: wedding only"></textarea><small>We make one link for each group.</small></label>
+  </div>
+
+  <div class="ostep">
+    <h2><small>6 · Your story</small>How you met</h2>
+    <label class="field"><span>A few lines, in your voice</span><textarea name="story" placeholder="We met at a friend’s wedding in Lisbon, both hiding from the dance floor…"></textarea></label>
+    <label class="field"><span>Song for the site (optional)</span><input type="text" name="song" placeholder="Or leave blank for our music-box waltz"><small>We use a licensed or royalty-free version.</small></label>
+  </div>
+
+  <div class="ostep">
+    <h2><small>7 · Photos</small>Your favourite pictures</h2>
+    <p style="margin:0;color:var(--mute)">We shrink them for fast loading. Choose up to <b id="maxPh">6</b> for the gallery.</p>
+    <label class="field"><span>Main photo of you both</span><input type="file" name="hero" accept="image/*"></label>
+    <div class="thumbs" data-for="hero"></div>
+    <label class="field"><span>Gallery photos</span><input type="file" name="gallery" accept="image/*" multiple></label>
+    <div class="thumbs" data-for="gallery"></div>
+    <label class="check"><input type="checkbox" name="photoRights" value="yes" required><span>We own these photos or have the photographer’s permission to use them on our site. *</span></label>
+  </div>
+
+  <div class="ostep">
+    <h2><small>8 · Travel</small>Hotels, getting there and gifts</h2>
+    <div class="rows" id="hotels"></div>
+    <button type="button" class="add" data-add="hotels">+ Add a hotel</button>
+    <label class="field"><span>Getting there</span><textarea name="transport" placeholder="Nearest airport, shuttle times, parking…"></textarea></label>
+    <label class="field"><span>Gifts note</span><textarea name="gifts" placeholder="Your presence is the gift. If you’d like, a contribution to our honeymoon…"></textarea></label>
+    <label class="field"><span>Anything else we should know</span><textarea name="notes"></textarea></label>
+  </div>
+
+  <div class="sendbar">
+    <p id="status" aria-live="polite">We’ll email your private preview within 5–7 working days.</p>
+    <button class="btn" type="submit" id="send">Send my details</button>
+  </div>
+</form>
+<div class="done order" id="done" hidden>
+  <p class="kick">Received</p><h2>Thank you, <em id="doneNames"></em></h2>
+  <p class="lead" style="margin:0 auto">We’ve got everything. Your private preview link will arrive by email within 5–7 working days, and you can ask for changes until it’s just right.</p>
+  <a class="btn ghost" href="/">Back to the home page</a>
+</div>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="/assets/site.js"></script>
+<script>
+const form = document.getElementById('order'), status = document.getElementById('status')
+const ROW = {
+  sched: () => `<div class="rowx"><input type="time" aria-label="Time" data-k="time"><input type="text" placeholder="Ceremony" aria-label="What" data-k="what"><input type="text" placeholder="The chapel" aria-label="Where" data-k="where"><button type="button" aria-label="Remove">×</button></div>`,
+  events: () => `<div class="rowx"><input type="date" aria-label="Date" data-k="date"><input type="text" placeholder="Welcome dinner, 7pm" aria-label="Event and time" data-k="event"><input type="text" placeholder="Meals: fish, beef, vegetarian" aria-label="Meal choices" data-k="meals"><button type="button" aria-label="Remove">×</button></div>`,
+  hotels: () => `<div class="rowx"><input type="text" placeholder="Hotel" aria-label="Hotel name" data-k="name"><input type="text" placeholder="Website or Maps link" aria-label="Hotel link" data-k="link"><input type="text" placeholder="Code, distance…" aria-label="Notes" data-k="note"><button type="button" aria-label="Remove">×</button></div>`
+}
+function addRow(id) { document.getElementById(id).insertAdjacentHTML('beforeend', ROW[id]()) }
+form.addEventListener('click', e => {
+  if (e.target.dataset.add) addRow(e.target.dataset.add)
+  if (e.target.matches('.rowx button')) e.target.parentElement.remove()
+})
+;[['sched', 3], ['events', 1], ['hotels', 1]].forEach(([id, n]) => { for (let k = 0; k < n; k++) addRow(id) })
+const rows = id => [...document.querySelectorAll('#' + id + ' .rowx')].map(r => Object.fromEntries([...r.querySelectorAll('input')].map(i => [i.dataset.k, i.value.trim()]))).filter(o => Object.values(o).some(Boolean))
+
+// plan shapes the form
+const want = new URLSearchParams(location.search).get('plan')
+if (CONFIG.plans[want]) form.plan.value = want
+else document.getElementById('thanks').textContent = 'Your details'
+function plan() {
+  const k = form.plan.value, p = CONFIG.plans[k]
+  document.querySelectorAll('.sig-only').forEach(n => { n.hidden = k === 'dfy' })
+  document.getElementById('seatAdd').hidden = k !== 'dfy'
+  document.getElementById('maxPh').textContent = p.photos
+  document.getElementById('langNote').textContent = `Your plan includes ${p.languages}. Extra languages are $39 each.`
+}
+form.addEventListener('change', e => { if (e.target.name === 'plan') plan() })
+plan()
+
+// photos: shrink in the browser to about 1600px JPEG
+const photos = { hero: [], gallery: [] }
+function shrink(file) {
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file), img = new Image()
+    img.onload = () => {
+      const s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas')
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s)
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url)
+      ok({ name: file.name, data: c.toDataURL('image/jpeg', 0.82) })
+    }
+    img.onerror = () => no(new Error('Could not read ' + file.name)); img.src = url
+  })
+}
+form.querySelectorAll('input[type=file]').forEach(inp => inp.addEventListener('change', async () => {
+  const slot = inp.name, max = slot === 'hero' ? 1 : CONFIG.plans[form.plan.value].photos
+  const files = [...inp.files].slice(0, max)
+  if (inp.files.length > max) status.textContent = `We kept the first ${max} photos for your plan.`
+  try { photos[slot] = await Promise.all(files.map(shrink)) } catch (err) { status.textContent = err.message }
+  document.querySelector(`.thumbs[data-for=${slot}]`).innerHTML = photos[slot].map(p => `<img src="${p.data}" alt="">`).join('')
+}))
+
+form.addEventListener('submit', async e => {
+  e.preventDefault()
+  if (!form.reportValidity()) return
+  const fd = new FormData(form), k = fd.get('plan')
+  const langs = fd.getAll('lang')
+  const orderId = new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7)
+  const order = { type: 'order', orderId, planName: CONFIG.plans[k].name, languages: langs.join(', '),
+    schedule: JSON.stringify(rows('sched')), events: k === 'dfy' ? '' : JSON.stringify(rows('events')), hotels: JSON.stringify(rows('hotels')),
+    photoCount: photos.hero.length + photos.gallery.length }
+  for (const [key, v] of fd) if (!(v instanceof File) && key !== 'lang') order[key] = v
+  if (k === 'dfy') delete order.groups
+  const btn = document.getElementById('send'); btn.disabled = true
+  if (!CONFIG.studio) {
+    status.textContent = 'Preview only: this form starts sending once the studio email is connected.'
+    console.log('Order preview', order); btn.disabled = false; return
+  }
+  try {
+    const all = [...photos.hero.map(p => ['hero', p]), ...photos.gallery.map((p, n) => ['gallery-' + (n + 1), p])]
+    for (const [n, [slot, p]] of all.entries()) {
+      status.textContent = `Uploading photo ${n + 1} of ${all.length}…`
+      await sendStudio({ type: 'photo', orderId, slot, name: p.name, data: p.data.split(',')[1] })
+    }
+    status.textContent = 'Sending your details…'
+    await sendStudio(order)
+    form.hidden = true
+    document.getElementById('doneNames').textContent = order.name1 + ' & ' + order.name2
+    document.getElementById('done').hidden = false; scrollTo({ top: 0 })
+  } catch (err) {
+    status.textContent = 'Something didn’t send. Check your connection and press Send again; nothing is lost.'; btn.disabled = false
+  }
+})
+</script>
+</body>
+</html>

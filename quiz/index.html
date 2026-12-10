@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Seal &amp; Scroll · Find your scene</title>
+<meta name="description" content="Six quick questions about your venue, mood and guests, and we match you with your painted invitation scene and the plan that fits.">
+<meta property="og:image" content="/assets/s-gates.webp">
+<meta name="theme-color" content="#EFEDE9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,200;0,300;1,200;1,300&family=Outfit:wght@300;400;500&family=Syne:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main>
+<section style="padding-top:clamp(40px,7vw,80px)"><div class="wrap">
+  <div class="quiz" id="quiz">
+    <div class="qprog" aria-hidden="true"><i id="bar"></i></div>
+    <p class="kick" id="count" aria-live="polite"></p>
+
+    <div class="qstep" data-q="where"><h2>Where are you <em>getting married?</em></h2><div class="choices">
+      <label class="choice"><input type="radio" name="where" value="villa"><span>A villa, château or countryside estate</span></label>
+      <label class="choice"><input type="radio" name="where" value="beach"><span>On a beach or an island</span></label>
+      <label class="choice"><input type="radio" name="where" value="city"><span>A city hotel or a grand ballroom</span></label>
+      <label class="choice"><input type="radio" name="where" value="garden"><span>A garden, vineyard or barn</span></label>
+      <label class="choice"><input type="radio" name="where" value="own"><span>I want my exact venue painted</span></label>
+      <label class="choice"><input type="radio" name="where" value="unsure"><span>We haven’t decided yet</span></label>
+    </div></div>
+
+    <div class="qstep" data-q="mood"><h2>Which feels <em>most like you?</em></h2><div class="choices">
+      <label class="choice"><input type="radio" name="mood" value="royal"><span>Old-world romance, a little bit royal</span></label>
+      <label class="choice"><input type="radio" name="mood" value="breezy"><span>Barefoot, breezy and sun-kissed</span></label>
+      <label class="choice"><input type="radio" name="mood" value="modern"><span>Quiet, modern and elegant</span></label>
+      <label class="choice"><input type="radio" name="mood" value="whimsy"><span>Garden whimsy and wildflowers</span></label>
+    </div></div>
+
+    <div class="qstep" data-q="season"><h2>When is <em>the day?</em></h2><div class="choices two">
+      <label class="choice"><input type="radio" name="season" value="spring"><span>Spring</span></label>
+      <label class="choice"><input type="radio" name="season" value="summer"><span>Summer</span></label>
+      <label class="choice"><input type="radio" name="season" value="autumn"><span>Autumn</span></label>
+      <label class="choice"><input type="radio" name="season" value="winter"><span>Winter</span></label>
+    </div></div>
+
+    <div class="qstep" data-q="guests"><h2>How many <em>guests?</em></h2><div class="choices two">
+      <label class="choice"><input type="radio" name="guests" value="50"><span>Under 50</span></label>
+      <label class="choice"><input type="radio" name="guests" value="120"><span>50 to 120</span></label>
+      <label class="choice"><input type="radio" name="guests" value="200"><span>120 to 200</span></label>
+      <label class="choice"><input type="radio" name="guests" value="201"><span>Over 200</span></label>
+    </div></div>
+
+    <div class="qstep" data-q="events"><h2>How many <em>events?</em></h2><p class="lead" style="font-size:20px">Welcome drinks, rehearsal dinner, the wedding, a brunch the next day…</p><div class="choices">
+      <label class="choice"><input type="radio" name="events" value="1"><span>Just the wedding</span></label>
+      <label class="choice"><input type="radio" name="events" value="2"><span>Two, and not every guest comes to both</span></label>
+      <label class="choice"><input type="radio" name="events" value="3"><span>Three or more, a whole weekend</span></label>
+    </div></div>
+
+    <div class="qstep" data-q="langs"><h2>How many <em>languages</em> do your guests read?</h2><div class="choices">
+      <label class="choice"><input type="radio" name="langs" value="1"><span>Just one</span></label>
+      <label class="choice"><input type="radio" name="langs" value="2"><span>Two</span></label>
+      <label class="choice"><input type="radio" name="langs" value="3"><span>Three or more</span></label>
+    </div></div>
+
+    <div class="qstep" id="result" aria-live="polite"></div>
+
+    <div class="qnav" id="qnav"><button type="button" class="btn ghost" id="back">Back</button></div>
+  </div>
+</div></section>
+</main>
+<div id="site-footer"></div>
+<script src="/assets/site.js"></script>
+<script>
+const form = document.getElementById('quiz'), steps = [...form.querySelectorAll('.qstep[data-q]')], res = document.getElementById('result')
+const back = document.getElementById('back'), qnav = document.getElementById('qnav')
+let i = 0
+function show(n) {
+  i = n
+  steps.forEach((s, k) => s.classList.toggle('on', k === n)); res.classList.toggle('on', n === steps.length)
+  document.getElementById('bar').style.width = (n / steps.length * 100) + '%'
+  document.getElementById('count').textContent = n < steps.length ? `Question ${n + 1} of ${steps.length}` : 'Your match'
+  back.style.visibility = n === 0 ? 'hidden' : 'visible'
+  qnav.hidden = n === steps.length
+  if (n === steps.length) result()
+  const first = (n < steps.length ? steps[n] : res).querySelector('input,a,h2')
+  if (first && n > 0) first.focus({ preventScroll: true })
+  scrollTo({ top: 0, behavior: 'smooth' })
+}
+form.addEventListener('change', e => { if (e.target.type === 'radio' && i < steps.length) setTimeout(() => show(i + 1), 260) })
+back.addEventListener('click', () => show(Math.max(0, i - 1)))
+
+const SCENES = {
+  villa: { name: 'The Villa', img: '/assets/s-gates.webp', alt: 'Painted villa gates', url: '/shop/the-villa/', text: 'Gates that swing open, a cypress avenue, a ballroom and a candlelit terrace. Golden hour, a little bit royal.' },
+  mustique: { name: 'The Mustique', img: '/assets/s-doves.webp', alt: 'Doves in a painted sky', url: '/shop/#mustique', text: 'Island light, sea shells and a pearl that opens at dawn. It’s being painted now: join the list to see it first, or start with The Villa today.' },
+  atelier: { name: 'The Atelier', img: '/assets/s-sunset.webp', alt: 'A painted villa at sunset', url: '/shop/the-atelier/', text: 'Your own venue, painted from scratch: the approach, the doors, the room where you’ll dance, animated as guests scroll.' }
+}
+function result() {
+  const a = {}; form.querySelectorAll('.qstep[data-q] input:checked').forEach(r => { a[r.name] = r.value })
+  const scene = a.where === 'own' ? 'atelier' : (a.where === 'beach' || (a.where === 'unsure' && a.mood === 'breezy')) ? 'mustique' : 'villa'
+  const why = []
+  if (+a.events > 1) why.push('guest links, so each group only sees their events')
+  if (+a.langs >= 3) why.push('3 languages')
+  if (+a.guests > 120) why.push('find-your-table seating for a big guest list')
+  const plan = scene === 'atelier' ? 'cus' : why.length ? 'sig' : 'dfy'
+  const s = SCENES[scene], p = CONFIG.plans[plan]
+  const reason = plan === 'sig' ? `You’ll want ${why.length > 1 ? why.slice(0, -1).join(', ') + ' and ' + why.at(-1) : why[0]}. That’s all in Signature.` : plan === 'dfy' ? 'Everything you need is in Done For You: RSVP, music, maps and 2 languages.' : 'Everything in Signature comes with it.'
+  const cta = scene === 'villa' ? `<a class="btn" href="/shop/the-villa/?plan=${plan}">Choose The Villa · ${p.name}</a>` : scene === 'atelier' ? '<a class="btn" href="/shop/the-atelier/">Tell us about your venue</a>' : '<a class="btn" href="/shop/#mustique">Join the Mustique list</a><a class="btn ghost" href="/shop/the-villa/">See The Villa</a>'
+  res.innerHTML = `<div class="result">
+    <img src="${s.img}" alt="${s.alt}">
+    <div style="display:grid;gap:18px">
+      <p class="kick">Your scene</p><h2 tabindex="-1">${s.name.replace('The ', 'The <em>')}</em></h2>
+      <p style="margin:0">${s.text}</p>
+      <p class="note" style="margin:0"><b style="font-weight:500">Your plan: ${p.name}, ${scene === 'atelier' ? 'from ' : ''}$${p.price}.</b> ${reason}</p>
+      <div class="ctas">${cta}</div>
+      <div><p style="margin:8px 0 10px;font-size:15px;color:var(--mute)">Want your match and the founding price by email?</p>
+      <form class="capture" data-capture="quiz:${scene}:${plan}"><input type="email" name="email" placeholder="Your email" required autocomplete="email" aria-label="Your email"><button class="btn ghost" type="submit">Send it to me</button></form></div>
+      <button type="button" class="add" id="again">Start again</button>
+    </div></div>`
+  wireCapture(res)
+  document.getElementById('again').onclick = () => { form.querySelectorAll('.qstep[data-q] input').forEach(r => { r.checked = false }); show(0) }
+}
+show(0)
+</script>
+</body>
+</html>

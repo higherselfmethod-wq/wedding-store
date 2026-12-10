@@ -7,203 +7,15 @@
 <meta name="description" content="Wedding invitation websites painted like a film. Your guests scroll through a hand-painted scene to your RSVP, with music, languages, maps and guest links. Made for you, shared with one link.">
 <meta property="og:title" content="Seal &amp; Scroll · Painted wedding invitation websites">
 <meta property="og:description" content="Don’t send an invitation. Invite them in. A hand-painted scene your guests scroll through, ending at their RSVP.">
-<meta property="og:image" content="assets/s-gates.webp">
+<meta property="og:image" content="/assets/s-gates.webp">
 <meta name="theme-color" content="#EFEDE9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,200;0,300;1,200;1,300&family=Outfit:wght@300;400;500&family=Syne:wght@600;700&display=swap" rel="stylesheet">
-<style>
-/* Editorial store for the painted wedding sites. Ink on warm paper, one serif voice (Spectral),
-   a quiet sans for reading (Outfit), and spaced capitals for labels (Syne), as in the Figma file. */
-:root{--ink:#0F0D0C;--ink2:#1A1716;--mute:#5E5753;--paper:#EFEDE9;--card:#F8F6F2;--tan:#D9C7B2;--line:#D6D1CA;--wax:#8D1D3B;
-  --serif:"Spectral",Georgia,serif;--sans:"Outfit",system-ui,sans-serif;--caps:"Syne",system-ui,sans-serif;--w:1200px}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--paper);color:var(--ink);font:300 17px/1.65 var(--sans);overflow-x:clip}
-img{display:block;max-width:100%}
-a{color:inherit}
-.wrap{max-width:var(--w);margin:0 auto;padding:0 max(5vw,20px)}
-.kick{font:700 11px/1.6 var(--caps);letter-spacing:.24em;text-transform:uppercase;color:var(--mute);margin:0}
-h1,h2,h3{font-family:var(--serif);font-weight:200;line-height:1.02;margin:0;letter-spacing:-.01em}
-h2{font-size:clamp(38px,6.2vw,76px);text-wrap:balance}
-h2 em,h1 em{font-style:italic}
-.lead{font:200 clamp(20px,2.3vw,26px)/1.45 var(--serif);color:var(--ink2);margin:0;max-width:34ch;text-wrap:pretty}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 28px;border-radius:99px;background:var(--ink);color:#fff;text-decoration:none;font:500 15px/1 var(--sans);letter-spacing:.02em;border:1px solid var(--ink);cursor:pointer;transition:background .25s,color .25s}
-.btn:hover{background:#2b2522}
-.btn.ghost{background:transparent;color:var(--ink)}
-.btn.ghost:hover{background:var(--ink);color:#fff}
-.btn.light{background:#fff;color:var(--ink);border-color:#fff}
-.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
-section{padding:clamp(72px,11vw,140px) 0}
-
-/* header */
-.bar{background:var(--ink);color:#EFE9E1;text-align:center;font:500 13px/1.4 var(--sans);padding:10px 16px}
-.bar b{font-weight:500;color:var(--tan)}
-header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .3s}
-header.scrolled{border-color:var(--line)}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
-.brand{font:700 15px/1 var(--caps);letter-spacing:.32em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
-nav ul{display:flex;gap:clamp(14px,2.6vw,34px);list-style:none;margin:0;padding:0}
-nav a{font:400 14px/1 var(--sans);text-decoration:none;color:var(--mute);padding:10px 0}
-nav a:hover{color:var(--ink)}
-.hd .btn{min-height:42px;padding:0 20px;font-size:14px}
-@media (max-width:820px){nav{display:none}}
-
-/* hero */
-.hero{padding:clamp(48px,8vw,96px) 0 clamp(64px,9vw,120px)}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,6vw,80px);align-items:center}
-.hero h1{font-size:clamp(44px,6.2vw,86px);margin:18px 0 26px;text-transform:uppercase;letter-spacing:-.02em}
-.hero h1 em{text-transform:none}
-.hero .lead{margin-bottom:34px}
-.ctas{display:flex;gap:12px;flex-wrap:wrap}
-.trust{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:30px;font:400 14px/1.4 var(--sans);color:var(--mute)}
-.trust span::before{content:"✦";margin-right:8px;color:var(--tan)}
-@media (max-width:860px){.hero .wrap{grid-template-columns:1fr}.hero h1{margin-top:14px}}
-
-/* phone with the painted scenes crossfading */
-.phone{position:relative;width:min(100%,340px);aspect-ratio:9/19;margin:0 auto;border-radius:44px;padding:11px;background:#16120F;box-shadow:0 40px 80px -30px rgba(40,25,10,.55),0 0 0 1px rgba(0,0,0,.06)}
-.screen{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:#cfc3b5}
-.screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:fade 21s infinite;transform:scale(1.06)}
-.screen img:nth-child(1){animation-delay:0s}.screen img:nth-child(2){animation-delay:3.5s}.screen img:nth-child(3){animation-delay:7s}
-.screen img:nth-child(4){animation-delay:10.5s}.screen img:nth-child(5){animation-delay:14s}.screen img:nth-child(6){animation-delay:17.5s}
-@keyframes fade{0%{opacity:0;transform:scale(1.06)}4%{opacity:1}17%{opacity:1}21%{opacity:0;transform:scale(1)}100%{opacity:0}}
-.screen .pill{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:34%;height:24px;border-radius:20px;background:#16120F;z-index:2}
-.screen .cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:60px 20px 22px;background:linear-gradient(transparent,rgba(15,10,8,.55));color:#fff;text-align:center;font:700 10px/1.5 var(--caps);letter-spacing:.24em;text-transform:uppercase}
-.phone-note{text-align:center;margin:18px 0 0;font:400 14px/1.4 var(--sans);color:var(--mute)}
-.phone-note a{color:var(--ink)}
-@media (prefers-reduced-motion:reduce){.screen img:nth-child(2){opacity:1}}
-
-/* statement */
-.statement{background:var(--ink);color:#F3EEE7;text-align:center}
-.statement .kick{color:var(--tan)}
-.statement h2{max-width:16ch;margin:20px auto 28px}
-.statement p{max-width:58ch;margin:0 auto;color:#CFC8C0;font-size:18px}
-
-/* film strip */
-.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.6vw,20px);margin-top:clamp(40px,6vw,64px)}
-.strip figure{margin:0}
-.strip img{width:100%;aspect-ratio:3/4.4;object-fit:cover;border-radius:6px}
-.strip figcaption{margin-top:14px;font:200 italic 20px/1.3 var(--serif)}
-.strip figcaption small{display:block;font:700 10px/1.8 var(--caps);font-style:normal;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
-@media (max-width:760px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.sechd{display:grid;gap:18px;max-width:760px}
-
-/* collection */
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px);margin-top:clamp(40px,6vw,64px)}
-.card{background:var(--card);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
-.card .img{position:relative;aspect-ratio:4/5;overflow:hidden}
-.card .img img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s ease}
-.card:hover .img img{transform:scale(1.04)}
-.tag{position:absolute;top:14px;left:14px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:99px;padding:6px 12px;font:700 10px/1 var(--caps);letter-spacing:.2em;text-transform:uppercase}
-.card .body{padding:22px 22px 26px;display:grid;gap:10px;flex:1;align-content:start}
-.card h3{font-size:34px}
-.card p{margin:0;color:var(--mute)}
-.card .btn{margin-top:8px;justify-self:start}
-.soon img{filter:saturate(.5) brightness(1.05) blur(1px)}
-@media (max-width:860px){.cards{grid-template-columns:1fr}.card .img{aspect-ratio:16/11}}
-
-/* features */
-.feat{background:var(--card)}
-.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:clamp(40px,6vw,64px)}
-.f{background:var(--card);padding:26px 22px;display:grid;gap:8px;align-content:start}
-.f .n{font:200 italic 28px/1 var(--serif);color:var(--tan)}
-.f h3{font:500 16px/1.35 var(--sans)}
-.f p{margin:0;font-size:15px;color:var(--mute)}
-.f .t{font:700 9px/1.6 var(--caps);letter-spacing:.2em;text-transform:uppercase;color:var(--wax)}
-@media (max-width:900px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:480px){.fgrid{grid-template-columns:1fr}}
-
-/* comparison */
-.vs{width:100%;border-collapse:collapse;margin-top:clamp(36px,5vw,56px);font-size:15px}
-.vs th,.vs td{text-align:left;padding:16px 14px;border-bottom:1px solid var(--line);vertical-align:top}
-.vs thead th{font:700 10px/1.6 var(--caps);letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
-.vs thead th:last-child{color:var(--ink)}
-.vs tbody th{font-weight:500;width:26%}
-.vs td{color:var(--mute)}
-.vs td:last-child{color:var(--ink)}
-.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-@media (max-width:600px){.vs{font-size:14px}.vs th,.vs td{padding:13px 8px}.vs tbody th{width:30%}}
-
-/* pricing */
-.pricing{background:var(--ink);color:#F3EEE7}
-.pricing .kick{color:var(--tan)}
-.pricing .lead{color:#CFC8C0}
-.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,22px);margin-top:clamp(40px,6vw,64px);align-items:stretch}
-.tier{border:1px solid #3A322E;border-radius:12px;padding:30px 26px;display:flex;flex-direction:column;gap:18px;background:#16120F}
-.tier.pop{background:#F3EEE7;color:var(--ink);border-color:#F3EEE7}
-.tier .nm{font:700 11px/1.6 var(--caps);letter-spacing:.24em;text-transform:uppercase}
-.badge{align-self:flex-start;background:var(--tan);color:var(--ink);border-radius:99px;padding:5px 12px;font:700 9px/1.4 var(--caps);letter-spacing:.2em;text-transform:uppercase}
-.price{font:200 clamp(52px,6vw,68px)/1 var(--serif)}
-.price small{font:200 22px var(--serif)}
-.was{font-size:14px;opacity:.7;margin-top:-10px}
-.was s{opacity:.9}
-.tier ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px;flex:1}
-.tier li{display:flex;gap:10px}
-.tier li::before{content:"✓";flex:none;color:var(--tan)}
-.tier.pop li::before{color:var(--wax)}
-.tier .btn{width:100%}
-.tier:not(.pop) .btn{background:transparent;color:#fff;border-color:#5a504a}
-.tier:not(.pop) .btn:hover{background:#fff;color:var(--ink)}
-.addons{margin-top:28px;color:#CFC8C0;font-size:15px}
-.addons b{color:#fff;font-weight:500}
-.founding{margin-top:clamp(30px,4vw,44px);text-align:center;font:200 italic clamp(20px,2.4vw,26px)/1.4 var(--serif);color:var(--tan)}
-@media (max-width:900px){.tiers{grid-template-columns:1fr;max-width:520px}}
-
-/* how it works */
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,3vw,36px);margin-top:clamp(40px,6vw,64px);counter-reset:s}
-.step{border-top:1px solid var(--ink);padding-top:22px;display:grid;gap:10px;align-content:start}
-.step .n{font:200 italic 46px/1 var(--serif)}
-.step h3{font:500 18px/1.3 var(--sans)}
-.step p{margin:0;color:var(--mute);font-size:15px}
-@media (max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:480px){.steps{grid-template-columns:1fr}}
-
-/* banner */
-.banner{position:relative;min-height:min(78vh,720px);display:grid;place-items:center;text-align:center;color:#fff;overflow:hidden;padding:0}
-.banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.banner::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(20,12,8,.45),rgba(20,12,8,.15) 70%)}
-.banner .in{position:relative;z-index:1;padding:80px 24px;display:grid;gap:22px;justify-items:center}
-.banner h2{text-shadow:0 2px 30px rgba(0,0,0,.35);max-width:14ch}
-.banner p{margin:0;font:200 italic clamp(20px,2.4vw,26px)/1.4 var(--serif)}
-
-/* faq */
-.faq{max-width:840px}
-details{border-bottom:1px solid var(--line)}
-summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0;font:200 clamp(22px,2.4vw,28px)/1.3 var(--serif)}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font:300 26px/1 var(--sans);transition:transform .3s;flex:none}
-details[open] summary::after{transform:rotate(45deg)}
-details p{margin:0 0 24px;color:var(--mute);max-width:64ch}
-
-footer{background:var(--ink);color:#CFC8C0;padding:64px 0 40px}
-.ft{display:grid;grid-template-columns:1.4fr 1fr;gap:40px}
-.ft .brand{color:#fff;font-size:18px}
-.ft p{margin:16px 0 0;max-width:40ch;font-size:15px}
-.ft ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px}
-.ft a{text-decoration:none}.ft a:hover{color:#fff}
-.legal{margin-top:48px;padding-top:20px;border-top:1px solid #2E2724;font-size:13px;color:#8C837D;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media (max-width:700px){.ft{grid-template-columns:1fr}}
-
-/* gentle reveal */
-.rv{opacity:0;transform:translateY(22px);transition:opacity .9s ease,transform .9s ease}
-.rv.in{opacity:1;transform:none}
-:focus-visible{outline:2px solid var(--wax);outline-offset:3px}
-</style>
+<link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-<div class="bar">Founding couples: launch prices for our first 10 weddings. <b>From $199.</b></div>
-<header id="top"><div class="wrap hd">
-  <a class="brand" href="#top" data-brand>Seal &amp; Scroll</a>
-  <nav aria-label="Main"><ul>
-    <li><a href="#collection">Collection</a></li>
-    <li><a href="#inside">What’s inside</a></li>
-    <li><a href="#pricing">Pricing</a></li>
-    <li><a href="#how">How it works</a></li>
-    <li><a href="#faq">FAQ</a></li>
-  </ul></nav>
-  <a class="btn" href="#pricing">Get started</a>
-</div></header>
+<div id="site-header"></div>
 
 <main>
 <section class="hero"><div class="wrap">
@@ -220,8 +32,8 @@ footer{background:var(--ink);color:#CFC8C0;padding:64px 0 40px}
   <div class="rv">
     <div class="phone" aria-hidden="true"><div class="screen">
       <div class="pill"></div>
-      <img src="assets/s-doves.webp" alt="" loading="eager"><img src="assets/s-gates.webp" alt=""><img src="assets/s-avenue.webp" alt="">
-      <img src="assets/s-ballroom.webp" alt=""><img src="assets/s-dinner.webp" alt=""><img src="assets/s-sunset.webp" alt="">
+      <img src="/assets/s-doves.webp" alt="" loading="eager"><img src="/assets/s-gates.webp" alt=""><img src="/assets/s-avenue.webp" alt="">
+      <img src="/assets/s-ballroom.webp" alt=""><img src="/assets/s-dinner.webp" alt=""><img src="/assets/s-sunset.webp" alt="">
       <div class="cap">Scroll slowly to enter</div>
     </div></div>
     <p class="phone-note">The Villa, as your guests see it. <a data-demo href="https://seal-and-scroll-villa.pages.dev" target="_blank" rel="noopener">Open the live demo</a></p>
@@ -237,22 +49,22 @@ footer{background:var(--ink);color:#CFC8C0;padding:64px 0 40px}
 <section><div class="wrap">
   <div class="sechd rv"><p class="kick">One continuous scene</p><h2>From the gates to <em>the last dance</em></h2></div>
   <div class="strip rv">
-    <figure><img src="assets/s-gates.webp" alt="Painted villa gates opening onto a cypress avenue" loading="lazy"><figcaption><small>01 · Welcome</small>The gates open</figcaption></figure>
-    <figure><img src="assets/s-drive.webp" alt="A vintage car driving up through Tuscan vineyards" loading="lazy"><figcaption><small>02 · Your story</small>The drive up</figcaption></figure>
-    <figure><img src="assets/s-ballroom.webp" alt="A painted ballroom with dancing couples" loading="lazy"><figcaption><small>03 · The day</small>Into the ballroom</figcaption></figure>
-    <figure><img src="assets/s-letter.webp" alt="A letter and quill on a writing desk" loading="lazy"><figcaption><small>04 · RSVP</small>Their reply, sealed</figcaption></figure>
+    <figure><img src="/assets/s-gates.webp" alt="Painted villa gates opening onto a cypress avenue" loading="lazy"><figcaption><small>01 · Welcome</small>The gates open</figcaption></figure>
+    <figure><img src="/assets/s-drive.webp" alt="A vintage car driving up through Tuscan vineyards" loading="lazy"><figcaption><small>02 · Your story</small>The drive up</figcaption></figure>
+    <figure><img src="/assets/s-ballroom.webp" alt="A painted ballroom with dancing couples" loading="lazy"><figcaption><small>03 · The day</small>Into the ballroom</figcaption></figure>
+    <figure><img src="/assets/s-letter.webp" alt="A letter and quill on a writing desk" loading="lazy"><figcaption><small>04 · RSVP</small>Their reply, sealed</figcaption></figure>
   </div>
 </div></section>
 
 <section id="collection" style="padding-top:0"><div class="wrap">
   <div class="sechd rv"><p class="kick">The collection</p><h2>Choose your <em>scene</em></h2><p class="lead">One scene ready now, one on the way, and one painted just for you.</p></div>
   <div class="cards">
-    <article class="card rv"><div class="img"><img src="assets/s-terrace.webp" alt="A Tuscan villa terrace with lanterns at golden hour" loading="lazy"><span class="tag">Ready now</span></div>
-      <div class="body"><h3>The Villa</h3><p>Tuscan villa, golden hour, a little bit royal. Gates, gardens, a ballroom and a candlelit terrace.</p><a class="btn" data-demo href="https://seal-and-scroll-villa.pages.dev" target="_blank" rel="noopener">Open the demo</a></div></article>
-    <article class="card soon rv"><div class="img"><img src="assets/s-doves.webp" alt="" loading="lazy"><span class="tag">Coming soon</span></div>
-      <div class="body"><h3>The Mustique</h3><p>Island light, sea shells and a pearl that opens at dawn. For beach and destination weddings.</p><a class="btn ghost" data-contact="The Mustique waitlist" href="#faq">Join the list</a></div></article>
-    <article class="card rv"><div class="img"><img src="assets/s-sunset.webp" alt="A painted hillside villa at sunset" loading="lazy"><span class="tag">Made for you</span></div>
-      <div class="body"><h3>The Atelier</h3><p>Your own venue, painted from scratch and animated scene by scene. From $799.</p><a class="btn ghost" data-contact="The Atelier enquiry" href="#faq">Enquire</a></div></article>
+    <article class="card rv"><div class="img"><img src="/assets/s-terrace.webp" alt="A Tuscan villa terrace with lanterns at golden hour" loading="lazy"><span class="tag">Ready now</span></div>
+      <div class="body"><h3>The Villa</h3><p>Tuscan villa, golden hour, a little bit royal. Gates, gardens, a ballroom and a candlelit terrace.</p><a class="btn" href="/shop/the-villa/">View The Villa</a></div></article>
+    <article class="card soon rv"><div class="img"><img src="/assets/s-doves.webp" alt="" loading="lazy"><span class="tag">Coming soon</span></div>
+      <div class="body"><h3>The Mustique</h3><p>Island light, sea shells and a pearl that opens at dawn. For beach and destination weddings.</p><a class="btn ghost" href="/shop/#mustique">Join the list</a></div></article>
+    <article class="card rv"><div class="img"><img src="/assets/s-sunset.webp" alt="A painted hillside villa at sunset" loading="lazy"><span class="tag">Made for you</span></div>
+      <div class="body"><h3>The Atelier</h3><p>Your own venue, painted from scratch and animated scene by scene. From $799.</p><a class="btn ghost" href="/shop/the-atelier/">Enquire</a></div></article>
   </div>
 </div></section>
 
@@ -290,15 +102,15 @@ footer{background:var(--ink);color:#CFC8C0;padding:64px 0 40px}
     <div class="tier pop rv"><span class="badge">Most popular</span><span class="nm">Done For You</span>
       <div class="price">$199</div><div class="was">usually <s>$249</s></div>
       <ul><li>The Villa, painted with your names, photos and story</li><li>RSVP, music, maps and 2 languages</li><li>Countdown, schedule, dress code, hotels</li><li>2 rounds of revisions</li><li>Ready in 5–7 working days</li><li>Online until 3 months after your wedding</li></ul>
-      <a class="btn" data-buy="dfy" href="#how">Reserve your spot</a></div>
+      <a class="btn" href="/shop/the-villa/?plan=dfy">Reserve your spot</a></div>
     <div class="tier rv"><span class="nm">Signature</span>
       <div class="price">$349</div><div class="was">usually <s>$449</s></div>
       <ul><li>Everything in Done For You</li><li>Personal guest links: each guest sees their events</li><li>RSVP per event, with meal choices</li><li>Find-your-table seating</li><li>3 languages and your own domain set up</li><li>Matching save-the-date</li><li>3 rounds of revisions, 12 months online</li></ul>
-      <a class="btn" data-buy="sig" href="#how">Reserve your spot</a></div>
+      <a class="btn" href="/shop/the-villa/?plan=sig">Reserve your spot</a></div>
     <div class="tier rv"><span class="nm">The Atelier · Custom</span>
       <div class="price"><small>from</small> $799</div><div class="was">usually <s>$990</s></div>
       <ul><li>Your own venue, painted from scratch</li><li>Every scene animated as guests scroll</li><li>Everything in Signature</li><li>Consultation call</li><li>4 rounds of revisions</li><li>Ready in 4–6 weeks</li></ul>
-      <a class="btn" data-buy="cus" href="#how">Enquire</a></div>
+      <a class="btn" href="/shop/the-atelier/">Enquire</a></div>
   </div>
   <p class="addons rv"><b>Add-ons:</b> seating chart for Done For You $49 · extra language $39 · save-the-date $39 · rush delivery $59 · custom domain set-up $49</p>
   <p class="founding rv">Founding couples: only 10 spots at these prices.</p>
@@ -315,7 +127,7 @@ footer{background:var(--ink);color:#CFC8C0;padding:64px 0 40px}
 </div></section>
 
 <section class="banner" aria-label="Closing">
-  <img src="assets/w-sunset.webp" alt="" loading="lazy">
+  <img src="/assets/w-sunset.webp" alt="" loading="lazy">
   <div class="in"><p class="kick" style="color:#fff">The prettiest thing in the group chat</p><h2>Make the first glimpse <em>unforgettable</em></h2><a class="btn light" href="#pricing">Get started</a></div>
 </section>
 
@@ -333,43 +145,7 @@ footer{background:var(--ink);color:#CFC8C0;padding:64px 0 40px}
 </div></section>
 </main>
 
-<footer><div class="wrap">
-  <div class="ft">
-    <div><a class="brand" href="#top" data-brand>Seal &amp; Scroll</a><p>Painted wedding invitation websites. Hand-painted scenes your guests scroll through, sent with one link, opened like an heirloom.</p></div>
-    <ul><li><a href="#collection">Collection</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#how">How it works</a></li><li><a href="#faq">FAQ</a></li><li><a data-demo href="https://seal-and-scroll-villa.pages.dev" target="_blank" rel="noopener">Live demo</a></li><li><a data-contact="Hello" href="#faq" data-contact-label>Contact</a></li></ul>
-  </div>
-  <div class="legal"><span>© <span id="yr"></span> <span data-brand>Seal &amp; Scroll</span></span><span>Made with care for couples everywhere.</span></div>
-</div></footer>
-
-<script>
-// Everything that will change once the name, Stripe and the order form are set lives here.
-const CONFIG = {
-  brand: 'Seal & Scroll',
-  demo: 'https://seal-and-scroll-villa.pages.dev',
-  email: '',                 // business email, e.g. hello@yourbrand.com
-  buy: { dfy: '', sig: '', cus: '' }   // Stripe payment links, one per tier
-}
-document.querySelectorAll('[data-brand]').forEach(n => { n.textContent = CONFIG.brand })
-document.title = CONFIG.brand + ' · Painted wedding invitation websites'
-document.querySelectorAll('[data-demo]').forEach(a => { a.href = CONFIG.demo })
-// buy buttons go to Stripe once the links exist; until then they say bookings open soon
-document.querySelectorAll('[data-buy]').forEach(a => {
-  const u = CONFIG.buy[a.dataset.buy]
-  if (u) { a.href = u; a.target = '_blank'; a.rel = 'noopener' }
-  else if (CONFIG.email) { a.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent('Booking: ' + a.closest('.tier').querySelector('.nm').textContent) }
-  else { a.textContent = 'Bookings open soon'; a.setAttribute('aria-disabled', 'true'); a.removeAttribute('href') }
-})
-document.querySelectorAll('[data-contact]').forEach(a => {
-  if (CONFIG.email) a.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent(a.dataset.contact)
-  else if (a.hasAttribute('data-contact-label')) a.parentElement.remove()
-})
-document.getElementById('yr').textContent = new Date().getFullYear()
-// header line once you scroll
-const hd = document.querySelector('header')
-addEventListener('scroll', () => hd.classList.toggle('scrolled', scrollY > 8), { passive: true })
-// sections fade up as they arrive
-const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' }) : null
-document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('in'))
-</script>
+<div id="site-footer"></div>
+<script src="/assets/site.js"></script>
 </body>
 </html>

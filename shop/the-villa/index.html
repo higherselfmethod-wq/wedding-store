@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Seal &amp; Scroll · The Villa</title>
+<meta name="description" content="The Villa: a painted Tuscan villa wedding invitation website. Guests scroll through gates, gardens, a ballroom and a candlelit terrace to their RSVP.">
+<meta property="og:image" content="/assets/s-gates.webp">
+<meta name="theme-color" content="#EFEDE9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,200;0,300;1,200;1,300&family=Outfit:wght@300;400;500&family=Syne:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main>
+<div class="wrap">
+  <p class="crumbs" style="margin-top:24px"><a href="/">Home</a> / <a href="/shop/">Shop</a> / The Villa</p>
+  <div class="pdp">
+    <div class="gallery" aria-label="Scenes from The Villa">
+      <img src="/assets/w-ballroom.webp" alt="The painted ballroom with chandeliers">
+      <img src="/assets/s-gates.webp" alt="Wrought-iron gates opening onto the villa">
+      <img src="/assets/s-avenue.webp" alt="A cypress avenue leading up to the villa" loading="lazy">
+      <img src="/assets/s-drive.webp" alt="The drive and fountain in front of the villa" loading="lazy">
+      <img src="/assets/s-dinner.webp" alt="A long candlelit dinner table" loading="lazy">
+      <img src="/assets/s-terrace.webp" alt="The terrace with lanterns at golden hour" loading="lazy">
+      <img src="/assets/s-letter.webp" alt="A letter and quill for the RSVP" loading="lazy">
+    </div>
+
+    <form class="buybox" id="buy" action="#">
+      <div><p class="kick">Ready now · Painted collection</p><h1>The <em>Villa</em></h1></div>
+      <p style="margin:0">Tuscan villa, golden hour, a little bit royal. Your guests arrive with the doves, pass through the gates, walk the cypress avenue and end at a candlelit terrace with their RSVP.</p>
+      <a class="btn ghost" data-demo href="#" target="_blank" rel="noopener">Open the live demo</a>
+
+      <fieldset class="field">
+        <legend>Choose your plan</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="plan" value="dfy" checked><span><span><b>Done For You</b><small>2 languages · ready in 5–7 days</small></span><span class="r" data-price="dfy">$199</span></span></label>
+          <label class="choice"><input type="radio" name="plan" value="sig"><span><span><b>Signature</b><small>Guest links, per-event RSVP, seating, own domain</small></span><span class="r" data-price="sig">$349</span></span></label>
+        </div>
+      </fieldset>
+
+      <div class="total"><b id="tPrice">$199</b><span>one time · usually <s id="tWas">$249</s></span></div>
+      <ul class="incl" id="incl"></ul>
+      <a class="btn" id="book" data-buy="dfy" href="#">Book The Villa</a>
+      <p class="note" style="margin:0">After you pay, you’ll fill in a short form with your names, date, story and photos. We send your private preview within 5–7 working days.</p>
+      <p style="margin:0;font-size:14px;color:var(--mute)">Founding price for our first 10 couples. Want your own venue painted? <a href="/shop/the-atelier/">See The Atelier</a>.</p>
+    </form>
+  </div>
+</div>
+
+<section style="padding-bottom:0"><div class="wrap">
+  <div class="sechd rv"><p class="kick">What your guests see</p><h2>One scroll, <em>start to finish</em></h2></div>
+  <div class="steps">
+    <div class="step rv"><span class="n">i</span><h3>The arrival</h3><p>Doves rise as the page opens, then the gates swing wide onto the villa.</p></div>
+    <div class="step rv"><span class="n">ii</span><h3>Your story</h3><p>Your names, a countdown, your photos and how you met, along the cypress avenue.</p></div>
+    <div class="step rv"><span class="n">iii</span><h3>The day</h3><p>Schedule, dress code, maps with directions, hotels and travel, in the ballroom.</p></div>
+    <div class="step rv"><span class="n">iv</span><h3>The reply</h3><p>On the terrace: RSVP with plus-ones and dietary needs, straight into your sheet.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap specs">
+  <div class="sechd rv" style="margin-bottom:28px"><p class="kick">Details</p><h2>Good to <em>know</em></h2></div>
+  <details><summary>What do I send you?</summary><p>After booking, a form asks for your names, date, venue, schedule, story, photos (6 for Done For You, 12 for Signature), hotels and any notes. It takes about 20 minutes, and you can send extra things by email later.</p></details>
+  <details><summary>Can I change the colours or the scene?</summary><p>The Villa’s paintings stay as they are, so it’s ready in days. Your words, photos, music and languages are all yours. For your own venue or a different palette, choose The Atelier.</p></details>
+  <details><summary>Which languages are included?</summary><p>Guests can switch between English, Italian, French, Spanish and German. Done For You includes 2, Signature 3; you send your own wording for each.</p></details>
+  <details><summary>How do guest links work? (Signature)</summary><p>We make a link for each group, for example family and friends. Each group only sees the events they’re invited to, and replies to each one, with meal choices.</p></details>
+  <details><summary>How does seating work? (Signature)</summary><p>Fill in a simple sheet with each guest’s name and table. On the day, guests type their name on the site and see their table. It’s a $49 add-on for Done For You.</p></details>
+  <details><summary>How long does it stay online?</summary><p>Done For You stays online until 3 months after your wedding, Signature for 12 months.</p></details>
+</div></section>
+</main>
+<div id="site-footer"></div>
+<script src="/assets/site.js"></script>
+<script>
+const INCL = {
+  dfy: ['The Villa, painted with your names, photos and story', 'RSVP into your own Google Sheet', 'Music, maps and 2 languages', 'Countdown, schedule, dress code, hotels', '2 rounds of revisions', 'Online until 3 months after your wedding'],
+  sig: ['Everything in Done For You', 'Guest links: each group sees their own events', 'RSVP per event, with meal choices', 'Find-your-table seating', '3 languages and your own domain set up', 'Matching save-the-date', '3 rounds of revisions, 12 months online']
+}
+const form = document.getElementById('buy'), book = document.getElementById('book')
+function pick(k) {
+  const p = CONFIG.plans[k]
+  document.getElementById('tPrice').textContent = '$' + p.price
+  document.getElementById('tWas').textContent = '$' + p.was
+  document.getElementById('incl').innerHTML = INCL[k].map(t => `<li>${t}</li>`).join('')
+  book.dataset.buy = k; book.textContent = 'Book The Villa · ' + p.name; book.href = '#'
+  wireBuy(form)
+}
+const want = new URLSearchParams(location.search).get('plan')
+if (want === 'sig') form.plan.value = 'sig'
+form.addEventListener('change', () => pick(form.plan.value))
+form.addEventListener('submit', e => e.preventDefault())
+pick(form.plan.value)
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+// Shared by every store page: one place for the name, links and settings,
+// plus the header, footer and small helpers.
+const CONFIG = {
+  brand: 'Seal & Scroll',
+  demo: 'https://seal-and-scroll-villa.pages.dev',
+  email: '',                               // business email, e.g. hello@yourbrand.com
+  studio: '',                              // the studio Apps Script web app address (orders, quiz, enquiries)
+  buy: { dfy: '', sig: '', cus: '' },      // Stripe payment links, one per plan
+  plans: {
+    dfy: { name: 'Done For You', price: 199, was: 249, photos: 6, languages: 2 },
+    sig: { name: 'Signature', price: 349, was: 449, photos: 12, languages: 3 },
+    cus: { name: 'The Atelier · Custom', price: 799, was: 990, photos: 20, languages: 5 }
+  }
+}
+
+const NAV = [['/shop/', 'Shop'], ['/quiz/', 'Find your scene'], ['/#pricing', 'Pricing'], ['/#how', 'How it works'], ['/#faq', 'FAQ']]
+
+function siteChrome() {
+  const here = location.pathname.replace(/index\.html$/, '')
+  const head = document.getElementById('site-header')
+  if (head) {
+    head.outerHTML = `<div class="bar">Founding couples: launch prices for our first 10 weddings. <b>From $${CONFIG.plans.dfy.price}.</b></div>
+<header id="top"><div class="wrap hd">
+  <a class="brand" href="/" data-brand></a>
+  <nav aria-label="Main" id="mainnav"><ul>${NAV.map(([h, t]) => `<li><a href="${h}"${here === h ? ' aria-current="page"' : ''}>${t}</a></li>`).join('')}</ul></nav>
+  <a class="btn" href="/shop/">Get started</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+</div></header>`
+    const hd = document.querySelector('header'), mb = hd.querySelector('.menu')
+    mb.addEventListener('click', () => { const o = hd.classList.toggle('open'); mb.setAttribute('aria-expanded', o) })
+    hd.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () => { hd.classList.remove('open'); mb.setAttribute('aria-expanded', 'false') }))
+    addEventListener('scroll', () => hd.classList.toggle('scrolled', scrollY > 8), { passive: true })
+  }
+  const foot = document.getElementById('site-footer')
+  if (foot) {
+    foot.outerHTML = `<footer><div class="wrap">
+  <div class="ft">
+    <div><a class="brand" href="/" data-brand></a><p>Painted wedding invitation websites. Hand-painted scenes your guests scroll through, sent with one link, opened like an heirloom.</p></div>
+    <ul><li><a href="/shop/">Shop</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a data-demo href="${CONFIG.demo}" target="_blank" rel="noopener">Live demo</a></li>${CONFIG.email ? `<li><a href="mailto:${CONFIG.email}">Contact</a></li>` : ''}</ul>
+  </div>
+  <div class="legal"><span>© ${new Date().getFullYear()} <span data-brand></span></span><span>Made with care for couples everywhere.</span></div>
+</div></footer>`
+  }
+  document.querySelectorAll('[data-brand]').forEach(n => { n.textContent = CONFIG.brand })
+  document.title = document.title.replace(/^[^·|]*/, CONFIG.brand + ' ')
+  document.querySelectorAll('[data-demo]').forEach(a => { a.href = CONFIG.demo })
+  document.querySelectorAll('[data-price]').forEach(n => { const p = CONFIG.plans[n.dataset.price]; if (p) n.textContent = '$' + p.price })
+  document.querySelectorAll('[data-was]').forEach(n => { const p = CONFIG.plans[n.dataset.was]; if (p) n.textContent = '$' + p.was })
+}
+
+// Booking buttons: Stripe link when it exists, email when it doesn't, otherwise "opening soon".
+function wireBuy(root = document) {
+  root.querySelectorAll('[data-buy]').forEach(a => {
+    const k = a.dataset.buy, u = CONFIG.buy[k]
+    a.removeAttribute('aria-disabled')
+    if (u) { a.href = u; a.target = '_self'; a.textContent = a.dataset.label || a.textContent }
+    else if (CONFIG.email) a.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent('Booking: ' + (CONFIG.plans[k] || {}).name)
+    else { a.textContent = 'Bookings open soon'; a.setAttribute('aria-disabled', 'true'); a.removeAttribute('href') }
+  })
+}
+
+// Send a small form to the studio script. Fire-and-forget: Google doesn't let pages read its reply.
+async function sendStudio(fields) {
+  if (!CONFIG.studio) return false
+  const body = new URLSearchParams(fields)
+  await fetch(CONFIG.studio, { method: 'POST', mode: 'no-cors', body })
+  return true
+}
+
+// Email capture blocks: <form class="capture" data-capture="tag">
+function wireCapture(root = document) {
+  root.querySelectorAll('form[data-capture]').forEach(f => {
+    const msg = document.createElement('p'); msg.className = 'capture-msg'; msg.setAttribute('aria-live', 'polite'); f.after(msg)
+    f.addEventListener('submit', async e => {
+      e.preventDefault()
+      const email = (new FormData(f).get('email') || '').trim()
+      if (!email) return
+      const btn = f.querySelector('button'); btn.disabled = true
+      try {
+        const sent = await sendStudio({ type: 'lead', tag: f.dataset.capture, email, page: location.pathname })
+        msg.className = 'capture-msg ok'
+        msg.textContent = sent ? 'Thank you, you’re on the list.' : 'Thank you! (Preview only: sign-ups switch on once the studio email is connected.)'
+        f.reset()
+      } catch (err) { msg.className = 'capture-msg err'; msg.textContent = 'That didn’t send. Please check your connection and try again.'; btn.disabled = false }
+    })
+  })
+}
+
+function reveal() {
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' }) : null
+  document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('in'))
+}
+
+siteChrome(); wireBuy(); wireCapture(); reveal()

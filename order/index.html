@@ -134,6 +134,7 @@
     <label class="field"><span>Getting there</span><textarea name="transport" placeholder="Nearest airport, shuttle times, parking…"></textarea></label>
     <label class="field"><span>Gifts note</span><textarea name="gifts" placeholder="Your presence is the gift. If you’d like, a contribution to our honeymoon…"></textarea></label>
     <label class="field"><span>Anything else we should know</span><textarea name="notes"></textarea></label>
+    <label class="field"><span>Did a wedding planner recommend us? Their name or partner code</span><input type="text" name="partner" id="partner" placeholder="Optional"><small>If so, your welcome gift is one extra guest language, free.</small></label>
   </div>
 
   <div class="sendbar">
@@ -181,6 +182,7 @@ function plan() {
   document.getElementById('maxPh').textContent = p.photos
   document.getElementById('langNote').textContent = `Your plan includes ${p.languages}. Extra languages are $39 each.`
 }
+if (CONFIG.ref) document.getElementById('partner').value = CONFIG.ref
 form.addEventListener('change', e => { if (e.target.name === 'plan') plan() })
 plan()
 

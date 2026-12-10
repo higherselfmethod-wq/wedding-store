@@ -39,7 +39,7 @@ function siteChrome() {
     foot.outerHTML = `<footer><div class="wrap">
   <div class="ft">
     <div><a class="brand" href="/" data-brand></a><p>Painted wedding invitation websites. Hand-painted scenes your guests scroll through, sent with one link, opened like an heirloom.</p></div>
-    <ul><li><a href="/shop/">Shop</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a data-demo href="${CONFIG.demo}" target="_blank" rel="noopener">Live demo</a></li>${CONFIG.email ? `<li><a href="mailto:${CONFIG.email}">Contact</a></li>` : ''}</ul>
+    <ul><li><a href="/shop/">Shop</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a data-demo href="${CONFIG.demo}" target="_blank" rel="noopener">Live demo</a></li>${CONFIG.email ? `<li><a href="mailto:${CONFIG.email}">Contact</a></li>` : ''}</ul>
   </div>
   <div class="legal"><span>© ${new Date().getFullYear()} <span data-brand></span></span><span>Made with care for couples everywhere.</span></div>
 </div></footer>`
@@ -114,5 +114,16 @@ function heroPhone() {
   s.onload = () => { const q = qrcode(0, 'M'); q.addData(CONFIG.demo); q.make(); document.getElementById('qrCode').innerHTML = q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }); qr.hidden = false }
   document.head.appendChild(s)
 }
+
+// Planner Partner links: ?ref=CODE is remembered for 90 days and sent with the order.
+function partnerRef() {
+  try {
+    const r = new URLSearchParams(location.search).get('ref')
+    if (r && /^[\w-]{2,30}$/.test(r)) localStorage.setItem('ss_ref', JSON.stringify({ code: r.toUpperCase(), at: Date.now() }))
+    const v = JSON.parse(localStorage.getItem('ss_ref') || 'null')
+    return v && Date.now() - v.at < 90 * 864e5 ? v.code : ''
+  } catch (e) { return '' }
+}
+CONFIG.ref = partnerRef()
 
 siteChrome(); wireBuy(); wireCapture(); reveal(); heroPhone()

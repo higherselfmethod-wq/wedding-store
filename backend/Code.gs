@@ -1,5 +1,5 @@
 /**
- * Studio inbox for the store: quiz sign-ups, waitlists, Atelier enquiries and orders.
+ * Studio inbox for the store: quiz sign-ups, waitlists, Atelier enquiries, planner partner applications and orders.
  *
  * Install (in the business Google account):
  * 1. Make a new Google Sheet called "Studio". Extensions > Apps Script. Paste this file over Code.gs.
@@ -7,7 +7,8 @@
  * 3. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone. Deploy and allow access.
  * 4. Copy the web app address into CONFIG.studio in assets/site.js.
  *
- * Tabs "Leads", "Enquiries" and "Orders" are created on first use.
+ * Tabs "Leads", "Enquiries", "Partners" and "Orders" are created on first use. The Orders tab has a
+ * "partner" column: filter it at the start of each month to work out commissions (15% per live site).
  * Photos go to Google Drive in "Studio orders/<orderId>"; the folder is renamed with the couple's names
  * when the order arrives, and its link is saved in the Orders tab.
  */
@@ -21,6 +22,11 @@ function doPost(e) {
   try {
     if (p.type === 'photo') return json(savePhoto(p))
     if (p.type === 'lead') { append('Leads', clean(p, ['data'])); return json({ ok: true }) }
+    if (p.type === 'partner') {
+      append('Partners', clean(p))
+      notify('New Planner Partner application: ' + (p.business || ''), p)
+      return json({ ok: true })
+    }
     if (p.type === 'enquiry') {
       append('Enquiries', clean(p))
       notify('New Atelier enquiry: ' + (p.names || ''), p)

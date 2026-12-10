@@ -104,13 +104,13 @@ function result() {
   const plan = scene === 'atelier' ? 'cus' : why.length ? 'sig' : 'dfy'
   const s = SCENES[scene], p = CONFIG.plans[plan]
   const reason = plan === 'sig' ? `You’ll want ${why.length > 1 ? why.slice(0, -1).join(', ') + ' and ' + why.at(-1) : why[0]}. That’s all in Signature.` : plan === 'dfy' ? 'Everything you need is in Done For You: RSVP, music, maps and 2 languages.' : 'Everything in Signature comes with it.'
-  const cta = scene === 'villa' ? `<a class="btn" href="/shop/the-villa/?plan=${plan}">Choose The Villa · ${p.name}</a>` : scene === 'atelier' ? '<a class="btn" href="/shop/the-atelier/">Tell us about your venue</a>' : '<a class="btn" href="/shop/#mustique">Join the Mustique list</a><a class="btn ghost" href="/shop/the-villa/">See The Villa</a>'
+  const cta = scene === 'villa' ? `<a class="btn" href="/shop/the-villa/?plan=${plan}">Choose The Villa · ${p.name}</a>` : scene === 'atelier' ? '<a class="btn" href="/shop/the-atelier/">Choose The Atelier</a>' : '<a class="btn" href="/shop/#mustique">Join the Mustique list</a><a class="btn ghost" href="/shop/the-villa/">See The Villa</a>'
   res.innerHTML = `<div class="result">
     <img src="${s.img}" alt="${s.alt}">
     <div style="display:grid;gap:18px">
       <p class="kick">Your scene</p><h2 tabindex="-1">${s.name.replace('The ', 'The <em>')}</em></h2>
       <p style="margin:0">${s.text}</p>
-      <p class="note" style="margin:0"><b style="font-weight:500">Your plan: ${p.name}, ${scene === 'atelier' ? 'from ' : ''}$${p.price}.</b> ${reason}</p>
+      <p class="note" style="margin:0"><b style="font-weight:500">Your plan: ${p.name}, $${p.price}.</b> ${reason}</p>
       <div class="ctas">${cta}</div>
       <div><p style="margin:8px 0 10px;font-size:15px;color:var(--mute)">Want your match and the founding price by email?</p>
       <form class="capture" data-capture="quiz:${scene}:${plan}"><input type="email" name="email" placeholder="Your email" required autocomplete="email" aria-label="Your email"><button class="btn ghost" type="submit">Send it to me</button></form></div>

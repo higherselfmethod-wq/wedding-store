@@ -9,7 +9,7 @@ const CONFIG = {
   plans: {
     dfy: { name: 'Done For You', price: 199, was: 249, photos: 6, languages: 2 },
     sig: { name: 'Signature', price: 349, was: 449, photos: 12, languages: 3 },
-    cus: { name: 'The Atelier · Custom', price: 799, was: 990, photos: 20, languages: 5 }
+    cus: { name: 'Custom · The Atelier', price: 799, was: 990, photos: 12, languages: 3 }
   }
 }
 

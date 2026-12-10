@@ -26,7 +26,7 @@
     <div class="buybox">
       <div><p class="kick">Made for you · Custom</p><h1>The <em>Atelier</em></h1></div>
       <p style="margin:0">Send us photos of your venue and we paint it from scratch: the approach, the doors, the room where you’ll dance. Every scene is animated as your guests scroll, ending at their RSVP.</p>
-      <div class="total"><b><small style="font-size:22px">from</small> <span data-price="cus">$799</span></b><span>· usually <s data-was="cus">$990</s></span></div>
+      <div class="total"><b data-price="cus">$799</b><span>one time · usually <s data-was="cus">$990</s></span></div>
       <ul class="incl">
         <li>Your own venue, painted and animated scene by scene</li>
         <li>Everything in Signature: guest links, per-event RSVP, seating, own domain</li>
@@ -34,13 +34,15 @@
         <li>4 rounds of revisions</li>
         <li>Ready in 4–6 weeks · 12 months online</li>
       </ul>
-      <p class="note" style="margin:0">We take a few Atelier weddings a month. Tell us about yours below and we’ll reply within 2 working days with ideas and a quote.</p>
+      <a class="btn" data-buy="cus" data-label="Book The Atelier" href="#">Book The Atelier</a>
+      <p class="note" style="margin:0">After you pay, you’ll fill in a form with your venue photos, a moodboard, the feel you want and your story, then we book a call to plan the scenes. Ready in 4–6 weeks.</p>
+      <p style="margin:0;font-size:14px;color:var(--mute)">Founding price for our first 10 couples. Questions first? <a href="#ask">Ask us below</a>.</p>
     </div>
   </div>
 </div>
 
-<section><div class="wrap order">
-  <div class="sechd rv" style="margin-bottom:28px"><p class="kick">Enquire</p><h2>Tell us about <em>your venue</em></h2></div>
+<section id="ask"><div class="wrap order">
+  <div class="sechd rv" style="margin-bottom:28px"><p class="kick">Questions first?</p><h2>Ask us about <em>your venue</em></h2></div>
   <form id="enq" class="ostep" style="border-top:0;padding-top:0" novalidate>
     <div class="grid2">
       <label class="field"><span>Your names</span><input type="text" name="names" required autocomplete="name" placeholder="Isabelle & Julian"></label>
@@ -49,14 +51,8 @@
       <label class="field"><span>Venue name and town</span><input type="text" name="venue" placeholder="Villa Medici, Fiesole"></label>
     </div>
     <label class="field"><span>Link to the venue (website or Google Maps)</span><input type="url" name="venueLink" placeholder="https://"></label>
-    <label class="field"><span>What should we paint?</span><textarea name="message" placeholder="The places that matter: the gate, the chapel, the garden where you’ll say yes. Any colours or moods you love."></textarea></label>
-    <fieldset class="field"><legend>Budget</legend>
-      <div class="choices two">
-        <label class="choice"><input type="radio" name="budget" value="$799–$990" checked><span>$799–$990</span></label>
-        <label class="choice"><input type="radio" name="budget" value="$990+"><span>$990 and up</span></label>
-      </div>
-    </fieldset>
-    <div><button class="btn" type="submit">Send enquiry</button></div>
+    <label class="field"><span>Your question</span><textarea name="message" placeholder="Can you paint our venue’s chapel and the lake? Can we add a welcome dinner at a second place?"></textarea></label>
+        <div><button class="btn" type="submit">Send question</button></div>
     <p id="enqMsg" aria-live="polite" style="margin:0"></p>
   </form>
 </div></section>

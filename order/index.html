@@ -89,8 +89,36 @@
     <label class="field"><span>Song for the site (optional)</span><input type="text" name="song" placeholder="Or leave blank for our music-box waltz"><small>We use a licensed or royalty-free version.</small></label>
   </div>
 
+  <div class="ostep cus-only">
+    <h2><small>7 · Your venue · Custom</small>The place we’ll paint</h2>
+    <p class="note" style="margin:0">Send as many angles as you can: the arrival, the doors, the ceremony spot, the room for dinner and dancing, the view. Your venue’s own website photos are fine.</p>
+    <label class="field"><span>Venue photos (up to 15) *</span><input type="file" name="venue" accept="image/*" multiple data-max="15"></label>
+    <div class="thumbs" data-for="venue"></div>
+    <label class="field"><span>Links to more venue photos</span><input type="text" name="venueLinks" placeholder="Venue website, Google Maps, a shared Google Drive folder…"></label>
+    <label class="field"><span>The spots you want painted, in the order guests should see them</span><textarea name="scenes" placeholder="1. The gates and cypress drive&#10;2. The chapel&#10;3. The lakeside terrace for dinner"></textarea></label>
+    <fieldset class="field"><legend>Time of day for the paintings</legend>
+      <div class="choices two">
+        <label class="choice"><input type="radio" name="light" value="Morning"><span>Soft morning</span></label>
+        <label class="choice"><input type="radio" name="light" value="Golden hour" checked><span>Golden hour</span></label>
+        <label class="choice"><input type="radio" name="light" value="Dusk and candlelight"><span>Dusk and candlelight</span></label>
+        <label class="choice"><input type="radio" name="light" value="Night and stars"><span>Night and stars</span></label>
+      </div>
+    </fieldset>
+  </div>
+
   <div class="ostep">
-    <h2><small>7 · Photos</small>Your favourite pictures</h2>
+    <h2><small>8 · Your style</small>Moodboard and feel</h2>
+    <p style="margin:0;color:var(--mute)" id="moodNote"></p>
+    <label class="field"><span>Moodboard link</span><input type="text" name="moodLink" placeholder="Pinterest board, Instagram saves, Canva, Google Drive…"></label>
+    <label class="field"><span>Or upload moodboard pictures (up to 10)</span><input type="file" name="mood" accept="image/*" multiple data-max="10"></label>
+    <div class="thumbs" data-for="mood"></div>
+    <label class="field"><span>Three words for the feel of your day</span><input type="text" name="feel" placeholder="Romantic, sunlit, a little bit royal"></label>
+    <label class="field"><span>Your wedding colours</span><input type="text" name="colours" placeholder="Ivory, sage, dusty rose"></label>
+    <label class="field"><span>Florals, details or anything you’d love to see</span><textarea name="details" placeholder="Peonies and wisteria, our dog, candles everywhere, the wine we’re serving…"></textarea></label>
+  </div>
+
+  <div class="ostep">
+    <h2><small>9 · Photos</small>Your favourite pictures</h2>
     <p style="margin:0;color:var(--mute)">We shrink them for fast loading. Choose up to <b id="maxPh">6</b> for the gallery.</p>
     <label class="field"><span>Main photo of you both</span><input type="file" name="hero" accept="image/*"></label>
     <div class="thumbs" data-for="hero"></div>
@@ -100,7 +128,7 @@
   </div>
 
   <div class="ostep">
-    <h2><small>8 · Travel</small>Hotels, getting there and gifts</h2>
+    <h2><small>10 · Travel</small>Hotels, getting there and gifts</h2>
     <div class="rows" id="hotels"></div>
     <button type="button" class="add" data-add="hotels">+ Add a hotel</button>
     <label class="field"><span>Getting there</span><textarea name="transport" placeholder="Nearest airport, shuttle times, parking…"></textarea></label>
@@ -115,7 +143,7 @@
 </form>
 <div class="done order" id="done" hidden>
   <p class="kick">Received</p><h2>Thank you, <em id="doneNames"></em></h2>
-  <p class="lead" style="margin:0 auto">We’ve got everything. Your private preview link will arrive by email within 5–7 working days, and you can ask for changes until it’s just right.</p>
+  <p class="lead" style="margin:0 auto" id="doneText">We’ve got everything. Your private preview link will arrive by email within 5–7 working days, and you can ask for changes until it’s just right.</p>
   <a class="btn ghost" href="/">Back to the home page</a>
 </div>
 </div>
@@ -144,6 +172,11 @@ else document.getElementById('thanks').textContent = 'Your details'
 function plan() {
   const k = form.plan.value, p = CONFIG.plans[k]
   document.querySelectorAll('.sig-only').forEach(n => { n.hidden = k === 'dfy' })
+  document.querySelectorAll('.cus-only').forEach(n => { n.hidden = k !== 'cus'; n.querySelectorAll('input[name=venue]').forEach(i => { i.required = k === 'cus' }) })
+  document.getElementById('moodNote').textContent = k === 'cus'
+    ? 'This guides how we paint your venue: the light, colours, flowers and mood.'
+    : 'The Villa’s paintings stay as they are, but this helps us choose your wording, fonts, music and photo order to match your day.'
+  document.querySelector('#status').textContent = k === 'cus' ? 'We’ll email you within 2 working days to book your consultation call.' : 'We’ll email your private preview within 5–7 working days.'
   document.getElementById('seatAdd').hidden = k !== 'dfy'
   document.getElementById('maxPh').textContent = p.photos
   document.getElementById('langNote').textContent = `Your plan includes ${p.languages}. Extra languages are $39 each.`
@@ -152,7 +185,7 @@ form.addEventListener('change', e => { if (e.target.name === 'plan') plan() })
 plan()
 
 // photos: shrink in the browser to about 1600px JPEG
-const photos = { hero: [], gallery: [] }
+const photos = { hero: [], gallery: [], venue: [], mood: [] }
 function shrink(file) {
   return new Promise((ok, no) => {
     const url = URL.createObjectURL(file), img = new Image()
@@ -166,9 +199,9 @@ function shrink(file) {
   })
 }
 form.querySelectorAll('input[type=file]').forEach(inp => inp.addEventListener('change', async () => {
-  const slot = inp.name, max = slot === 'hero' ? 1 : CONFIG.plans[form.plan.value].photos
+  const slot = inp.name, max = slot === 'hero' ? 1 : inp.dataset.max ? +inp.dataset.max : CONFIG.plans[form.plan.value].photos
   const files = [...inp.files].slice(0, max)
-  if (inp.files.length > max) status.textContent = `We kept the first ${max} photos for your plan.`
+  if (inp.files.length > max) status.textContent = `We kept the first ${max} photos.`
   try { photos[slot] = await Promise.all(files.map(shrink)) } catch (err) { status.textContent = err.message }
   document.querySelector(`.thumbs[data-for=${slot}]`).innerHTML = photos[slot].map(p => `<img src="${p.data}" alt="">`).join('')
 }))
@@ -181,16 +214,17 @@ form.addEventListener('submit', async e => {
   const orderId = new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7)
   const order = { type: 'order', orderId, planName: CONFIG.plans[k].name, languages: langs.join(', '),
     schedule: JSON.stringify(rows('sched')), events: k === 'dfy' ? '' : JSON.stringify(rows('events')), hotels: JSON.stringify(rows('hotels')),
-    photoCount: photos.hero.length + photos.gallery.length }
+    photoCount: Object.values(photos).reduce((n, a) => n + a.length, 0) }
   for (const [key, v] of fd) if (!(v instanceof File) && key !== 'lang') order[key] = v
   if (k === 'dfy') delete order.groups
+  if (k !== 'cus') ['venueLinks', 'scenes', 'light'].forEach(x => delete order[x])
   const btn = document.getElementById('send'); btn.disabled = true
   if (!CONFIG.studio) {
     status.textContent = 'Preview only: this form starts sending once the studio email is connected.'
     console.log('Order preview', order); btn.disabled = false; return
   }
   try {
-    const all = [...photos.hero.map(p => ['hero', p]), ...photos.gallery.map((p, n) => ['gallery-' + (n + 1), p])]
+    const all = Object.entries(photos).filter(([slot]) => k === 'cus' || slot !== 'venue').flatMap(([slot, list]) => list.map((p, n) => [slot === 'hero' ? 'hero' : slot + '-' + (n + 1), p]))
     for (const [n, [slot, p]] of all.entries()) {
       status.textContent = `Uploading photo ${n + 1} of ${all.length}…`
       await sendStudio({ type: 'photo', orderId, slot, name: p.name, data: p.data.split(',')[1] })
@@ -199,6 +233,7 @@ form.addEventListener('submit', async e => {
     await sendStudio(order)
     form.hidden = true
     document.getElementById('doneNames').textContent = order.name1 + ' & ' + order.name2
+    if (k === 'cus') document.getElementById('doneText').textContent = 'We’ve got everything. We’ll email you within 2 working days to book your consultation call, then start painting your venue.'
     document.getElementById('done').hidden = false; scrollTo({ top: 0 })
   } catch (err) {
     status.textContent = 'Something didn’t send. Check your connection and press Send again; nothing is lost.'; btn.disabled = false

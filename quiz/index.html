@@ -91,7 +91,7 @@ back.addEventListener('click', () => show(Math.max(0, i - 1)))
 
 const SCENES = {
   villa: { name: 'The Villa', img: '/assets/s-gates.webp', alt: 'Painted villa gates', url: '/shop/the-villa/', text: 'Gates that swing open, a cypress avenue, a ballroom and a candlelit terrace. Golden hour, a little bit royal.' },
-  mustique: { name: 'The Mustique', img: '/assets/s-doves.webp', alt: 'Doves in a painted sky', url: '/shop/#mustique', text: 'Island light, sea shells and a pearl that opens at dawn. It’s being painted now: join the list to see it first, or start with The Villa today.' },
+  mustique: { name: 'The Mustique', img: '/assets/s-doves.webp', alt: 'Doves in a painted sky', url: '/shop/the-mustique/', text: 'Island light, sea shells and a pearl that opens at dawn. It’s being painted now: join the list to see it first, or start with The Villa today.' },
   atelier: { name: 'The Atelier', img: '/assets/s-sunset.webp', alt: 'A painted villa at sunset', url: '/shop/the-atelier/', text: 'Your own venue, painted from scratch: the approach, the doors, the room where you’ll dance, animated as guests scroll.' }
 }
 function result() {
@@ -104,7 +104,7 @@ function result() {
   const plan = scene === 'atelier' ? 'cus' : why.length ? 'sig' : 'dfy'
   const s = SCENES[scene], p = CONFIG.plans[plan]
   const reason = plan === 'sig' ? `You’ll want ${why.length > 1 ? why.slice(0, -1).join(', ') + ' and ' + why.at(-1) : why[0]}. That’s all in Signature.` : plan === 'dfy' ? 'Everything you need is in Done For You: RSVP, music, maps and 2 languages.' : 'Everything in Signature comes with it.'
-  const cta = scene === 'villa' ? `<a class="btn" href="/shop/the-villa/?plan=${plan}">Choose The Villa · ${p.name}</a>` : scene === 'atelier' ? '<a class="btn" href="/shop/the-atelier/">Choose The Atelier</a>' : '<a class="btn" href="/shop/#mustique">Join the Mustique list</a><a class="btn ghost" href="/shop/the-villa/">See The Villa</a>'
+  const cta = scene === 'villa' ? `<a class="btn" href="/shop/the-villa/?plan=${plan}">Choose The Villa · ${p.name}</a>` : scene === 'atelier' ? '<a class="btn" href="/shop/the-atelier/">Choose The Atelier</a>' : '<a class="btn" href="/shop/the-mustique/?plan=' + plan + '">See The Mustique · join the list</a><a class="btn ghost" href="/shop/the-villa/">See The Villa</a>'
   res.innerHTML = `<div class="result">
     <img src="${s.img}" alt="${s.alt}">
     <div style="display:grid;gap:18px">

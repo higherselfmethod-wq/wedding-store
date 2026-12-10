@@ -32,6 +32,8 @@
         <label class="choice"><input type="radio" name="plan" value="cus"><span><b>The Atelier · Custom</b><span class="r" data-price="cus">$799</span></span></label>
       </div>
     </fieldset>
+    <input type="hidden" name="scene" id="scene" value="villa">
+    <p class="small" id="sceneLine" style="margin:0">Scene: The Villa</p>
     <label class="check" id="seatAdd"><input type="checkbox" name="addonSeating" value="yes"><span>Add the seating chart ($49): guests type their name and see their table</span></label>
     <div class="grid2">
       <label class="field"><span>Email you paid with *</span><input type="email" name="email" required autocomplete="email"></label>
@@ -180,9 +182,14 @@ function plan() {
   document.querySelector('#status').textContent = k === 'cus' ? 'We’ll email you within 2 working days to book your consultation call.' : 'We’ll email your private preview within 5–7 working days.'
   document.getElementById('seatAdd').hidden = k !== 'dfy'
   document.getElementById('maxPh').textContent = p.photos
+  const sl = document.getElementById('sceneLine'); if (sl) sl.textContent = k === 'cus' ? 'Scene: your own venue, painted' : 'Scene: ' + SCENES[document.getElementById('scene').value]
   document.getElementById('langNote').textContent = `Your plan includes ${p.languages}. Extra languages are $39 each.`
 }
 if (CONFIG.ref) document.getElementById('partner').value = CONFIG.ref
+const SCENES = { villa: 'The Villa', mustique: 'The Mustique' }
+const sc = new URLSearchParams(location.search).get('scene')
+if (SCENES[sc]) document.getElementById('scene').value = sc
+document.getElementById('sceneLine').textContent = 'Scene: ' + SCENES[document.getElementById('scene').value]
 form.addEventListener('change', e => { if (e.target.name === 'plan') plan() })
 plan()
 

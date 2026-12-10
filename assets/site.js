@@ -1,7 +1,8 @@
 // Shared by every store page: one place for the name, links and settings,
 // plus the header, footer and small helpers.
 const CONFIG = {
-  test: true,                              // TEST MODE: everything is $0 and Book skips payment, straight to the order form. Set to false before launch.
+  test: true,
+  mustiqueLive: false,                     // The Mustique: false = waitlist on its page, true = Book buttons                              // TEST MODE: everything is $0 and Book skips payment, straight to the order form. Set to false before launch.
   brand: 'Seal & Scroll',
   demo: 'https://seal-and-scroll-villa.pages.dev',
   email: '',                               // business email, e.g. hello@yourbrand.com
@@ -56,7 +57,7 @@ function wireBuy(root = document) {
   root.querySelectorAll('[data-buy]').forEach(a => {
     const k = a.dataset.buy, u = CONFIG.buy[k]
     a.removeAttribute('aria-disabled')
-    if (CONFIG.test) { a.href = '/order/?plan=' + k; a.textContent = a.dataset.label || a.textContent; return }
+    if (CONFIG.test) { a.href = '/order/?plan=' + k + (a.dataset.scene ? '&scene=' + a.dataset.scene : ''); a.textContent = a.dataset.label || a.textContent; return }
     if (u) { a.href = u; a.target = '_self'; a.textContent = a.dataset.label || a.textContent }
     else if (CONFIG.email) a.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent('Booking: ' + (CONFIG.plans[k] || {}).name)
     else { a.textContent = 'Bookings open soon'; a.setAttribute('aria-disabled', 'true'); a.removeAttribute('href') }

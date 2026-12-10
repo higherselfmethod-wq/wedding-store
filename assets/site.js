@@ -95,4 +95,24 @@ function reveal() {
   document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('in'))
 }
 
-siteChrome(); wireBuy(); wireCapture(); reveal()
+// Home page phone: plays the live demo inside it, and a QR code to open it on a phone (desktop only).
+function heroPhone() {
+  const phone = document.getElementById('phone')
+  if (!phone) return
+  const go = () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) return
+    const f = document.createElement('iframe')
+    f.src = CONFIG.demo + '/?tour=1'; f.title = 'The Villa demo, playing'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true')
+    f.onload = () => setTimeout(() => phone.classList.add('live'), 600)
+    phone.querySelector('.screen').appendChild(f)
+  }
+  if (document.readyState === 'complete') setTimeout(go, 800); else addEventListener('load', () => setTimeout(go, 800))
+  const qr = document.getElementById('qr')
+  if (!qr || !matchMedia('(min-width: 861px)').matches) return
+  const s = document.createElement('script')
+  s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'
+  s.onload = () => { const q = qrcode(0, 'M'); q.addData(CONFIG.demo); q.make(); document.getElementById('qrCode').innerHTML = q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }); qr.hidden = false }
+  document.head.appendChild(s)
+}
+
+siteChrome(); wireBuy(); wireCapture(); reveal(); heroPhone()

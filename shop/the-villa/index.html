@@ -30,9 +30,7 @@
 
     <form class="buybox" id="buy" action="#">
       <div><p class="kick">Ready now · Painted collection</p><h1>The <em>Villa</em></h1></div>
-      <p style="margin:0">Tuscan villa, golden hour, a little bit royal. Your guests arrive with the doves, pass through the gates, walk the cypress avenue and end at a candlelit terrace with their RSVP.</p>
-      <a class="btn ghost" data-demo href="#" target="_blank" rel="noopener">Open the live demo</a>
-
+      <p style="margin:0">Tuscan villa at golden hour. Guests arrive with the doves, walk through the gates and end at a candlelit terrace with their RSVP.</p>
       <fieldset class="field">
         <legend>Choose your plan</legend>
         <div class="choices">
@@ -42,11 +40,11 @@
         </div>
       </fieldset>
 
-      <div class="total"><b id="tPrice">$199</b><span>one time · usually <s id="tWas">$249</s></span></div>
-      <ul class="incl" id="incl"></ul>
-      <a class="btn" id="book" data-buy="dfy" href="#">Book The Villa</a>
-      <p class="note" id="after" style="margin:0">After you pay, you’ll fill in a short form with your names, date, story and photos. We send your private preview within 5–7 working days.</p>
-      <p style="margin:0;font-size:14px;color:var(--mute)">Founding prices for our first 10 couples.</p>
+      <div class="buyrow"><div class="total"><b id="tPrice">$199</b><span>one time<br>usually <s id="tWas">$249</s></span></div>
+      <a class="btn" id="book" data-buy="dfy" href="#">Book The Villa</a></div>
+      <details class="incl-d"><summary>What’s included</summary><ul class="incl" id="incl"></ul></details>
+      <p class="small" id="after"></p>
+      <p class="small"><a data-demo href="#" target="_blank" rel="noopener">Open the live demo</a> · Founding prices for our first 10 couples</p>
     </form>
   </div>
 </div>
@@ -68,14 +66,14 @@
   <details><summary>Which languages are included?</summary><p>Guests can switch between English, Italian, French, Spanish and German. Done For You includes 2, Signature 3; you send your own wording for each.</p></details>
   <details><summary>How do guest links work? (Signature)</summary><p>We make a link for each group, for example family and friends. Each group only sees the events they’re invited to, and replies to each one, with meal choices.</p></details>
   <details><summary>How does seating work? (Signature)</summary><p>Fill in a simple sheet with each guest’s name and table. On the day, guests type their name on the site and see their table. It’s a $49 add-on for Done For You.</p></details>
-  <details><summary>How long does it stay online?</summary><p>Done For You stays online until 3 months after your wedding, Signature for 12 months.</p></details>
+  <details><summary>How long does it stay online?</summary><p>Every plan stays online for up to 12 months, or less if you’d like it taken down sooner.</p></details>
 </div></section>
 </main>
 <div id="site-footer"></div>
 <script src="/assets/site.js"></script>
 <script>
 const INCL = {
-  dfy: ['The Villa, painted with your names, photos and story', 'RSVP into your own Google Sheet', 'Music, maps and 2 languages', 'Countdown, schedule, dress code, hotels', '2 rounds of revisions', 'Online until 3 months after your wedding'],
+  dfy: ['The Villa, painted with your names, photos and story', 'RSVP into your own Google Sheet', 'Music, maps and 2 languages', 'Countdown, schedule, dress code, hotels', '2 rounds of revisions', 'Online for up to 12 months'],
   cus: ['Your own venue, painted from scratch', 'Every scene animated as guests scroll', 'Everything in Signature', 'A consultation call to plan the scenes', '4 rounds of revisions', 'Ready in 4–6 weeks · 12 months online'],
   sig: ['Everything in Done For You', 'Guest links: each group sees their own events', 'RSVP per event, with meal choices', 'Find-your-table seating', '3 languages and your own domain set up', 'Matching save-the-date', '3 rounds of revisions, 12 months online']
 }
@@ -86,8 +84,8 @@ function pick(k) {
   document.getElementById('tWas').textContent = '$' + p.was
   document.getElementById('incl').innerHTML = INCL[k].map(t => `<li>${t}</li>`).join('')
   document.getElementById('after').textContent = k === 'cus'
-    ? 'After you pay, you’ll fill in a form with your venue photos, moodboard and story, and book your consultation call. Your painted site is ready in 4–6 weeks.'
-    : 'After you pay, you’ll fill in a short form with your names, date, story, photos and moodboard. We send your private preview within 5–7 working days.'
+    ? 'After you pay, you send your venue photos, moodboard and story, and we book a call. Ready in 4–6 weeks.'
+    : 'After you pay, you send your names, date, story, photos and moodboard. Your preview arrives in 5–7 working days.'
   book.dataset.buy = k; book.textContent = k === 'cus' ? 'Book Custom · The Atelier' : 'Book The Villa · ' + p.name; book.href = '#'
   wireBuy(form)
 }
@@ -96,6 +94,9 @@ if (want === 'sig' || want === 'cus') form.plan.value = want
 form.addEventListener('change', () => pick(form.plan.value))
 form.addEventListener('submit', e => e.preventDefault())
 pick(form.plan.value)
+// keep the buying box in view while the paintings scroll past; if it is taller than the screen, pin its bottom edge
+function pin() { form.style.top = Math.min(90, innerHeight - form.offsetHeight - 16) + 'px' }
+addEventListener('resize', pin); form.addEventListener('toggle', pin, true); pin()
 </script>
 </body>
 </html>

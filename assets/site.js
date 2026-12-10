@@ -1,6 +1,7 @@
 // Shared by every store page: one place for the name, links and settings,
 // plus the header, footer and small helpers.
 const CONFIG = {
+  test: true,                              // TEST MODE: everything is $0 and Book skips payment, straight to the order form. Set to false before launch.
   brand: 'Seal & Scroll',
   demo: 'https://seal-and-scroll-villa.pages.dev',
   email: '',                               // business email, e.g. hello@yourbrand.com
@@ -13,13 +14,15 @@ const CONFIG = {
   }
 }
 
+if (CONFIG.test) Object.values(CONFIG.plans).forEach(p => { p.price = 0 })
+
 const NAV = [['/shop/', 'Shop'], ['/quiz/', 'Find your scene'], ['/#pricing', 'Pricing'], ['/#how', 'How it works'], ['/#faq', 'FAQ']]
 
 function siteChrome() {
   const here = location.pathname.replace(/index\.html$/, '')
   const head = document.getElementById('site-header')
   if (head) {
-    head.outerHTML = `<div class="bar">Founding couples: launch prices for our first 10 weddings. <b>From $${CONFIG.plans.dfy.price}.</b></div>
+    head.outerHTML = `<div class="bar">${CONFIG.test ? '<b>Test mode:</b> prices are $0 and no payment is taken.' : `Founding couples: launch prices for our first 10 weddings. <b>From $${CONFIG.plans.dfy.price}.</b>`}</div>
 <header id="top"><div class="wrap hd">
   <a class="brand" href="/" data-brand></a>
   <nav aria-label="Main" id="mainnav"><ul>${NAV.map(([h, t]) => `<li><a href="${h}"${here === h ? ' aria-current="page"' : ''}>${t}</a></li>`).join('')}</ul></nav>
@@ -53,6 +56,7 @@ function wireBuy(root = document) {
   root.querySelectorAll('[data-buy]').forEach(a => {
     const k = a.dataset.buy, u = CONFIG.buy[k]
     a.removeAttribute('aria-disabled')
+    if (CONFIG.test) { a.href = '/order/?plan=' + k; a.textContent = a.dataset.label || a.textContent; return }
     if (u) { a.href = u; a.target = '_self'; a.textContent = a.dataset.label || a.textContent }
     else if (CONFIG.email) a.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent('Booking: ' + (CONFIG.plans[k] || {}).name)
     else { a.textContent = 'Bookings open soon'; a.setAttribute('aria-disabled', 'true'); a.removeAttribute('href') }

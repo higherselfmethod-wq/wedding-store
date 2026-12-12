@@ -11,6 +11,7 @@ a{color:inherit}
 .wrap{max-width:var(--w);margin:0 auto;padding:0 max(5vw,20px)}
 .kick{font:700 11px/1.6 var(--caps);letter-spacing:.24em;text-transform:uppercase;color:var(--mute);margin:0}
 h1,h2,h3{font-family:var(--serif);font-weight:200;line-height:1.02;margin:0;letter-spacing:-.01em}
+h1,h2{letter-spacing:-.025em}
 h2{font-size:clamp(38px,6.2vw,76px);text-wrap:balance}
 h2 em,h1 em{font-style:italic}
 .lead{font:200 clamp(20px,2.3vw,26px)/1.45 var(--serif);color:var(--ink2);margin:0;max-width:34ch;text-wrap:pretty}
@@ -38,7 +39,7 @@ nav a:hover{color:var(--ink)}
 /* hero */
 .hero{padding:clamp(48px,8vw,96px) 0 clamp(64px,9vw,120px)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,6vw,80px);align-items:center}
-.hero h1{font-size:clamp(44px,6.2vw,86px);margin:18px 0 26px;text-transform:uppercase;letter-spacing:-.02em}
+.hero h1{font-size:clamp(44px,6.2vw,86px);margin:18px 0 26px;text-transform:uppercase;letter-spacing:-.04em}
 .hero h1 em{text-transform:none}
 .hero .lead{margin-bottom:34px}
 .ctas{display:flex;gap:12px;flex-wrap:wrap}

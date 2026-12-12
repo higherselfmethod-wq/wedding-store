@@ -1,0 +1,25 @@
+# On every push to main: check the SEO rules, then tell Bing (and the engines that share IndexNow)
+# which pages exist, once Cloudflare Pages has had time to deploy.
+name: SEO check and IndexNow
+on:
+  push:
+    branches: [main]
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/seo.py --check
+      - name: Ping IndexNow after the deploy
+        run: |
+          sleep 150
+          KEY=$(python3 -c "import re;print(re.search(r\"INDEXNOW_KEY = '(\w+)'\", open('tools/seo.py').read()).group(1))")
+          python3 - "$KEY" <<'PY'
+          import json, re, sys, urllib.request
+          key = sys.argv[1]
+          urls = re.findall(r'<loc>([^<]+)</loc>', open('sitemap.xml').read())
+          host = urls[0].split('/')[2]
+          body = json.dumps({'host': host, 'key': key, 'keyLocation': f'https://{host}/{key}.txt', 'urlList': urls}).encode()
+          req = urllib.request.Request('https://api.indexnow.org/indexnow', body, {'Content-Type': 'application/json; charset=utf-8'})
+          print(urllib.request.urlopen(req).status, len(urls), 'URLs sent')
+          PY

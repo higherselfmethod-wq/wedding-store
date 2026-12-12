@@ -1,0 +1,7 @@
+# Every search engine and AI assistant is welcome to read the store.
+User-agent: *
+Allow: /
+Disallow: /backend/
+Disallow: /order/
+
+Sitemap: https://wedding-store-92y.pages.dev/sitemap.xml

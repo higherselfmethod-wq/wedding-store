@@ -319,3 +319,6 @@ a.phone{display:block;text-decoration:none}
 html.qpop-open{overflow:hidden}
 html.embed header,html.embed footer,html.embed .bar,html.embed #site-header,html.embed #site-footer{display:none}
 html.embed section{padding-top:24px!important}
+.gallery.screens{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gallery.screens img,.gallery.screens img:first-child{grid-column:auto;aspect-ratio:390/844;object-fit:cover;background:#ddd}
+@media (max-width:900px){.gallery.screens img,.gallery.screens img:first-child{flex:0 0 62%}}

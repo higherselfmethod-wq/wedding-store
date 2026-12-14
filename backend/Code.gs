@@ -184,6 +184,7 @@ function addOrder(row) {
   sh.insertRowAfter(1)
   sh.getRange(2, 1, 1, head.length).setValues([head.map(h => cell(r, h))])
   styleRow(sh, 2, head)
+  colourRules(sh, head) // re-apply: inserting a row on top pushes the colour rules down a row
 }
 function ordersSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet()
@@ -232,14 +233,17 @@ function styleOrders(sh, head) {
     .setFontSize(10).setVerticalAlignment('middle').setWrap(true)
   sh.setRowHeight(1, 36); sh.setFrozenRows(1); sh.setFrozenColumns(3)
   head.forEach((h, i) => { const c = ORDER_COLS.filter(c => c[1] === h)[0]; sh.setColumnWidth(i + 1, c ? c[2] : 160) })
+  colourRules(sh, head)
+  const ss = SpreadsheetApp.getActiveSpreadsheet()
+  ss.setActiveSheet(sh); ss.moveActiveSheet(1)
+}
+function colourRules(sh, head) {
   const st = sh.getRange('A2:A1000'), pay = sh.getRange(2, head.indexOf('Payment') + 1, 999, 1)
   const rule = (r, t, bg, fg) => SpreadsheetApp.newConditionalFormatRule().whenTextStartsWith(t).setBackground(bg).setFontColor(fg).setRanges([r]).build()
   sh.setConditionalFormatRules([
     rule(st, 'New', '#FDE7C8', '#7A4300'), rule(st, 'Making it', '#DCE8FB', '#163E7A'), rule(st, 'Preview sent', '#EADCF8', '#4B2380'),
     rule(st, 'Changes', '#FBE0E6', '#7A1F35'), rule(st, 'Live', '#D8F0DE', '#1D5B2D'), rule(st, 'Refunded', '#E6E6E6', '#555555'),
     rule(pay, '✓', '#D8F0DE', '#1D5B2D'), rule(pay, '⚠', '#FBE0E6', '#7A1F35'), rule(pay, 'PREVIEW', '#E6E6E6', '#555555')])
-  const ss = SpreadsheetApp.getActiveSpreadsheet()
-  ss.setActiveSheet(sh); ss.moveActiveSheet(1)
 }
 
 // The order email: one tidy card that reads well on a phone.

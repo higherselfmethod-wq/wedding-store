@@ -28,13 +28,16 @@
 <div class="wrap page-hd" style="padding-bottom:12px">
   <p class="kick" id="thanks">Thank you for booking</p>
   <h1>Your wedding, <em>in your words</em></h1>
-  <p class="lead">This is everything we need to make your site. It takes about 20 minutes. Anything you don’t have yet, leave blank and email it to us later.</p>
+  <p class="lead" id="lead">This is everything we need to make your site. Anything you don’t have yet, leave blank and email it to us later.</p>
+  <p class="small" id="checking" hidden>Checking your booking…</p>
 </div>
 
 <div class="wrap" style="padding-bottom:60px">
+<div class="gate done" id="gate" hidden><p class="kick" id="gateKick">Almost there</p><h2 id="gateTitle">This page opens <em>after checkout</em></h2><p class="lead" style="margin:0 auto" id="gateText">Choose your scene and plan first. After payment you’ll come straight back here to send us your details.</p><div class="row" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn" href="/shop/">Choose your scene</a><a class="btn ghost" id="gateMail" href="#">Paid already? Email us</a></div></div>
+<div class="oflow" id="oflow">
 <form class="order" id="order" novalidate>
 
-  <div class="ostep">
+  <div class="ostep" data-shot="welcome" data-cap="The opening scene your guests see first.">
     <h2><small>1 · You</small>Your plan and contact</h2>
     <fieldset class="field"><legend>Plan</legend>
       <div class="choices">
@@ -52,7 +55,7 @@
     </div>
   </div>
 
-  <div class="ostep">
+  <div class="ostep" data-shot="invite" data-cap="Your names, under your photo.">
     <h2><small>2 · The couple</small>Names as they should appear</h2>
     <div class="grid2">
       <label class="field"><span>First partner’s name *</span><input type="text" name="name1" required placeholder="Isabelle"></label>
@@ -61,7 +64,7 @@
     <label class="field"><span>Families or hosts line (optional)</span><input type="text" name="hosts" placeholder="Together with their families"></label>
   </div>
 
-  <div class="ostep">
+  <div class="ostep" data-shot="invite" data-cap="Your date, venue and countdown. Guests switch language at the top.">
     <h2><small>3 · The day</small>Date, venue and dress code</h2>
     <div class="grid2">
       <label class="field"><span>Wedding date *</span><input type="date" name="date" required></label>
@@ -74,21 +77,25 @@
       <small id="langNote"></small>
       <div class="choices two" id="langs">
         <label class="choice"><input type="checkbox" name="lang" value="English" checked><span>English</span></label>
-        <label class="choice"><input type="checkbox" name="lang" value="Italian"><span>Italian</span></label>
         <label class="choice"><input type="checkbox" name="lang" value="French"><span>French</span></label>
+        <label class="choice"><input type="checkbox" name="lang" value="Italian"><span>Italian</span></label>
         <label class="choice"><input type="checkbox" name="lang" value="Spanish"><span>Spanish</span></label>
         <label class="choice"><input type="checkbox" name="lang" value="German"><span>German</span></label>
+        <label class="choice"><input type="checkbox" name="lang" value="Portuguese"><span>Portuguese</span></label>
+        <label class="choice"><input type="checkbox" name="lang" value="Dutch"><span>Dutch</span></label>
+        <label class="choice"><input type="checkbox" name="lang" value="Greek"><span>Greek</span></label>
       </div>
     </fieldset>
+    <label class="field"><span>Another language, or more than your plan includes</span><input type="text" name="langOther" placeholder="Polish, Japanese, Tagalog…"><small id="langMore"></small></label>
   </div>
 
-  <div class="ostep">
+  <div class="ostep" data-shot="day" data-cap="Your schedule, on The Day card.">
     <h2><small>4 · Schedule</small>The day, hour by hour</h2>
     <div class="rows" id="sched"></div>
     <button type="button" class="add" data-add="sched">+ Add a moment</button>
   </div>
 
-  <div class="ostep sig-only">
+  <div class="ostep sig-only" data-shot="soiree" data-cap="Each event gets its own card and RSVP.">
     <h2><small>5 · Events · Signature</small>Other events and meals</h2>
     <p class="note" style="margin:0">Each event gets its own RSVP. List the meal choices for any event with a dinner, and we’ll add them as options.</p>
     <div class="rows" id="events"></div>
@@ -96,13 +103,13 @@
     <label class="field"><span>Guest groups and what they’re invited to</span><textarea name="groups" placeholder="Family: welcome dinner, wedding, brunch&#10;Friends: wedding only"></textarea><small>We make one link for each group.</small></label>
   </div>
 
-  <div class="ostep">
+  <div class="ostep" data-shot="story" data-cap="Your story, revealed as guests scrub the frame.">
     <h2><small>6 · Your story</small>How you met</h2>
     <label class="field"><span>A few lines, in your voice</span><textarea name="story" placeholder="We met at a friend’s wedding in Lisbon, both hiding from the dance floor…"></textarea></label>
     <label class="field"><span>Song for the site (optional)</span><input type="text" name="song" placeholder="Or leave blank for our music-box waltz"><small>We use a licensed or royalty-free version.</small></label>
   </div>
 
-  <div class="ostep cus-only">
+  <div class="ostep cus-only" data-shot="welcome" data-cap="Your venue, painted as scenes like this one.">
     <h2><small>7 · Your venue · Custom</small>The place we’ll paint</h2>
     <p class="note" style="margin:0">Send as many angles as you can: the arrival, the doors, the ceremony spot, the room for dinner and dancing, the view. Your venue’s own website photos are fine.</p>
     <label class="field"><span>Venue photos (up to 15) *</span><input type="file" name="venue" accept="image/*" multiple data-max="15"></label>
@@ -119,19 +126,21 @@
     </fieldset>
   </div>
 
-  <div class="ostep">
-    <h2><small>8 · Your style</small>Moodboard and feel</h2>
+  <div class="ostep" data-shot="day" data-cap="Your fonts and card colours, on every card.">
+    <h2><small>8 · Your style</small><span id="styleTitle">Moodboard and feel</span></h2>
     <p style="margin:0;color:var(--mute)" id="moodNote"></p>
+    <div class="cus-only grp">
     <label class="field"><span>Moodboard link</span><input type="text" name="moodLink" placeholder="Pinterest board, Instagram saves, Canva, Google Drive…"></label>
     <label class="field"><span>Or upload moodboard pictures (up to 10)</span><input type="file" name="mood" accept="image/*" multiple data-max="10"></label>
     <div class="thumbs" data-for="mood"></div>
     <label class="field"><span>Three words for the feel of your day</span><input type="text" name="feel" placeholder="Romantic, sunlit, a little bit royal"></label>
-    <label class="field"><span>Your wedding colours</span><input type="text" name="colours" placeholder="Ivory, sage, dusty rose"></label>
     <label class="field"><span>Florals, details or anything you’d love to see</span><textarea name="details" placeholder="Peonies and wisteria, our dog, candles everywhere, the wine we’re serving…"></textarea></label>
+    </div>
+    <label class="field"><span>Your wedding colours</span><input type="text" name="colours" placeholder="Ivory, sage, dusty rose"></label>
     <label class="field"><span>Design requests</span><textarea name="designRequests" placeholder="A different font for our names, cards in sage instead of ivory, the gifts section left out, our song moved to the closing scene…"></textarea><small id="designNote"></small></label>
   </div>
 
-  <div class="ostep">
+  <div class="ostep" data-shot="invite" data-cap="Your main photo in the frame. The gallery fills Our story.">
     <h2><small>9 · Photos</small>Your favourite pictures</h2>
     <p style="margin:0;color:var(--mute)">We shrink them for fast loading. Choose up to <b id="maxPh">6</b> for the gallery.</p>
     <label class="field"><span>Main photo of you both</span><input type="file" name="hero" accept="image/*"></label>
@@ -141,7 +150,7 @@
     <label class="check"><input type="checkbox" name="photoRights" value="yes" required><span>We own these photos or have the photographer’s permission to use them on our site. *</span></label>
   </div>
 
-  <div class="ostep">
+  <div class="ostep" data-shot="stay" data-cap="Hotels, getting there and your gifts note.">
     <h2><small>10 · Travel</small>Hotels, getting there and gifts</h2>
     <div class="rows" id="hotels"></div>
     <button type="button" class="add" data-add="hotels">+ Add a hotel</button>
@@ -156,7 +165,14 @@
     <button class="btn" type="submit" id="send">Send my details</button>
   </div>
 </form>
+<aside class="peekside" aria-label="Where this appears on your site">
+  <p class="kick">Where this goes</p>
+  <div class="pframe"><img id="peekImg" src="/assets/form/villa-welcome.webp" alt=""></div>
+  <p class="small" id="peekCap"></p>
+</aside>
+</div>
 <div class="done order" id="done" hidden>
+  <div class="marq" aria-hidden="true"><div class="track"></div></div>
   <p class="kick">Received</p><h2>Thank you, <em id="doneNames"></em></h2>
   <p class="lead" style="margin:0 auto" id="doneText">We’ve got everything. Your private preview link will arrive by email within 5–7 working days, and you can ask for changes until it’s just right.</p>
   <a class="btn ghost" href="/">Back to the home page</a>
@@ -182,42 +198,117 @@ const rows = id => [...document.querySelectorAll('#' + id + ' .rowx')].map(r => 
 
 // plan shapes the form
 const qs = new URLSearchParams(location.search), want = qs.get('plan')
-const paid = qs.get('paid') === '1' && CONFIG.plans[want] && !CONFIG.test
+let seatPaid = false, sessionId = '', payCheck = CONFIG.test ? 'test mode' : 'not checked'
 if (CONFIG.plans[want]) form.plan.value = want
 else document.getElementById('thanks').textContent = 'Your details'
+
 // After payment the plan is locked to the one they paid for: the other plans are hidden and can't be picked.
-if (paid) {
-  form.querySelectorAll('input[name=plan]').forEach(i => { if (i.value !== want) { i.disabled = true; i.closest('label').hidden = true } })
+function lockPlan(k) {
+  form.plan.value = k
+  form.querySelectorAll('input[name=plan]').forEach(i => { if (i.value !== k) { i.disabled = true; i.closest('label').hidden = true } })
   const leg = form.querySelector('fieldset legend'); if (leg) leg.textContent = 'Your plan · paid'
-  const up = document.createElement('p'); up.className = 'small'; up.style.margin = '8px 0 0'
-  up.innerHTML = 'Want to upgrade? Email <a href="mailto:' + CONFIG.email + '">' + CONFIG.email + '</a> and we’ll send you a link for the difference.'
-  form.querySelector('fieldset .choices').after(up)
-  const seat = document.querySelector('#seatAdd span'); if (seat) seat.textContent = 'I’d like the seating chart too ($49): we’ll email you a payment link for it'
+  if (!document.getElementById('upgrade')) {
+    const up = document.createElement('p'); up.className = 'small'; up.id = 'upgrade'; up.style.margin = '8px 0 0'
+    up.innerHTML = 'Want to upgrade? Email <a href="mailto:' + CONFIG.email + '">' + CONFIG.email + '</a> and we’ll send you a link for the difference.'
+    form.querySelector('fieldset .choices').after(up)
+  }
+  const seat = document.getElementById('seatAdd'), box = seat.querySelector('input'), txt = seat.querySelector('span')
+  if (seatPaid) { box.checked = true; box.disabled = true; txt.textContent = 'Seating chart: paid ✓ Guests type their name and see their table.' }
+  else txt.textContent = 'I’d like the seating chart too ($49): we’ll email you a payment link for it'
+  plan()
 }
 function plan() {
   const k = form.plan.value, p = CONFIG.plans[k]
   document.querySelectorAll('.sig-only').forEach(n => { n.hidden = k === 'dfy' })
   document.querySelectorAll('.cus-only').forEach(n => { n.hidden = k !== 'cus'; n.querySelectorAll('input[name=venue]').forEach(i => { i.required = k === 'cus' }) })
+  document.getElementById('styleTitle').textContent = k === 'cus' ? 'Moodboard and feel' : 'Design requests'
   document.getElementById('designNote').textContent = k === 'cus'
     ? 'Anything goes: we paint your venue and design every card around your day.'
     : 'Small changes are included: fonts, card colours, wording, and which sections show. A new painted scene or a different place is The Atelier.'
-  document.getElementById('moodNote').textContent = k === 'cus'
-    ? 'This guides how we paint your venue: the light, colours, flowers and mood.'
-    : 'The paintings stay as they are, but this helps us choose your wording, fonts, music and photo order to match your day.'
+  const mn = document.getElementById('moodNote')
+  mn.textContent = k === 'cus' ? 'This guides how we paint your venue: the light, colours, flowers and mood.' : 'The paintings stay as they are. Tell us your colours and any small changes you’d like.'
   document.querySelector('#status').textContent = k === 'cus' ? 'We’ll email you within 2 working days to book your consultation call.' : 'We’ll email your private preview within 5–7 working days.'
   document.getElementById('seatAdd').hidden = k !== 'dfy'
   document.getElementById('maxPh').textContent = p.photos
   const sl = document.getElementById('sceneLine'); if (sl) sl.textContent = k === 'cus' ? 'Scene: your own venue, painted' : 'Scene: ' + SCENES[document.getElementById('scene').value]
-  document.getElementById('langNote').textContent = `Your plan includes ${p.languages}. Extra languages are $39 each.`
+  document.getElementById('langNote').textContent = `Pick up to ${p.languages}. Guests switch between them with one tap.`
+  document.getElementById('langMore').textContent = `Extra languages are $39 each. Write them here and we’ll email you a payment link.`
+  capLangs(); peek()
+}
+// languages: no more than the plan includes; extras go in the box below
+function capLangs(e) {
+  const max = CONFIG.plans[form.plan.value].languages, on = [...form.querySelectorAll('input[name=lang]:checked')]
+  if (on.length > max) { (e && e.target.checked ? e.target : on[on.length - 1]).checked = false; document.getElementById('langMore').textContent = `Your plan includes ${max}. Write any extra language here and we’ll email you a $39 link for each.` }
 }
 if (CONFIG.ref) document.getElementById('partner').value = CONFIG.ref
 const SCENES = { villa: 'The Villa', mustique: 'The Pearl Beach' }
-let sc = new URLSearchParams(location.search).get('scene')
+let sc = qs.get('scene')
 if (!sc) { try { const v = JSON.parse(localStorage.getItem('vw-scene') || 'null'); if (v && Date.now() - v.at < 864e5) sc = v.scene } catch (e) {} }
 if (SCENES[sc]) document.getElementById('scene').value = sc
-document.getElementById('sceneLine').textContent = 'Scene: ' + SCENES[document.getElementById('scene').value]
-form.addEventListener('change', e => { if (e.target.name === 'plan') plan() })
-plan()
+form.addEventListener('change', e => { if (e.target.name === 'plan') plan(); if (e.target.name === 'lang') capLangs(e) })
+
+// "Where this goes": the matching part of the real site, beside the form (and inside each step on phones)
+const steps = [...document.querySelectorAll('.ostep[data-shot]')]
+function shot(step) { return '/assets/form/' + (document.getElementById('scene').value === 'mustique' ? 'pearl' : 'villa') + '-' + step.dataset.shot + '.webp' }
+steps.forEach(st => st.querySelector('h2').insertAdjacentHTML('afterend', `<figure class="peek"><div class="pframe"><img loading="lazy" alt=""></div><figcaption class="small"></figcaption></figure>`))
+let current = steps[0]
+function peek() {
+  steps.forEach(st => { const f = st.querySelector('.peek'); f.querySelector('img').src = shot(st); f.querySelector('figcaption').textContent = st.dataset.cap })
+  const img = document.getElementById('peekImg'), src = shot(current)
+  if (img.dataset.want !== src) { img.dataset.want = src; img.style.opacity = 0; clearTimeout(peek.t); peek.t = setTimeout(() => { img.src = img.dataset.want; img.style.opacity = 1 }, 160) }
+  document.getElementById('peekCap').textContent = current.dataset.cap + (form.plan.value === 'cus' ? ' (Example from The Villa.)' : '')
+}
+const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { current = e.target; peek() } }) }, { rootMargin: "-35% 0px -60% 0px" })
+steps.forEach(st => io.observe(st))
+
+// Only couples who paid get the form: Stripe sends them back with a checkout reference, which the studio checks with Stripe.
+function jsonp(url) {
+  return new Promise((ok, no) => {
+    const cb = 'vw' + Date.now(), s = document.createElement('script')
+    const end = () => { clearTimeout(t); delete window[cb]; s.remove() }
+    const t = setTimeout(() => { end(); no(new Error('timeout')) }, 10000)
+    window[cb] = d => { end(); ok(d) }
+    s.onerror = () => { end(); no(new Error('network')) }
+    s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb; document.head.appendChild(s)
+  })
+}
+function gate(kind) {
+  document.getElementById('oflow').hidden = true; document.getElementById('checking').hidden = true
+  document.querySelector('.page-hd').hidden = true
+  const g = document.getElementById('gate'), m = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent('My booking details link')
+  document.getElementById('gateMail').href = m
+  if (kind === 'used') {
+    document.getElementById('gateKick').textContent = 'Already received'
+    document.getElementById('gateTitle').innerHTML = 'We have your details <em>for this booking</em>'
+    document.getElementById('gateText').textContent = 'Want to change or add something? Just email us and we’ll update it.'
+    document.getElementById('gateMail').textContent = 'Email us'
+  } else if (kind === 'unpaid') {
+    document.getElementById('gateTitle').innerHTML = 'We couldn’t find <em>a payment</em>'
+    document.getElementById('gateText').textContent = 'This page opens once checkout is complete. If you’ve paid and still see this, email us and we’ll send your link.'
+  }
+  g.hidden = false
+}
+async function checkBooking() {
+  if (CONFIG.test) return plan()
+  let sid = qs.get('session_id') || ''
+  if (!/^cs_/.test(sid)) { try { const v = JSON.parse(localStorage.getItem('vw-session') || 'null'); if (v && Date.now() - v.at < 30 * 864e5) sid = v.id } catch (e) {} }
+  if (!/^cs_/.test(sid)) return gate('none')
+  form.hidden = true; document.getElementById('checking').hidden = false
+  let r = null
+  try { r = await jsonp(CONFIG.studio + '?action=verify&session=' + encodeURIComponent(sid)) } catch (e) {}
+  document.getElementById('checking').hidden = true; form.hidden = false
+  sessionId = sid
+  if (r && r.configured && !r.paid) return gate('unpaid')
+  if (r && r.used) return gate('used')
+  try { localStorage.setItem('vw-session', JSON.stringify({ id: sid, at: Date.now() })) } catch (e) {}
+  if (r && r.paid) {
+    seatPaid = !!r.seat; payCheck = 'paid ✓ ' + (r.amount || '')
+    if (r.email && !form.email.value) form.email.value = r.email
+    lockPlan(CONFIG.plans[r.plan] ? r.plan : form.plan.value)
+  } else { payCheck = 'not verified, check Stripe'; seatPaid = qs.get('seat') === '1'; lockPlan(form.plan.value) }
+}
+plan(); checkBooking()
+
 
 // photos: shrink in the browser to about 1600px JPEG
 const photos = { hero: [], gallery: [], venue: [], mood: [] }
@@ -247,7 +338,7 @@ form.addEventListener('submit', async e => {
   const fd = new FormData(form), k = fd.get('plan')
   const langs = fd.getAll('lang')
   const orderId = new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7)
-  const order = { type: 'order', orderId, planName: CONFIG.plans[k].name, paidVia: paid ? 'Stripe (check payment for this email)' : 'not paid online', languages: langs.join(', '),
+  const order = { type: 'order', orderId, planName: CONFIG.plans[k].name, sessionId, payCheck, seatingPaid: seatPaid ? 'yes' : '', languages: langs.join(', '),
     schedule: JSON.stringify(rows('sched')), events: k === 'dfy' ? '' : JSON.stringify(rows('events')), hotels: JSON.stringify(rows('hotels')),
     photoCount: Object.values(photos).reduce((n, a) => n + a.length, 0) }
   for (const [key, v] of fd) if (!(v instanceof File) && key !== 'lang') order[key] = v
@@ -259,7 +350,7 @@ form.addEventListener('submit', async e => {
     console.log('Order preview', order); btn.disabled = false; return
   }
   try {
-    const all = Object.entries(photos).filter(([slot]) => k === 'cus' || slot !== 'venue').flatMap(([slot, list]) => list.map((p, n) => [slot === 'hero' ? 'hero' : slot + '-' + (n + 1), p]))
+    const all = Object.entries(photos).filter(([slot]) => k === 'cus' || (slot !== 'venue' && slot !== 'mood')).flatMap(([slot, list]) => list.map((p, n) => [slot === 'hero' ? 'hero' : slot + '-' + (n + 1), p]))
     for (const [n, [slot, p]] of all.entries()) {
       status.textContent = `Uploading photo ${n + 1} of ${all.length}…`
       await sendStudio({ type: 'photo', orderId, slot, name: p.name, data: p.data.split(',')[1] })
@@ -269,6 +360,10 @@ form.addEventListener('submit', async e => {
     form.hidden = true
     document.getElementById('doneNames').textContent = order.name1 + ' & ' + order.name2
     if (k === 'cus') document.getElementById('doneText').textContent = 'We’ve got everything. We’ll email you within 2 working days to book your consultation call, then start painting your venue.'
+    document.querySelector('.page-hd').hidden = true; document.getElementById('oflow').hidden = true
+    const imgs = ['pb-dawn', 's-gates', 'pb-sea', 's-terrace', 'pb-dinner', 's-ballroom', 'pb-night', 's-sunset']
+    document.querySelector('#done .track').innerHTML = imgs.concat(imgs).map(n => `<img src="/assets/${n}.webp" alt="">`).join('')
+    try { localStorage.removeItem('vw-session') } catch (e) {}
     document.getElementById('done').hidden = false; scrollTo({ top: 0 })
   } catch (err) {
     status.textContent = 'Something didn’t send. Check your connection and press Send again; nothing is lost.'; btn.disabled = false

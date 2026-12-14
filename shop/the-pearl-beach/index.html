@@ -86,7 +86,7 @@
      "name": "What do I send you?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "After booking, a form asks for your names, date, venue, schedule, story, photos (6 for Done For You, 12 for Signature), hotels and any notes. It takes about 20 minutes, and you can send extra things by email later."
+      "text": "After booking, a form asks for your names, date, venue, schedule, story, photos (6 for Done For You, 12 for Signature), hotels and any notes. Anything you don’t have yet, you can send by email later."
      }
     },
     {
@@ -166,6 +166,7 @@
           <label class="choice"><input type="radio" name="plan" value="cus"><span><span><b>Custom · The Atelier</b><small>Your own venue painted, everything in Signature</small></span><span class="r" data-price="cus">$799</span></span></label>
         </div>
       </fieldset>
+      <label class="check" id="seatOpt"><input type="checkbox" name="seat" value="1"><span>Add the seating chart · $49<br><small style="color:var(--mute)">Guests type their name and see their table.</small></span></label>
 
       <div class="buyrow"><div class="total"><b id="tPrice">$199</b><span>one time<br>usually <s id="tWas">$249</s></span></div>
       <a class="btn" id="book" data-buy="dfy" data-scene="mustique" href="#" hidden>Book The Pearl Beach</a></div>
@@ -193,7 +194,7 @@
 <section><div class="wrap specs">
   <div class="sechd rv" style="margin-bottom:28px"><p class="kick">Details</p><h2>Good to <em>know</em></h2></div>
   <details><summary>Is The Pearl Beach only for beach venues?</summary><p>It suits any wedding by the sea: a beach, an island, a clifftop hotel or a seaside villa. Your venue name, maps and photos are all your own.</p></details>
-  <details><summary>What do I send you?</summary><p>After booking, a form asks for your names, date, venue, schedule, story, photos (6 for Done For You, 12 for Signature), hotels and any notes. It takes about 20 minutes, and you can send extra things by email later.</p></details>
+  <details><summary>What do I send you?</summary><p>After booking, a form asks for your names, date, venue, schedule, story, photos (6 for Done For You, 12 for Signature), hotels and any notes. Anything you don’t have yet, you can send by email later.</p></details>
   <details><summary>Can I ask for design changes?</summary><p>Yes. The order form has a space for design requests: fonts, card colours, wording, and which sections show are all included. The Pearl Beach’s paintings stay as they are, so it’s ready in days. For your own venue or a new painted scene, choose The Atelier.</p></details>
   <details><summary>Which languages are included?</summary><p>Guests can switch between English, Italian, French, Spanish and German. Done For You includes 2, Signature 3; you send your own wording for each.</p></details>
   <details><summary>How do guest links work? (Signature)</summary><p>We make a link for each group, for example family and friends. Each group only sees the events they’re invited to, and replies to each one, with meal choices.</p></details>
@@ -212,19 +213,22 @@ const box = document.getElementById('buy'), book = document.getElementById('book
 const plan = () => box.querySelector('input[name=plan]:checked').value
 function pick(k) {
   const p = CONFIG.plans[k]
-  document.getElementById('tPrice').textContent = '$' + p.price
+  const seat = k === 'dfy' && box.querySelector('input[name=seat]').checked
+  document.getElementById('seatOpt').hidden = k !== 'dfy'
+  document.getElementById('tPrice').textContent = '$' + (p.price + (seat ? CONFIG.addons.seat : 0))
   document.getElementById('tWas').textContent = '$' + p.was
   document.getElementById('incl').innerHTML = INCL[k].map(t => `<li>${t}</li>`).join('')
   document.getElementById('after').textContent = k === 'cus'
     ? 'After you pay, you send your venue photos, moodboard and story, and we book a call. Ready in 4–6 weeks.'
-    : 'After you pay, you send your names, date, story, photos and moodboard. Your preview arrives in 5–7 working days.'
+    : 'After you pay, you send your names, date, story, photos and any design requests. Your preview arrives in 5–7 working days.'
   // live: the Book button; coming soon: the waitlist
   book.hidden = !CONFIG.mustiqueLive; soon.hidden = !!CONFIG.mustiqueLive
-  if (CONFIG.mustiqueLive) { book.dataset.buy = k; book.textContent = k === 'cus' ? 'Book Custom · The Atelier' : 'Book The Pearl Beach · ' + p.name; book.href = '#'; wireBuy(box) }
+  if (CONFIG.mustiqueLive) { book.dataset.buy = seat ? 'dfySeat' : k; book.textContent = k === 'cus' ? 'Book Custom · The Atelier' : 'Book The Pearl Beach · ' + p.name; book.href = '#'; wireBuy(box) }
 }
 const want = new URLSearchParams(location.search).get('plan')
 if (want === 'sig' || want === 'cus') box.querySelector(`input[value=${want}]`).checked = true
 document.getElementById('plans').addEventListener('change', () => pick(plan()))
+document.getElementById('seatOpt').addEventListener('change', () => pick(plan()))
 pick(plan())
 function pin() { box.style.top = Math.min(90, innerHeight - box.offsetHeight - 16) + 'px' }
 addEventListener('resize', pin); box.addEventListener('toggle', pin, true); pin()

@@ -10,7 +10,8 @@ const CONFIG = {
   demos: { villa: 'https://vowerie-villa.pages.dev', pearl: 'https://vowerie-pearl-beach.pages.dev' },
   email: 'hello@vowerie.com',                               // business email, e.g. hello@yourbrand.com
   studio: 'https://script.google.com/macros/s/AKfycbzNAjtqzyAX4IY2NwryMaeszl3fBIr6C8pTObjgMwXFF_keZHj01OUPVtu8XO1Gy-sz-w/exec',                              // the studio Apps Script web app address (orders, quiz, enquiries)
-  buy: { dfy: 'https://buy.stripe.com/test_6oU14m4c34iHf1A3lk2wU00', sig: 'https://buy.stripe.com/test_5kQ5kCdMD3eD6v4f422wU01', cus: 'https://buy.stripe.com/test_7sYaEWeQH2az7z89JI2wU02' },      // Stripe payment links, one per plan
+  buy: { dfy: 'https://buy.stripe.com/test_6oU14m4c34iHf1A3lk2wU00', dfySeat: '', sig: 'https://buy.stripe.com/test_5kQ5kCdMD3eD6v4f422wU01', cus: 'https://buy.stripe.com/test_7sYaEWeQH2az7z89JI2wU02' },      // Stripe payment links, one per plan
+  addons: { seat: 49, language: 39 },
   plans: {
     dfy: { name: 'Done For You', price: 199, was: 249, photos: 6, languages: 2 },
     sig: { name: 'Signature', price: 349, was: 449, photos: 12, languages: 3 },
@@ -59,11 +60,12 @@ function siteChrome() {
 function wireBuy(root = document) {
   root.querySelectorAll('[data-buy]').forEach(a => {
     const k = a.dataset.buy, u = CONFIG.buy[k]
+    const plan = k === 'dfySeat' ? 'dfy' : k
     a.removeAttribute('aria-disabled')
-    if (CONFIG.test) { a.href = '/order/?plan=' + k + (a.dataset.scene ? '&scene=' + a.dataset.scene : ''); a.textContent = a.dataset.label || a.textContent; return }
+    if (CONFIG.test) { a.href = '/order/?plan=' + plan + (k === 'dfySeat' ? '&seat=1' : '') + (a.dataset.scene ? '&scene=' + a.dataset.scene : ''); a.textContent = a.dataset.label || a.textContent; return }
     if (u) { a.href = u; a.target = '_self'; a.textContent = a.dataset.label || a.textContent
       a.addEventListener('click', () => { try { localStorage.setItem('vw-scene', JSON.stringify({ scene: a.dataset.scene || '', at: Date.now() })) } catch (e) {} }) }
-    else if (CONFIG.email) a.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent('Booking: ' + (CONFIG.plans[k] || {}).name)
+    else if (CONFIG.email) a.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent('Booking: ' + (CONFIG.plans[plan] || {}).name)
     else { a.textContent = 'Bookings open soon'; a.setAttribute('aria-disabled', 'true'); a.removeAttribute('href') }
   })
 }

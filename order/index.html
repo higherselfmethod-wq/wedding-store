@@ -291,16 +291,16 @@ function gate(kind) {
 async function checkBooking() {
   if (CONFIG.test) return plan()
   let sid = qs.get('session_id') || ''
-  if (!/^cs_/.test(sid)) { try { const v = JSON.parse(localStorage.getItem('vw-session') || 'null'); if (v && Date.now() - v.at < 30 * 864e5) sid = v.id } catch (e) {} }
-  if (!/^cs_/.test(sid)) return gate('none')
+  if (!/^(cs_|preview_)/.test(sid)) { try { const v = JSON.parse(localStorage.getItem('vw-session') || 'null'); if (v && Date.now() - v.at < 30 * 864e5) sid = v.id } catch (e) {} }
+  if (!/^(cs_|preview_)/.test(sid)) return gate('none')
   form.hidden = true; document.getElementById('checking').hidden = false
   let r = null
-  try { r = await jsonp(CONFIG.studio + '?action=verify&session=' + encodeURIComponent(sid)) } catch (e) {}
+  try { r = await jsonp(CONFIG.studio + '?action=verify&session=' + encodeURIComponent(sid) + '&plan=' + encodeURIComponent(want || '')) } catch (e) {}
   document.getElementById('checking').hidden = true; form.hidden = false
   sessionId = sid
   if (r && r.configured && !r.paid) return gate('unpaid')
   if (r && r.used) return gate('used')
-  try { localStorage.setItem('vw-session', JSON.stringify({ id: sid, at: Date.now() })) } catch (e) {}
+  if (r && r.preview) { document.getElementById('thanks').textContent = 'Owner preview · nothing is charged' } else try { localStorage.setItem('vw-session', JSON.stringify({ id: sid, at: Date.now() })) } catch (e) {}
   if (r && r.paid) {
     seatPaid = !!r.seat; payCheck = 'paid ✓ ' + (r.amount || '')
     if (r.email && !form.email.value) form.email.value = r.email

@@ -40,8 +40,9 @@ function doPost(e) {
       const folder = orderFolder(p.orderId)
       folder.setName(p.orderId + ' · ' + [p.name1, p.name2].filter(String).join(' & '))
       const row = clean(p); row.photos = folder.getUrl()
-      const v = p.sessionId ? verify(p.sessionId) : null
-      if (v && v.configured) {
+      const v = isPreview(p.sessionId) ? null : p.sessionId ? verify(p.sessionId) : null
+      if (isPreview(p.sessionId)) row.payCheck = 'PREVIEW · owner test, not a real order'
+      else if (v && v.configured) {
         row.payCheck = v.paid ? '✓ Paid ' + v.amount + (v.plan && v.plan !== p.plan ? ' · ⚠ paid for ' + v.items : '') : '⚠ NO PAYMENT FOUND'
         if (v.seat) row.seatingPaid = 'yes'
       }
@@ -60,8 +61,8 @@ function doGet(e) {
   const p = (e && e.parameter) || {}
   let out = { ok: true, service: 'studio' }
   if (p.action === 'verify') {
-    const v = verify(p.session)
-    out = { configured: v.configured, paid: !!v.paid, plan: v.plan || '', seat: !!v.seat, email: v.email || '', amount: v.amount || '', used: v.paid ? sessionUsed(p.session) : false }
+    const v = isPreview(p.session) ? { configured: true, paid: true, plan: p.plan || 'dfy', seat: p.seat === '1', amount: 'preview', preview: true } : verify(p.session)
+    out = { preview: !!v.preview, configured: v.configured, paid: !!v.paid, plan: v.plan || '', seat: !!v.seat, email: v.email || '', amount: v.amount || '', used: v.paid && !v.preview ? sessionUsed(p.session) : false }
   }
   if (p.callback && /^[\w.]{1,40}$/.test(p.callback))
     return ContentService.createTextOutput(p.callback + '(' + JSON.stringify(out) + ')').setMimeType(ContentService.MimeType.JAVASCRIPT)
@@ -83,6 +84,12 @@ function verify(sid) {
   return { configured: true, paid: s.payment_status === 'paid', plan: plan, seat: has('Seating'), items: names.join(' + '),
     email: (s.customer_details && s.customer_details.email) || '',
     amount: String(s.currency || '').toUpperCase() + ' ' + ((s.amount_total || 0) / 100).toFixed(2) }
+}
+
+// Owner preview pass: ?session_id=preview_<PREVIEW_KEY> opens the form without paying. The key lives in Script properties.
+function isPreview(sid) {
+  const k = PropertiesService.getScriptProperties().getProperty('PREVIEW_KEY')
+  return !!k && String(sid || '') === 'preview_' + k
 }
 
 function sessionUsed(sid) {
@@ -230,7 +237,7 @@ function styleOrders(sh, head) {
   sh.setConditionalFormatRules([
     rule(st, 'New', '#FDE7C8', '#7A4300'), rule(st, 'Making it', '#DCE8FB', '#163E7A'), rule(st, 'Preview sent', '#EADCF8', '#4B2380'),
     rule(st, 'Changes', '#FBE0E6', '#7A1F35'), rule(st, 'Live', '#D8F0DE', '#1D5B2D'), rule(st, 'Refunded', '#E6E6E6', '#555555'),
-    rule(pay, '✓', '#D8F0DE', '#1D5B2D'), rule(pay, '⚠', '#FBE0E6', '#7A1F35')])
+    rule(pay, '✓', '#D8F0DE', '#1D5B2D'), rule(pay, '⚠', '#FBE0E6', '#7A1F35'), rule(pay, 'PREVIEW', '#E6E6E6', '#555555')])
   const ss = SpreadsheetApp.getActiveSpreadsheet()
   ss.setActiveSheet(sh); ss.moveActiveSheet(1)
 }

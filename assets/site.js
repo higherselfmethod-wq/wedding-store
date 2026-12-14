@@ -8,7 +8,7 @@ const CONFIG = {
   demo: 'https://vowerie-villa.pages.dev',
   demos: { villa: 'https://vowerie-villa.pages.dev', pearl: 'https://vowerie-pearl-beach.pages.dev' },
   email: 'hello@vowerie.com',                               // business email, e.g. hello@yourbrand.com
-  studio: '',                              // the studio Apps Script web app address (orders, quiz, enquiries)
+  studio: 'https://script.google.com/macros/s/AKfycbzNAjtqzyAX4IY2NwryMaeszl3fBIr6C8pTObjgMwXFF_keZHj01OUPVtu8XO1Gy-sz-w/exec',                              // the studio Apps Script web app address (orders, quiz, enquiries)
   buy: { dfy: '', sig: '', cus: '' },      // Stripe payment links, one per plan
   plans: {
     dfy: { name: 'Done For You', price: 199, was: 249, photos: 6, languages: 2 },

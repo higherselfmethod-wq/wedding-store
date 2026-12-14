@@ -2,10 +2,11 @@
 // plus the header, footer and small helpers.
 const CONFIG = {
   test: true,
-  mustiqueLive: false,                     // The Pearl Beach (code name "mustique"): false = waitlist on its page, true = Book buttons                              // TEST MODE: everything is $0 and Book skips payment, straight to the order form. Set to false before launch.
+  mustiqueLive: true,                     // The Pearl Beach (code name "mustique"): false = waitlist on its page, true = Book buttons                              // TEST MODE: everything is $0 and Book skips payment, straight to the order form. Set to false before launch.
   brand: 'Vowerie',
   url: 'https://vowerie.com',   // the store's web address; change it when you move to your own domain, then run tools/seo.py
   demo: 'https://vowerie-villa.pages.dev',
+  demos: { villa: 'https://vowerie-villa.pages.dev', pearl: 'https://vowerie-pearl-beach.pages.dev' },
   email: '',                               // business email, e.g. hello@yourbrand.com
   studio: '',                              // the studio Apps Script web app address (orders, quiz, enquiries)
   buy: { dfy: '', sig: '', cus: '' },      // Stripe payment links, one per plan
@@ -128,4 +129,21 @@ function partnerRef() {
 }
 CONFIG.ref = partnerRef()
 
-siteChrome(); wireBuy(); wireCapture(); reveal(); heroPhone()
+// Template pages: a phone that plays the demo when tapped, then glides down by itself.
+// Guests can touch and scroll inside it at any time; that stops the glide.
+function playPhones() {
+  document.querySelectorAll('.phone[data-play]').forEach(phone => {
+    const url = CONFIG.demos[phone.dataset.play]
+    const btn = phone.querySelector('.playbtn')
+    phone.parentElement.querySelectorAll('[data-demo-link]').forEach(a => { a.href = url })
+    btn.addEventListener('click', () => {
+      if (phone.classList.contains('playing')) return
+      phone.classList.add('playing'); btn.textContent = 'Opening…'
+      const f = document.createElement('iframe')
+      f.src = url + '/?tour=1'; f.title = phone.dataset.title || 'Template demo'; f.allow = 'autoplay'
+      f.onload = () => setTimeout(() => { phone.classList.add('live'); btn.hidden = true }, 500)
+      phone.querySelector('.screen').appendChild(f)
+    })
+  })
+}
+siteChrome(); wireBuy(); wireCapture(); reveal(); heroPhone(); playPhones()

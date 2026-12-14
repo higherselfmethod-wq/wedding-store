@@ -295,3 +295,16 @@ a.phone{display:block;text-decoration:none}
 @media (min-width:901px) and (max-height:860px){.buybox .choice small{display:none}.buybox h1{font-size:54px}.buybox{gap:13px}}
 .hero h1{text-transform:none;font-size:clamp(40px,4.9vw,72px);letter-spacing:-.05em;text-wrap:balance}
 .banner h2{max-width:18ch;font-size:clamp(34px,5vw,64px)}
+/* Straight edges on every card and panel; the chosen plan is filled black */
+.card,.tier,.fgrid,.band,.note,.qr,.qr .code,.choice>span,.gallery img,.result img,.strip img,.thumbs img{border-radius:0}
+.field legend{float:left;width:100%;margin-bottom:14px}.field legend+*{clear:both}
+.choice input:checked+span{background:var(--ink);border-color:var(--ink);box-shadow:none;color:#fff}
+.choice input:checked+span small,.choice input:checked+span .r{color:#fff}
+.try{margin:0 0 28px}
+.try .phone{width:min(100%,300px)}
+.phone[data-play] .screen img{opacity:1;animation:none;transform:none}
+.phone[data-play].live .screen img{opacity:0}
+.phone[data-play] .screen iframe{pointer-events:auto}
+.playbtn{position:absolute;z-index:3;left:50%;bottom:34px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;white-space:nowrap;min-height:46px;padding:0 22px;border:0;border-radius:99px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink);font:500 14px var(--sans);cursor:pointer;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
+.playbtn::before{content:"";width:0;height:0;border-left:10px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.playing .playbtn::before{display:none}

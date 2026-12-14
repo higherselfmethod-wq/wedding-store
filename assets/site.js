@@ -4,7 +4,7 @@ const CONFIG = {
   test: true,
   mustiqueLive: false,                     // The Mustique: false = waitlist on its page, true = Book buttons                              // TEST MODE: everything is $0 and Book skips payment, straight to the order form. Set to false before launch.
   brand: 'Vowerie',
-  url: 'https://wedding-store-92y.pages.dev',   // the store's web address; change it when you move to your own domain, then run tools/seo.py
+  url: 'https://vowerie.com',   // the store's web address; change it when you move to your own domain, then run tools/seo.py
   demo: 'https://vowerie-villa.pages.dev',
   email: '',                               // business email, e.g. hello@yourbrand.com
   studio: '',                              // the studio Apps Script web app address (orders, quiz, enquiries)

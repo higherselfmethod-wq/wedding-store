@@ -6,13 +6,13 @@ Plans (USD, one payment, online for 12 months): Done For You $199, Signature $34
 
 ## Pages
 
-- [Painted wedding invitation websites](https://wedding-store-92y.pages.dev/): Painted wedding invitation websites your guests walk through: a hand-painted scene they scroll like a film, ending at their RSVP, with music and maps.
-- [Shop the collection](https://wedding-store-92y.pages.dev/shop/): Painted wedding invitation websites. Choose a scene: The Villa, The Mustique (coming soon) or The Atelier, your own venue painted from scratch.
-- [The Villa](https://wedding-store-92y.pages.dev/shop/the-villa/): The Villa: a painted Tuscan villa wedding invitation website. Guests scroll through gates, gardens, a ballroom and a candlelit terrace to their RSVP.
-- [The Mustique](https://wedding-store-92y.pages.dev/shop/the-mustique/): The Mustique, coming soon: a painted beach and pearl wedding website. Island light, sea shells and a pearl that opens at dawn, for beach weddings.
-- [The Atelier](https://wedding-store-92y.pages.dev/shop/the-atelier/): The Atelier: your own wedding venue, hand-painted from scratch and animated scene by scene into an invitation website.
-- [Find your scene](https://wedding-store-92y.pages.dev/quiz/): Six quick questions about your venue, mood and guests, and we match you with your painted invitation scene and the plan that fits.
-- [Planner Partners](https://wedding-store-92y.pages.dev/partners/): For wedding planners: recommend painted invitation websites to your couples, earn 15% on every booking, and give your couples a welcome gift.
+- [Painted wedding invitation websites](https://vowerie.com/): Painted wedding invitation websites your guests walk through: a hand-painted scene they scroll like a film, ending at their RSVP, with music and maps.
+- [Shop the collection](https://vowerie.com/shop/): Painted wedding invitation websites. Choose a scene: The Villa, The Mustique (coming soon) or The Atelier, your own venue painted from scratch.
+- [The Villa](https://vowerie.com/shop/the-villa/): The Villa: a painted Tuscan villa wedding invitation website. Guests scroll through gates, gardens, a ballroom and a candlelit terrace to their RSVP.
+- [The Mustique](https://vowerie.com/shop/the-mustique/): The Mustique, coming soon: a painted beach and pearl wedding website. Island light, sea shells and a pearl that opens at dawn, for beach weddings.
+- [The Atelier](https://vowerie.com/shop/the-atelier/): The Atelier: your own wedding venue, hand-painted from scratch and animated scene by scene into an invitation website.
+- [Find your scene](https://vowerie.com/quiz/): Six quick questions about your venue, mood and guests, and we match you with your painted invitation scene and the plan that fits.
+- [Planner Partners](https://vowerie.com/partners/): For wedding planners: recommend painted invitation websites to your couples, earn 15% on every booking, and give your couples a welcome gift.
 
 ## Live demo
 

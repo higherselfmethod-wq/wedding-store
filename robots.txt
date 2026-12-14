@@ -4,4 +4,4 @@ Allow: /
 Disallow: /backend/
 Disallow: /order/
 
-Sitemap: https://wedding-store-92y.pages.dev/sitemap.xml
+Sitemap: https://vowerie.com/sitemap.xml

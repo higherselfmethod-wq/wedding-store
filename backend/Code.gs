@@ -12,7 +12,7 @@
  * Photos go to Google Drive in "Studio orders/<orderId>"; the folder is renamed with the couple's names
  * when the order arrives, and its link is saved in the Orders tab.
  */
-const OWNER_EMAIL = '' // e.g. hello@yourbrand.com. Leave blank to skip emails.
+const OWNER_EMAIL = 'vowerie@gmail.com' // gets an email for each order, enquiry and partner application. Blank skips emails.
 const ROOT_FOLDER = 'Studio orders'
 
 function doPost(e) {

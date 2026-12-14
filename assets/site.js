@@ -146,4 +146,29 @@ function playPhones() {
     })
   })
 }
+// Home page: the scene quiz opens as a pop-up when the page loads. "No thanks" is remembered
+// for 30 days in this browser. Inside the pop-up the quiz page runs with ?embed=1.
+function quizPopup() {
+  if (location.pathname !== '/' || /[?&]noquiz/.test(location.search)) return
+  try { if (Date.now() < +localStorage.getItem('vw-quiz-off')) return } catch (e) {}
+  const d = document.createElement('div')
+  d.className = 'qpop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Find your scene')
+  d.innerHTML = `<div class="qpop-box"><div class="qpop-top"><p class="kick">Find your scene · 6 quick questions</p>
+    <button type="button" class="qpop-x" aria-label="Close">×</button></div>
+    <iframe src="/quiz/?embed=1" title="Find your scene quiz"></iframe>
+    <button type="button" class="qpop-no">No thanks, I’ll look around</button></div>`
+  const close = () => { d.classList.remove('on'); document.documentElement.classList.remove('qpop-open'); setTimeout(() => d.remove(), 300) }
+  const optOut = () => { try { localStorage.setItem('vw-quiz-off', Date.now() + 30 * 864e5) } catch (e) {} close() }
+  d.querySelector('.qpop-x').onclick = optOut; d.querySelector('.qpop-no').onclick = optOut
+  d.addEventListener('click', e => { if (e.target === d) optOut() })
+  addEventListener('keydown', e => { if (e.key === 'Escape' && d.isConnected) optOut() })
+  document.body.appendChild(d)
+  requestAnimationFrame(() => { d.classList.add('on'); document.documentElement.classList.add('qpop-open') })
+}
+// Quiz inside the pop-up: no header or footer, and links open in the main window.
+if (/[?&]embed=1/.test(location.search)) {
+  document.documentElement.classList.add('embed')
+  const b = document.createElement('base'); b.target = '_top'; document.head.appendChild(b)
+}
 siteChrome(); wireBuy(); wireCapture(); reveal(); heroPhone(); playPhones()
+if (document.readyState === 'complete') setTimeout(quizPopup, 600); else addEventListener('load', () => setTimeout(quizPopup, 600))

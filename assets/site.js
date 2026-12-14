@@ -2,7 +2,7 @@
 // plus the header, footer and small helpers.
 const CONFIG = {
   test: true,
-  mustiqueLive: false,                     // The Mustique: false = waitlist on its page, true = Book buttons                              // TEST MODE: everything is $0 and Book skips payment, straight to the order form. Set to false before launch.
+  mustiqueLive: false,                     // The Pearl Beach (code name "mustique"): false = waitlist on its page, true = Book buttons                              // TEST MODE: everything is $0 and Book skips payment, straight to the order form. Set to false before launch.
   brand: 'Vowerie',
   url: 'https://vowerie.com',   // the store's web address; change it when you move to your own domain, then run tools/seo.py
   demo: 'https://vowerie-villa.pages.dev',

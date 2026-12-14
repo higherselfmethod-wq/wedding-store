@@ -1,5 +1,5 @@
 /**
- * Studio inbox for the store: quiz sign-ups, waitlists, Atelier enquiries, planner partner applications and orders.
+ * Studio inbox for the store: quiz sign-ups, waitlists, Custom enquiries, planner partner applications and orders.
  *
  * Install (in the business Google account):
  * 1. Make a new Google Sheet called "Studio". Extensions > Apps Script. Paste this file over Code.gs.
@@ -33,7 +33,7 @@ function doPost(e) {
     }
     if (p.type === 'enquiry') {
       append('Enquiries', clean(p))
-      notify('New Atelier enquiry: ' + (p.names || ''), p)
+      notify('New Custom enquiry: ' + (p.names || ''), p)
       return json({ ok: true })
     }
     if (p.type === 'order') {
@@ -80,7 +80,7 @@ function verify(sid) {
   const s = JSON.parse(r.getContentText())
   const names = ((s.line_items && s.line_items.data) || []).map(i => i.description || '')
   const has = w => names.some(n => n.indexOf(w) >= 0)
-  const plan = has('Atelier') ? 'cus' : has('Signature') ? 'sig' : has('Done For You') ? 'dfy' : ''
+  const plan = (has('Custom') || has('Atelier')) ? 'cus' : has('Signature') ? 'sig' : has('Done For You') ? 'dfy' : ''
   return { configured: true, paid: s.payment_status === 'paid', plan: plan, seat: has('Seating'), items: names.join(' + '),
     email: (s.customer_details && s.customer_details.email) || '',
     amount: String(s.currency || '').toUpperCase() + ' ' + ((s.amount_total || 0) / 100).toFixed(2) }
@@ -167,7 +167,7 @@ function shapeOrder(o) {
   else if (o.addonSeating === 'yes') r.planName = (r.planName || '') + ' · wants seating ($49 link)'
   if (o.langOther) r.languages = [o.languages, 'also: ' + o.langOther + ' (send $39 link)'].filter(String).join(' · ')
   r.scene = { villa: 'The Villa', mustique: 'The Pearl Beach' }[o.scene] || o.scene || ''
-  if (o.plan === 'cus') r.scene = 'Own venue (Atelier)'
+  if (o.plan === 'cus') r.scene = 'Own venue (Custom)'
   if (!r.payCheck || r.payCheck === 'not checked') r.payCheck = r.payCheck || ''
   ;['schedule', 'events', 'hotels'].forEach(k => { r[k] = pretty(o[k]) })
   return r

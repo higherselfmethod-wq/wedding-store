@@ -43,7 +43,7 @@
       <div class="choices">
         <label class="choice"><input type="radio" name="plan" value="dfy" checked><span><b>Done For You</b><span class="r" data-price="dfy">$199</span></span></label>
         <label class="choice"><input type="radio" name="plan" value="sig"><span><b>Signature</b><span class="r" data-price="sig">$349</span></span></label>
-        <label class="choice"><input type="radio" name="plan" value="cus"><span><b>The Atelier · Custom</b><span class="r" data-price="cus">$799</span></span></label>
+        <label class="choice"><input type="radio" name="plan" value="cus"><span><b>Custom</b><span class="r" data-price="cus">$799</span></span></label>
       </div>
     </fieldset>
     <input type="hidden" name="scene" id="scene" value="villa">
@@ -179,7 +179,7 @@
 </div>
 </div>
 </main>
-<div id="site-footer"><footer><div class="wrap"><div class="ft"><div><a class="brand" href="/" data-brand>Vowerie</a><p>Painted wedding websites your guests walk through, sent with one link.</p></div><ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li><li><a href="/shop/the-atelier/">The Atelier</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="https://vowerie-villa.pages.dev">Live demo</a></li></ul></div></div></footer></div><!--/site-footer-->
+<div id="site-footer"><footer><div class="wrap"><div class="ft"><div><a class="brand" href="/" data-brand>Vowerie</a><p>Painted wedding websites your guests walk through, sent with one link.</p></div><ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li><li><a href="/shop/custom/">Custom</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="https://vowerie-villa.pages.dev">Live demo</a></li></ul></div></div></footer></div><!--/site-footer-->
 <script src="/assets/site.js"></script>
 <script>
 const form = document.getElementById('order'), status = document.getElementById('status')
@@ -224,7 +224,7 @@ function plan() {
   document.getElementById('styleTitle').textContent = k === 'cus' ? 'Moodboard and feel' : 'Design requests'
   document.getElementById('designNote').textContent = k === 'cus'
     ? 'Anything goes: we paint your venue and design every card around your day.'
-    : 'Small changes are included: fonts, card colours, wording, and which sections show. A new painted scene or a different place is The Atelier.'
+    : 'Small changes are included: fonts, card colours, wording, and which sections show. A new painted scene or a different place is the Custom plan.'
   const mn = document.getElementById('moodNote')
   mn.textContent = k === 'cus' ? 'This guides how we paint your venue: the light, colours, flowers and mood.' : 'The paintings stay as they are. Tell us your colours and any small changes you’d like.'
   document.querySelector('#status').textContent = k === 'cus' ? 'We’ll email you within 2 working days to book your consultation call.' : 'We’ll email your private preview within 5–7 working days.'

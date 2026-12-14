@@ -109,7 +109,7 @@
   </div>
 </div></section>
 </main>
-<div id="site-footer"><footer><div class="wrap"><div class="ft"><div><a class="brand" href="/" data-brand>Vowerie</a><p>Painted wedding websites your guests walk through, sent with one link.</p></div><ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li><li><a href="/shop/the-atelier/">The Atelier</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="https://vowerie-villa.pages.dev">Live demo</a></li></ul></div></div></footer></div><!--/site-footer-->
+<div id="site-footer"><footer><div class="wrap"><div class="ft"><div><a class="brand" href="/" data-brand>Vowerie</a><p>Painted wedding websites your guests walk through, sent with one link.</p></div><ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li><li><a href="/shop/custom/">Custom</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="https://vowerie-villa.pages.dev">Live demo</a></li></ul></div></div></footer></div><!--/site-footer-->
 <script src="/assets/site.js"></script>
 <script>
 const form = document.getElementById('quiz'), steps = [...form.querySelectorAll('.qstep[data-q]')], res = document.getElementById('result')
@@ -133,7 +133,7 @@ back.addEventListener('click', () => show(Math.max(0, i - 1)))
 const SCENES = {
   villa: { name: 'The Villa', img: '/assets/s-gates.webp', alt: 'Painted villa gates', url: '/shop/the-villa/', text: 'Gates that swing open, a cypress avenue, a ballroom and a candlelit terrace. Golden hour, a little bit royal.' },
   mustique: { name: 'The Pearl Beach', img: '/assets/pb-dawn.webp', alt: 'A painted oyster opening on a beach at dawn', url: '/shop/the-pearl-beach/', text: 'Island light, sea shells and a pearl that opens at dawn, returning at night beside the RSVP. Made for beach and destination weddings.' },
-  atelier: { name: 'The Atelier', img: '/assets/s-sunset.webp', alt: 'A painted villa at sunset', url: '/shop/the-atelier/', text: 'Your own venue, painted from scratch: the approach, the doors, the room where you’ll dance, animated as guests scroll.' }
+  atelier: { name: 'Custom', img: '/assets/s-sunset.webp', alt: 'A painted villa at sunset', url: '/shop/custom/', text: 'Your own venue, painted from scratch: the approach, the doors, the room where you’ll dance, animated as guests scroll.' }
 }
 function result() {
   const a = {}; form.querySelectorAll('.qstep[data-q] input:checked').forEach(r => { a[r.name] = r.value })
@@ -145,7 +145,7 @@ function result() {
   const plan = scene === 'atelier' ? 'cus' : why.length ? 'sig' : 'dfy'
   const s = SCENES[scene], p = CONFIG.plans[plan]
   const reason = plan === 'sig' ? `You’ll want ${why.length > 1 ? why.slice(0, -1).join(', ') + ' and ' + why.at(-1) : why[0]}. That’s all in Signature.` : plan === 'dfy' ? 'Everything you need is in Done For You: RSVP, music, maps and 2 languages.' : 'Everything in Signature comes with it.'
-  const cta = scene === 'villa' ? `<a class="btn" href="/shop/the-villa/?plan=${plan}">Choose The Villa · ${p.name}</a>` : scene === 'atelier' ? '<a class="btn" href="/shop/the-atelier/">Choose The Atelier</a>' : `<a class="btn" href="/shop/the-pearl-beach/?plan=${plan}">Choose The Pearl Beach · ${p.name}</a>`
+  const cta = scene === 'villa' ? `<a class="btn" href="/shop/the-villa/?plan=${plan}">Choose The Villa · ${p.name}</a>` : scene === 'atelier' ? '<a class="btn" href="/shop/custom/">Choose Custom</a>' : `<a class="btn" href="/shop/the-pearl-beach/?plan=${plan}">Choose The Pearl Beach · ${p.name}</a>`
   res.innerHTML = `<div class="result">
     <img src="${s.img}" alt="${s.alt}">
     <div style="display:grid;gap:18px">

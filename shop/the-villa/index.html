@@ -98,7 +98,7 @@
     },
     {
      "@type": "Offer",
-     "name": "Custom · The Atelier",
+     "name": "Custom",
      "price": 799,
      "priceCurrency": "USD",
      "availability": "https://schema.org/InStock",
@@ -122,7 +122,7 @@
      "name": "Can I ask for design changes?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. The order form has a space for design requests: fonts, card colours, wording, and which sections show are all included. The Villa’s paintings stay as they are, so it’s ready in days. For your own venue or a new painted scene, choose The Atelier."
+      "text": "Yes. The order form has a space for design requests: fonts, card colours, wording, and which sections show are all included. The Villa’s paintings stay as they are, so it’s ready in days. For your own venue or a new painted scene, choose Custom."
      }
     },
     {
@@ -199,7 +199,7 @@
         <div class="choices">
           <label class="choice"><input type="radio" name="plan" value="dfy" checked><span><span><b>Done For You</b><small>2 languages · ready in 5–7 days</small></span><span class="r" data-price="dfy">$199</span></span></label>
           <label class="choice"><input type="radio" name="plan" value="sig"><span><span><b>Signature</b><small>Guest links, per-event RSVP, seating, own domain</small></span><span class="r" data-price="sig">$349</span></span></label>
-          <label class="choice"><input type="radio" name="plan" value="cus"><span><span><b>Custom · The Atelier</b><small>Your own venue painted, everything in Signature</small></span><span class="r" data-price="cus">$799</span></span></label>
+          <label class="choice"><input type="radio" name="plan" value="cus"><span><span><b>Custom</b><small>Your own venue painted, everything in Signature</small></span><span class="r" data-price="cus">$799</span></span></label>
         </div>
       </fieldset>
       <label class="check" id="seatOpt"><input type="checkbox" name="seat" value="1"><span>Add the seating chart · $49<br><small style="color:var(--mute)">Guests type their name and see their table.</small></span></label>
@@ -226,14 +226,14 @@
 <section><div class="wrap specs">
   <div class="sechd rv" style="margin-bottom:28px"><p class="kick">Details</p><h2>Good to <em>know</em></h2></div>
   <details><summary>What do I send you?</summary><p>After booking, a form asks for your names, date, venue, schedule, story, photos (6 for Done For You, 12 for Signature), hotels and any notes. Anything you don’t have yet, you can send by email later.</p></details>
-  <details><summary>Can I ask for design changes?</summary><p>Yes. The order form has a space for design requests: fonts, card colours, wording, and which sections show are all included. The Villa’s paintings stay as they are, so it’s ready in days. For your own venue or a new painted scene, choose The Atelier.</p></details>
+  <details><summary>Can I ask for design changes?</summary><p>Yes. The order form has a space for design requests: fonts, card colours, wording, and which sections show are all included. The Villa’s paintings stay as they are, so it’s ready in days. For your own venue or a new painted scene, choose Custom.</p></details>
   <details><summary>Which languages are included?</summary><p>Guests can switch between English, Italian, French, Spanish and German. Done For You includes 2, Signature 3; you send your own wording for each.</p></details>
   <details><summary>How do guest links work? (Signature)</summary><p>We make a link for each group, for example family and friends. Each group only sees the events they’re invited to, and replies to each one, with meal choices.</p></details>
   <details><summary>How does seating work? (Signature)</summary><p>Fill in a simple sheet with each guest’s name and table. On the day, guests type their name on the site and see their table. It’s a $49 add-on for Done For You.</p></details>
   <details><summary>How long does it stay online?</summary><p>Every plan stays online for up to 12 months, or less if you’d like it taken down sooner.</p></details>
 </div></section>
 </main>
-<div id="site-footer"><footer><div class="wrap"><div class="ft"><div><a class="brand" href="/" data-brand>Vowerie</a><p>Painted wedding websites your guests walk through, sent with one link.</p></div><ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li><li><a href="/shop/the-atelier/">The Atelier</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="https://vowerie-villa.pages.dev">Live demo</a></li></ul></div></div></footer></div><!--/site-footer-->
+<div id="site-footer"><footer><div class="wrap"><div class="ft"><div><a class="brand" href="/" data-brand>Vowerie</a><p>Painted wedding websites your guests walk through, sent with one link.</p></div><ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li><li><a href="/shop/custom/">Custom</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="https://vowerie-villa.pages.dev">Live demo</a></li></ul></div></div></footer></div><!--/site-footer-->
 <script src="/assets/site.js"></script>
 <script>
 const INCL = {
@@ -252,7 +252,7 @@ function pick(k) {
   document.getElementById('after').textContent = k === 'cus'
     ? 'After you pay, you send your venue photos, moodboard and story, and we book a call. Ready in 4–6 weeks.'
     : 'After you pay, you send your names, date, story, photos and any design requests. Your preview arrives in 5–7 working days.'
-  book.dataset.buy = seat ? 'dfySeat' : k; book.textContent = k === 'cus' ? 'Book Custom · The Atelier' : 'Book The Villa · ' + p.name; book.href = '#'
+  book.dataset.buy = seat ? 'dfySeat' : k; book.textContent = k === 'cus' ? 'Book Custom' : 'Book The Villa · ' + p.name; book.href = '#'
   wireBuy(form)
 }
 const want = new URLSearchParams(location.search).get('plan')

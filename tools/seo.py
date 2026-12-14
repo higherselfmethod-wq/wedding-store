@@ -35,14 +35,14 @@ PAGES = {
     '/shop/the-villa/':   dict(file='shop/the-villa/index.html', title='The Villa', og='villa', crumbs=['Shop', 'The Villa'],
                                product=dict(name='The Villa', plans=['dfy', 'sig', 'cus'])),
     '/shop/the-pearl-beach/':dict(file='shop/the-pearl-beach/index.html', title='The Pearl Beach · Beach wedding website', og='pearl-beach', crumbs=['Shop', 'The Pearl Beach']),
-    '/shop/the-atelier/': dict(file='shop/the-atelier/index.html', title='The Atelier', og='atelier', crumbs=['Shop', 'The Atelier'],
-                               product=dict(name='The Atelier', plans=['cus'])),
+    '/shop/custom/': dict(file='shop/custom/index.html', title='Custom · Your venue, painted', og='atelier', crumbs=['Shop', 'Custom'],
+                               product=dict(name='Custom wedding website', plans=['cus'])),
     '/quiz/':             dict(file='quiz/index.html', title='Find your scene', og='quiz'),
     '/partners/':         dict(file='partners/index.html', title='Planner Partners', og='partners'),
     '/order/':            dict(file='order/index.html', title='Your wedding details', og='home', noindex=True),
     '/404':               dict(file='404.html', title='Page not found', og='home', noindex=True, nolink=True),
 }
-PLAN_NAMES = {'dfy': 'Done For You', 'sig': 'Signature', 'cus': 'Custom · The Atelier'}
+PLAN_NAMES = {'dfy': 'Done For You', 'sig': 'Signature', 'cus': 'Custom'}
 NAV = [('/shop/', 'Shop'), ('/quiz/', 'Find your scene'), ('/#pricing', 'Pricing'), ('/#how', 'How it works'), ('/#faq', 'FAQ')]
 
 e = lambda s: html.escape(s, quote=True)
@@ -116,7 +116,7 @@ def footer_html():
     return ('<footer><div class="wrap"><div class="ft">'
             f'<div><a class="brand" href="/" data-brand>{e(BRAND)}</a><p>Painted wedding websites your guests walk through, sent with one link.</p></div>'
             '<ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li>'
-            '<li><a href="/shop/the-atelier/">The Atelier</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li>'
+            '<li><a href="/shop/custom/">Custom</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li>'
             f'<li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="{DEMO}">Live demo</a></li></ul>'
             '</div></div></footer>')
 

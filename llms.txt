@@ -16,4 +16,4 @@ Plans (USD, one payment, online for 12 months): Done For You $199, Signature $34
 
 ## Live demo
 
-- [The Villa, as guests see it](https://seal-and-scroll-villa.pages.dev)
+- [The Villa, as guests see it](https://vowerie-villa.pages.dev)

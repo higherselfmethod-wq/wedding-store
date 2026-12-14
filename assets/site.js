@@ -10,7 +10,7 @@ const CONFIG = {
   demos: { villa: 'https://vowerie-villa.pages.dev', pearl: 'https://vowerie-pearl-beach.pages.dev' },
   email: 'hello@vowerie.com',                               // business email, e.g. hello@yourbrand.com
   studio: 'https://script.google.com/macros/s/AKfycbzNAjtqzyAX4IY2NwryMaeszl3fBIr6C8pTObjgMwXFF_keZHj01OUPVtu8XO1Gy-sz-w/exec',                              // the studio Apps Script web app address (orders, quiz, enquiries)
-  buy: { dfy: 'https://buy.stripe.com/test_6oU14m4c34iHf1A3lk2wU00', dfySeat: '', sig: 'https://buy.stripe.com/test_5kQ5kCdMD3eD6v4f422wU01', cus: 'https://buy.stripe.com/test_7sYaEWeQH2az7z89JI2wU02' },      // Stripe payment links, one per plan
+  buy: { dfy: 'https://buy.stripe.com/test_6oU14m4c34iHf1A3lk2wU00', dfySeat: 'https://buy.stripe.com/test_cNicN49wn16v06G1dc2wU03', sig: 'https://buy.stripe.com/test_5kQ5kCdMD3eD6v4f422wU01', cus: 'https://buy.stripe.com/test_7sYaEWeQH2az7z89JI2wU02' },      // Stripe payment links, one per plan
   addons: { seat: 49, language: 39 },
   plans: {
     dfy: { name: 'Done For You', price: 199, was: 249, photos: 6, languages: 2 },

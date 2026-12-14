@@ -202,7 +202,8 @@ function plan() {
 }
 if (CONFIG.ref) document.getElementById('partner').value = CONFIG.ref
 const SCENES = { villa: 'The Villa', mustique: 'The Pearl Beach' }
-const sc = new URLSearchParams(location.search).get('scene')
+let sc = new URLSearchParams(location.search).get('scene')
+if (!sc) { try { const v = JSON.parse(localStorage.getItem('vw-scene') || 'null'); if (v && Date.now() - v.at < 864e5) sc = v.scene } catch (e) {} }
 if (SCENES[sc]) document.getElementById('scene').value = sc
 document.getElementById('sceneLine').textContent = 'Scene: ' + SCENES[document.getElementById('scene').value]
 form.addEventListener('change', e => { if (e.target.name === 'plan') plan() })

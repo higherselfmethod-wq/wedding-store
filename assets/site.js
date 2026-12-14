@@ -1,7 +1,8 @@
 // Shared by every store page: one place for the name, links and settings,
 // plus the header, footer and small helpers.
 const CONFIG = {
-  test: true,
+  test: false,
+  payTest: true,                          // true while the Stripe links below are sandbox (test card only). Set false once the live links are in.
   mustiqueLive: true,                     // The Pearl Beach (code name "mustique"): false = waitlist on its page, true = Book buttons                              // TEST MODE: everything is $0 and Book skips payment, straight to the order form. Set to false before launch.
   brand: 'Vowerie',
   url: 'https://vowerie.com',   // the store's web address; change it when you move to your own domain, then run tools/seo.py
@@ -9,7 +10,7 @@ const CONFIG = {
   demos: { villa: 'https://vowerie-villa.pages.dev', pearl: 'https://vowerie-pearl-beach.pages.dev' },
   email: 'hello@vowerie.com',                               // business email, e.g. hello@yourbrand.com
   studio: 'https://script.google.com/macros/s/AKfycbzNAjtqzyAX4IY2NwryMaeszl3fBIr6C8pTObjgMwXFF_keZHj01OUPVtu8XO1Gy-sz-w/exec',                              // the studio Apps Script web app address (orders, quiz, enquiries)
-  buy: { dfy: '', sig: '', cus: '' },      // Stripe payment links, one per plan
+  buy: { dfy: 'https://buy.stripe.com/test_6oU14m4c34iHf1A3lk2wU00', sig: 'https://buy.stripe.com/test_5kQ5kCdMD3eD6v4f422wU01', cus: 'https://buy.stripe.com/test_7sYaEWeQH2az7z89JI2wU02' },      // Stripe payment links, one per plan
   plans: {
     dfy: { name: 'Done For You', price: 199, was: 249, photos: 6, languages: 2 },
     sig: { name: 'Signature', price: 349, was: 449, photos: 12, languages: 3 },
@@ -25,7 +26,7 @@ function siteChrome() {
   const here = location.pathname.replace(/index\.html$/, '')
   const head = document.getElementById('site-header')
   if (head) {
-    head.outerHTML = `<div class="bar">${CONFIG.test ? '<b>Test mode:</b> prices are $0 and no payment is taken.' : `Founding couples: launch prices for our first 10 weddings. <b>From $${CONFIG.plans.dfy.price}.</b>`}</div>
+    head.outerHTML = `<div class="bar">${CONFIG.test ? '<b>Test mode:</b> prices are $0 and no payment is taken.' : CONFIG.payTest ? '<b>Preview:</b> checkout is in test mode, so no real payment can be taken yet.' : `Founding couples: launch prices for our first 10 weddings. <b>From $${CONFIG.plans.dfy.price}.</b>`}</div>
 <header id="top"><div class="wrap hd">
   <a class="brand" href="/" data-brand></a>
   <nav aria-label="Main" id="mainnav"><ul>${NAV.map(([h, t]) => `<li><a href="${h}"${here === h ? ' aria-current="page"' : ''}>${t}</a></li>`).join('')}</ul></nav>
@@ -60,7 +61,8 @@ function wireBuy(root = document) {
     const k = a.dataset.buy, u = CONFIG.buy[k]
     a.removeAttribute('aria-disabled')
     if (CONFIG.test) { a.href = '/order/?plan=' + k + (a.dataset.scene ? '&scene=' + a.dataset.scene : ''); a.textContent = a.dataset.label || a.textContent; return }
-    if (u) { a.href = u; a.target = '_self'; a.textContent = a.dataset.label || a.textContent }
+    if (u) { a.href = u; a.target = '_self'; a.textContent = a.dataset.label || a.textContent
+      a.addEventListener('click', () => { try { localStorage.setItem('vw-scene', JSON.stringify({ scene: a.dataset.scene || '', at: Date.now() })) } catch (e) {} }) }
     else if (CONFIG.email) a.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent('Booking: ' + (CONFIG.plans[k] || {}).name)
     else { a.textContent = 'Bookings open soon'; a.setAttribute('aria-disabled', 'true'); a.removeAttribute('href') }
   })

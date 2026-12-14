@@ -295,7 +295,7 @@ async function checkBooking() {
   if (!/^(cs_|preview_)/.test(sid)) return gate('none')
   form.hidden = true; document.getElementById('checking').hidden = false
   let r = null
-  try { r = await jsonp(CONFIG.studio + '?action=verify&session=' + encodeURIComponent(sid) + '&plan=' + encodeURIComponent(want || '')) } catch (e) {}
+  try { r = await jsonp(CONFIG.studio + '?action=verify&session=' + encodeURIComponent(sid) + '&plan=' + encodeURIComponent(want || '') + '&seat=' + (qs.get('seat') === '1' ? 1 : 0)) } catch (e) {}
   document.getElementById('checking').hidden = true; form.hidden = false
   sessionId = sid
   if (r && r.configured && !r.paid) return gate('unpaid')

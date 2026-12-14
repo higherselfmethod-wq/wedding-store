@@ -361,8 +361,8 @@ form.addEventListener('submit', async e => {
     document.getElementById('doneNames').textContent = order.name1 + ' & ' + order.name2
     if (k === 'cus') document.getElementById('doneText').textContent = 'We’ve got everything. We’ll email you within 2 working days to book your consultation call, then start painting your venue.'
     document.querySelector('.page-hd').hidden = true; document.getElementById('oflow').hidden = true
-    const imgs = ['pb-dawn', 's-gates', 'pb-sea', 's-terrace', 'pb-dinner', 's-ballroom', 'pb-night', 's-sunset']
-    document.querySelector('#done .track').innerHTML = imgs.concat(imgs).map(n => `<img src="/assets/${n}.webp" alt="">`).join('')
+    const imgs = ['villa-invite', 'pearl-day', 'villa-soiree', 'pearl-invite', 'villa-day', 'pearl-stay', 'villa-story', 'pearl-soiree', 'villa-stay', 'pearl-rsvp']
+    document.querySelector('#done .track').innerHTML = imgs.concat(imgs).map(n => `<img src="/assets/form/${n}.webp" alt="">`).join('')
     try { localStorage.removeItem('vw-session') } catch (e) {}
     document.getElementById('done').hidden = false; scrollTo({ top: 0 })
   } catch (err) {

@@ -144,7 +144,7 @@ function result() {
   if (+a.guests > 120) why.push('find-your-table seating for a big guest list')
   const plan = scene === 'atelier' ? 'cus' : why.length ? 'sig' : 'dfy'
   const s = SCENES[scene], p = CONFIG.plans[plan]
-  const reason = plan === 'sig' ? `You’ll want ${why.length > 1 ? why.slice(0, -1).join(', ') + ' and ' + why.at(-1) : why[0]}. That’s all in Signature.` : plan === 'dfy' ? 'Everything you need is in Done For You: RSVP, music, maps and 2 languages.' : 'Everything in Signature comes with it.'
+  const reason = plan === 'sig' ? `You’ll want ${why.length > 1 ? why.slice(0, -1).join(', ') + ' and ' + why.at(-1) : why[0]}. That’s all in Premium.` : plan === 'dfy' ? 'Everything you need is in Essential: RSVP, music, maps and 2 languages.' : 'Everything in Premium comes with it.'
   const cta = scene === 'villa' ? `<a class="btn" href="/shop/the-villa/?plan=${plan}">Choose The Villa · ${p.name}</a>` : scene === 'atelier' ? '<a class="btn" href="/shop/custom/">Choose Custom</a>' : `<a class="btn" href="/shop/the-pearl-beach/?plan=${plan}">Choose The Pearl Beach · ${p.name}</a>`
   res.innerHTML = `<div class="result">
     <img src="${s.img}" alt="${s.alt}">

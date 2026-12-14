@@ -80,7 +80,7 @@ function verify(sid) {
   const s = JSON.parse(r.getContentText())
   const names = ((s.line_items && s.line_items.data) || []).map(i => i.description || '')
   const has = w => names.some(n => n.indexOf(w) >= 0)
-  const plan = (has('Custom') || has('Atelier')) ? 'cus' : has('Signature') ? 'sig' : has('Done For You') ? 'dfy' : ''
+  const plan = (has('Custom') || has('Atelier')) ? 'cus' : (has('Premium') || has('Signature')) ? 'sig' : (has('Essential') || has('Done For You')) ? 'dfy' : ''
   return { configured: true, paid: s.payment_status === 'paid', plan: plan, seat: has('Seating'), items: names.join(' + '),
     email: (s.customer_details && s.customer_details.email) || '',
     amount: String(s.currency || '').toUpperCase() + ' ' + ((s.amount_total || 0) / 100).toFixed(2) }

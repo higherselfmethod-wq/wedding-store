@@ -13,8 +13,8 @@ const CONFIG = {
   buy: { dfy: 'https://buy.stripe.com/test_6oU14m4c34iHf1A3lk2wU00', dfySeat: 'https://buy.stripe.com/test_cNicN49wn16v06G1dc2wU03', sig: 'https://buy.stripe.com/test_5kQ5kCdMD3eD6v4f422wU01', cus: 'https://buy.stripe.com/test_7sYaEWeQH2az7z89JI2wU02' },      // Stripe payment links, one per plan
   addons: { seat: 49, language: 39 },
   plans: {
-    dfy: { name: 'Done For You', price: 199, was: 249, photos: 6, languages: 2 },
-    sig: { name: 'Signature', price: 349, was: 449, photos: 12, languages: 3 },
+    dfy: { name: 'Essential', price: 199, was: 249, photos: 6, languages: 2 },
+    sig: { name: 'Premium', price: 349, was: 449, photos: 12, languages: 3 },
     cus: { name: 'Custom', price: 799, was: 990, photos: 12, languages: 3 }
   }
 }

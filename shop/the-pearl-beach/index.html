@@ -86,7 +86,7 @@
      "name": "What do I send you?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "After booking, a form asks for your names, date, venue, schedule, story, photos (6 for Done For You, 12 for Signature), hotels and any notes. Anything you don’t have yet, you can send by email later."
+      "text": "After booking, a form asks for your names, date, venue, schedule, story, photos (6 for Essential, 12 for Premium), hotels and any notes. Anything you don’t have yet, you can send by email later."
      }
     },
     {
@@ -102,12 +102,12 @@
      "name": "Which languages are included?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Guests can switch between English, Italian, French, Spanish and German. Done For You includes 2, Signature 3; you send your own wording for each."
+      "text": "Guests can switch between English, Italian, French, Spanish and German. Essential includes 2, Premium 3; you send your own wording for each."
      }
     },
     {
      "@type": "Question",
-     "name": "How do guest links work? (Signature)",
+     "name": "How do guest links work? (Premium)",
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "We make a link for each group, for example family and friends. Each group only sees the events they’re invited to, and replies to each one, with meal choices."
@@ -161,9 +161,9 @@
       <fieldset class="field">
         <legend>Choose your plan</legend>
         <div class="choices" id="plans">
-          <label class="choice"><input type="radio" name="plan" value="dfy" checked><span><span><b>Done For You</b><small>2 languages · ready in 5–7 days</small></span><span class="r" data-price="dfy">$199</span></span></label>
-          <label class="choice"><input type="radio" name="plan" value="sig"><span><span><b>Signature</b><small>Guest links, per-event RSVP, seating, own domain</small></span><span class="r" data-price="sig">$349</span></span></label>
-          <label class="choice"><input type="radio" name="plan" value="cus"><span><span><b>Custom</b><small>Your own venue painted, everything in Signature</small></span><span class="r" data-price="cus">$799</span></span></label>
+          <label class="choice"><input type="radio" name="plan" value="dfy" checked><span><span><b>Essential</b><small>2 languages · ready in 5–7 days</small></span><span class="r" data-price="dfy">$199</span></span></label>
+          <label class="choice"><input type="radio" name="plan" value="sig"><span><span><b>Premium</b><small>Guest links, per-event RSVP, seating, own domain</small></span><span class="r" data-price="sig">$349</span></span></label>
+          <label class="choice"><input type="radio" name="plan" value="cus"><span><span><b>Custom</b><small>Your own venue painted, everything in Premium</small></span><span class="r" data-price="cus">$799</span></span></label>
         </div>
       </fieldset>
       <label class="check" id="seatOpt"><input type="checkbox" name="seat" value="1"><span>Add the seating chart · $49<br><small style="color:var(--mute)">Guests type their name and see their table.</small></span></label>
@@ -194,10 +194,10 @@
 <section><div class="wrap specs">
   <div class="sechd rv" style="margin-bottom:28px"><p class="kick">Details</p><h2>Good to <em>know</em></h2></div>
   <details><summary>Is The Pearl Beach only for beach venues?</summary><p>It suits any wedding by the sea: a beach, an island, a clifftop hotel or a seaside villa. Your venue name, maps and photos are all your own.</p></details>
-  <details><summary>What do I send you?</summary><p>After booking, a form asks for your names, date, venue, schedule, story, photos (6 for Done For You, 12 for Signature), hotels and any notes. Anything you don’t have yet, you can send by email later.</p></details>
+  <details><summary>What do I send you?</summary><p>After booking, a form asks for your names, date, venue, schedule, story, photos (6 for Essential, 12 for Premium), hotels and any notes. Anything you don’t have yet, you can send by email later.</p></details>
   <details><summary>Can I ask for design changes?</summary><p>Yes. The order form has a space for design requests: fonts, card colours, wording, and which sections show are all included. The Pearl Beach’s paintings stay as they are, so it’s ready in days. For your own venue or a new painted scene, choose Custom.</p></details>
-  <details><summary>Which languages are included?</summary><p>Guests can switch between English, Italian, French, Spanish and German. Done For You includes 2, Signature 3; you send your own wording for each.</p></details>
-  <details><summary>How do guest links work? (Signature)</summary><p>We make a link for each group, for example family and friends. Each group only sees the events they’re invited to, and replies to each one, with meal choices.</p></details>
+  <details><summary>Which languages are included?</summary><p>Guests can switch between English, Italian, French, Spanish and German. Essential includes 2, Premium 3; you send your own wording for each.</p></details>
+  <details><summary>How do guest links work? (Premium)</summary><p>We make a link for each group, for example family and friends. Each group only sees the events they’re invited to, and replies to each one, with meal choices.</p></details>
   <details><summary>How long does it stay online?</summary><p>Every plan stays online for up to 12 months, or less if you’d like it taken down sooner.</p></details>
 </div></section>
 </main>
@@ -206,8 +206,8 @@
 <script>
 const INCL = {
   dfy: ['The Pearl Beach, painted with your names, photos and story', 'RSVP into your own Google Sheet', 'Music, maps and 2 languages', 'Countdown, schedule, dress code, hotels', '2 rounds of revisions', 'Online for up to 12 months'],
-  cus: ['Your own venue, painted from scratch', 'Every scene animated as guests scroll', 'Everything in Signature', 'A consultation call to plan the scenes', '4 rounds of revisions', 'Ready in 4–6 weeks · 12 months online'],
-  sig: ['Everything in Done For You', 'Guest links: each group sees their own events', 'RSVP per event, with meal choices', 'Find-your-table seating', '3 languages and your own domain set up', 'Matching save-the-date', '3 rounds of revisions, 12 months online']
+  cus: ['Your own venue, painted from scratch', 'Every scene animated as guests scroll', 'Everything in Premium', 'A consultation call to plan the scenes', '4 rounds of revisions', 'Ready in 4–6 weeks · 12 months online'],
+  sig: ['Everything in Essential', 'Guest links: each group sees their own events', 'RSVP per event, with meal choices', 'Find-your-table seating', '3 languages and your own domain set up', 'Matching save-the-date', '3 rounds of revisions, 12 months online']
 }
 const box = document.getElementById('buy'), book = document.getElementById('book'), soon = document.getElementById('soon')
 const plan = () => box.querySelector('input[name=plan]:checked').value

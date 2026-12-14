@@ -42,7 +42,7 @@ PAGES = {
     '/order/':            dict(file='order/index.html', title='Your wedding details', og='home', noindex=True),
     '/404':               dict(file='404.html', title='Page not found', og='home', noindex=True, nolink=True),
 }
-PLAN_NAMES = {'dfy': 'Done For You', 'sig': 'Signature', 'cus': 'Custom'}
+PLAN_NAMES = {'dfy': 'Essential', 'sig': 'Premium', 'cus': 'Custom'}
 NAV = [('/shop/', 'Shop'), ('/quiz/', 'Find your scene'), ('/#pricing', 'Pricing'), ('/#how', 'How it works'), ('/#faq', 'FAQ')]
 
 e = lambda s: html.escape(s, quote=True)

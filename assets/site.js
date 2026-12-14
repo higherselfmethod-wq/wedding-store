@@ -7,7 +7,7 @@ const CONFIG = {
   url: 'https://vowerie.com',   // the store's web address; change it when you move to your own domain, then run tools/seo.py
   demo: 'https://vowerie-villa.pages.dev',
   demos: { villa: 'https://vowerie-villa.pages.dev', pearl: 'https://vowerie-pearl-beach.pages.dev' },
-  email: '',                               // business email, e.g. hello@yourbrand.com
+  email: 'hello@vowerie.com',                               // business email, e.g. hello@yourbrand.com
   studio: '',                              // the studio Apps Script web app address (orders, quiz, enquiries)
   buy: { dfy: '', sig: '', cus: '' },      // Stripe payment links, one per plan
   plans: {
@@ -153,7 +153,7 @@ function quizPopup() {
   try { if (Date.now() < +localStorage.getItem('vw-quiz-off')) return } catch (e) {}
   const d = document.createElement('div')
   d.className = 'qpop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Find your scene')
-  d.innerHTML = `<div class="qpop-box"><div class="qpop-top"><p class="kick">Find your scene · 6 quick questions</p>
+  d.innerHTML = `<div class="qpop-box"><div class="qpop-top"><p class="kick">Find your scene · 5 quick questions</p>
     <button type="button" class="qpop-x" aria-label="Close">×</button></div>
     <iframe src="/quiz/?embed=1" title="Find your scene quiz"></iframe>
     <button type="button" class="qpop-no">No thanks, I’ll look around</button></div>`

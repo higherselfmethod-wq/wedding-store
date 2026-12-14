@@ -128,6 +128,7 @@
     <label class="field"><span>Three words for the feel of your day</span><input type="text" name="feel" placeholder="Romantic, sunlit, a little bit royal"></label>
     <label class="field"><span>Your wedding colours</span><input type="text" name="colours" placeholder="Ivory, sage, dusty rose"></label>
     <label class="field"><span>Florals, details or anything you’d love to see</span><textarea name="details" placeholder="Peonies and wisteria, our dog, candles everywhere, the wine we’re serving…"></textarea></label>
+    <label class="field"><span>Design requests</span><textarea name="designRequests" placeholder="A different font for our names, cards in sage instead of ivory, the gifts section left out, our song moved to the closing scene…"></textarea><small id="designNote"></small></label>
   </div>
 
   <div class="ostep">
@@ -187,9 +188,12 @@ function plan() {
   const k = form.plan.value, p = CONFIG.plans[k]
   document.querySelectorAll('.sig-only').forEach(n => { n.hidden = k === 'dfy' })
   document.querySelectorAll('.cus-only').forEach(n => { n.hidden = k !== 'cus'; n.querySelectorAll('input[name=venue]').forEach(i => { i.required = k === 'cus' }) })
+  document.getElementById('designNote').textContent = k === 'cus'
+    ? 'Anything goes: we paint your venue and design every card around your day.'
+    : 'Small changes are included: fonts, card colours, wording, and which sections show. A new painted scene or a different place is The Atelier.'
   document.getElementById('moodNote').textContent = k === 'cus'
     ? 'This guides how we paint your venue: the light, colours, flowers and mood.'
-    : 'The Villa’s paintings stay as they are, but this helps us choose your wording, fonts, music and photo order to match your day.'
+    : 'The paintings stay as they are, but this helps us choose your wording, fonts, music and photo order to match your day.'
   document.querySelector('#status').textContent = k === 'cus' ? 'We’ll email you within 2 working days to book your consultation call.' : 'We’ll email your private preview within 5–7 working days.'
   document.getElementById('seatAdd').hidden = k !== 'dfy'
   document.getElementById('maxPh').textContent = p.photos

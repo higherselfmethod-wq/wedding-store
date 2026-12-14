@@ -365,3 +365,4 @@ html.embed section{padding-top:24px!important}
 /* thank-you strip: phone screens */
 .marq img{aspect-ratio:520/1125;height:clamp(220px,30vw,320px);border:5px solid var(--ink);border-radius:22px;object-fit:cover}
 .atelier .body .meta b{color:#EFE9E1}
+.cards.duo{grid-template-columns:repeat(2,minmax(0,1fr));max-width:920px}@media (max-width:860px){.cards.duo{grid-template-columns:1fr}}

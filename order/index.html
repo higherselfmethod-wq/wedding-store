@@ -181,9 +181,19 @@ form.addEventListener('click', e => {
 const rows = id => [...document.querySelectorAll('#' + id + ' .rowx')].map(r => Object.fromEntries([...r.querySelectorAll('input')].map(i => [i.dataset.k, i.value.trim()]))).filter(o => Object.values(o).some(Boolean))
 
 // plan shapes the form
-const want = new URLSearchParams(location.search).get('plan')
+const qs = new URLSearchParams(location.search), want = qs.get('plan')
+const paid = qs.get('paid') === '1' && CONFIG.plans[want] && !CONFIG.test
 if (CONFIG.plans[want]) form.plan.value = want
 else document.getElementById('thanks').textContent = 'Your details'
+// After payment the plan is locked to the one they paid for: the other plans are hidden and can't be picked.
+if (paid) {
+  form.querySelectorAll('input[name=plan]').forEach(i => { if (i.value !== want) { i.disabled = true; i.closest('label').hidden = true } })
+  const leg = form.querySelector('fieldset legend'); if (leg) leg.textContent = 'Your plan · paid'
+  const up = document.createElement('p'); up.className = 'small'; up.style.margin = '8px 0 0'
+  up.innerHTML = 'Want to upgrade? Email <a href="mailto:' + CONFIG.email + '">' + CONFIG.email + '</a> and we’ll send you a link for the difference.'
+  form.querySelector('fieldset .choices').after(up)
+  const seat = document.querySelector('#seatAdd span'); if (seat) seat.textContent = 'I’d like the seating chart too ($49): we’ll email you a payment link for it'
+}
 function plan() {
   const k = form.plan.value, p = CONFIG.plans[k]
   document.querySelectorAll('.sig-only').forEach(n => { n.hidden = k === 'dfy' })
@@ -237,7 +247,7 @@ form.addEventListener('submit', async e => {
   const fd = new FormData(form), k = fd.get('plan')
   const langs = fd.getAll('lang')
   const orderId = new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7)
-  const order = { type: 'order', orderId, planName: CONFIG.plans[k].name, languages: langs.join(', '),
+  const order = { type: 'order', orderId, planName: CONFIG.plans[k].name, paidVia: paid ? 'Stripe (check payment for this email)' : 'not paid online', languages: langs.join(', '),
     schedule: JSON.stringify(rows('sched')), events: k === 'dfy' ? '' : JSON.stringify(rows('events')), hotels: JSON.stringify(rows('hotels')),
     photoCount: Object.values(photos).reduce((n, a) => n + a.length, 0) }
   for (const [key, v] of fd) if (!(v instanceof File) && key !== 'lang') order[key] = v

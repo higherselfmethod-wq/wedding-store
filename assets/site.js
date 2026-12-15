@@ -150,7 +150,7 @@ function playPhones() {
     })
   })
 }
-// Home page: the scene quiz opens as a pop-up when the page loads. "No thanks" is remembered
+// Home page: the scene quiz opens as a pop-up once the visitor scrolls past the hero. "No thanks" is remembered
 // for 30 days in this browser. Inside the pop-up the quiz page runs with ?embed=1.
 function quizPopup() {
   if (location.pathname !== '/' || /[?&]noquiz/.test(location.search)) return
@@ -175,4 +175,8 @@ if (/[?&]embed=1/.test(location.search)) {
   const b = document.createElement('base'); b.target = '_top'; document.head.appendChild(b)
 }
 siteChrome(); wireBuy(); wireCapture(); reveal(); heroPhone(); playPhones()
-if (document.readyState === 'complete') setTimeout(quizPopup, 600); else addEventListener('load', () => setTimeout(quizPopup, 600))
+// The quiz waits until the visitor has scrolled past the hero (and seen the painted phone), or 40 seconds
+let quizShown = false
+const quizOnce = () => { if (quizShown) return; quizShown = true; removeEventListener('scroll', quizScroll); quizPopup() }
+const quizScroll = () => { if (scrollY > innerHeight * 0.9) quizOnce() }
+addEventListener('scroll', quizScroll, { passive: true }); setTimeout(quizOnce, 40000)

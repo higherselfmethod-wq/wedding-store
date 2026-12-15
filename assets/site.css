@@ -377,3 +377,16 @@ html.embed section{padding-top:24px!important}
 .doc ul{padding-left:20px}.doc li{margin:8px 0}
 .doc b{font-weight:500}
 .fill{background:#F3E3B5;color:inherit;padding:0 3px}
+
+/* quiz: painted picture answers */
+.choices.pics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.choices.pics:has(> :nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+.pics .choice{display:grid}.pics .choice>span{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:0;overflow:hidden;height:100%}
+.pics .choice img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;transition:transform .5s ease}
+.pics .choice:hover img{transform:scale(1.04)}
+.pics .choice em{font-style:normal;padding:12px 14px;font-size:15px;line-height:1.35}
+.qpic{width:100%;height:auto;aspect-ratio:12/5;object-fit:cover;order:-1}
+@media (max-width:640px){.choices.pics,.choices.pics:has(> :nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.pics .choice em{font-size:14px;padding:10px 12px}}
+
+.agree{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--mute);margin:8px 0 18px;max-width:640px}
+.agree input{width:18px;height:18px;margin-top:3px;flex:none;accent-color:var(--ink)}

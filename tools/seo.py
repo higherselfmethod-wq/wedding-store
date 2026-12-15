@@ -40,6 +40,9 @@ PAGES = {
     '/quiz/':             dict(file='quiz/index.html', title='Find your scene', og='quiz'),
     '/partners/':         dict(file='partners/index.html', title='Planner Partners', og='partners'),
     '/order/':            dict(file='order/index.html', title='Your wedding details', og='home', noindex=True),
+    '/terms/':            dict(file='terms/index.html', title='Terms of service', og='home', crumbs=['Terms']),
+    '/privacy/':          dict(file='privacy/index.html', title='Privacy policy', og='home', crumbs=['Privacy']),
+    '/refunds/':          dict(file='refunds/index.html', title='Refund policy', og='home', crumbs=['Refunds']),
     '/404':               dict(file='404.html', title='Page not found', og='home', noindex=True, nolink=True),
 }
 PLAN_NAMES = {'dfy': 'Essential', 'sig': 'Premium', 'cus': 'Custom'}
@@ -117,7 +120,8 @@ def footer_html():
             f'<div><a class="brand" href="/" data-brand>{e(BRAND)}</a><p>Painted wedding websites your guests walk through, sent with one link.</p></div>'
             '<ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li>'
             '<li><a href="/shop/custom/">Custom</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li>'
-            f'<li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="{DEMO}">Live demo</a></li></ul>'
+            f'<li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="{DEMO}">Live demo</a></li>'
+            '<li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/refunds/">Refunds</a></li></ul>'
             '</div></div></footer>')
 
 def rewrite(path, p):

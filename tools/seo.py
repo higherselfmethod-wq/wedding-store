@@ -56,7 +56,7 @@ def meta_desc(src):
     return html.unescape(m.group(1)) if m else ''
 
 def faqs(src):
-    return [(text(q), text(a)) for q, a in re.findall(r'<details[^>]*>\s*<summary>(.*?)</summary>\s*<p>(.*?)</p>\s*</details>', src, re.S)]
+    return [(text(q), text(a)) for q, a in re.findall(r'<details[^>]*>\s*<summary>((?:(?!</summary>).)*)</summary>\s*<p>(.*?)</p>\s*</details>', src, re.S)]
 
 def lastmod(file):
     out = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', file], cwd=ROOT, capture_output=True, text=True).stdout.strip()

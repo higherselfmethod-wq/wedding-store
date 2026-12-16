@@ -48,6 +48,9 @@ PAGES = {
     '/blog/destination-wedding-invitation-wording/': dict(file='blog/destination-wedding-invitation-wording/index.html',
                                title='Destination wedding invitation wording: 32 examples', og='home', crumbs=['Journal', 'Destination wedding invitation wording'],
                                crumb_root='/blog/', article=dict(published='2026-12-16', image='/assets/s-terrace.webp')),
+    '/blog/is-a-digital-wedding-invitation-worth-it/': dict(file='blog/is-a-digital-wedding-invitation-worth-it/index.html',
+                               title='Is a digital wedding invitation worth it?', og='home', crumbs=['Journal', 'Is a digital wedding invitation worth it?'],
+                               crumb_root='/blog/', article=dict(published='2026-12-16', image='/assets/s-gates.webp')),
     '/404':               dict(file='404.html', title='Page not found', og='home', noindex=True, nolink=True),
 }
 PLAN_NAMES = {'dfy': 'Essential', 'sig': 'Premium', 'cus': 'Custom'}

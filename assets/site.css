@@ -416,3 +416,6 @@ html.embed section{padding-top:24px!important}
 .post-cta .btn{background:#EFE9E1;color:var(--ink);border-color:#EFE9E1}.post-cta .btn.ghost{background:transparent;color:#EFE9E1}
 .posts .card h3 a{text-decoration:none}
 @media (max-width:640px){.ex{padding:18px 16px}.ex blockquote{font-size:18px}.post-body>p,.post-body li{font-size:17px}}
+
+.answer{border-left:2px solid var(--ink);padding:4px 0 4px 20px;margin:0 0 36px}.answer p:last-child{font:200 21px/1.55 var(--serif);color:var(--ink);margin:10px 0 0}
+.signs li{margin:12px 0}.src{font-size:13px!important;color:var(--mute)!important}

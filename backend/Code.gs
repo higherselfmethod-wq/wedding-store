@@ -45,9 +45,12 @@ function doPost(e) {
       else if (v && v.configured) {
         row.payCheck = v.paid ? '✓ Paid ' + v.amount + (v.plan && v.plan !== p.plan ? ' · ⚠ paid for ' + v.items : '') : '⚠ NO PAYMENT FOUND'
         if (v.seat) row.seatingPaid = 'yes'
+        if (v.paid) { row.paidUSD = v.usd; row.country = v.country; row.currency = v.currency; row.paidAmount = v.amount }
       }
       addOrder(row)
       notifyOrder(row)
+      try { confirmCouple(row) } catch (err) { notify('Couple confirmation email failed: ' + row.orderId, { error: String(err), email: row.email }) }
+      try { buildStats() } catch (err) {}
       return json({ ok: true })
     }
     return json({ ok: false, error: 'unknown type' })
@@ -83,6 +86,11 @@ function verify(sid) {
   const plan = (has('Custom') || has('Atelier')) ? 'cus' : (has('Premium') || has('Signature')) ? 'sig' : (has('Essential') || has('Done For You')) ? 'dfy' : ''
   return { configured: true, paid: s.payment_status === 'paid', plan: plan, seat: has('Seating'), items: names.join(' + '),
     email: (s.customer_details && s.customer_details.email) || '',
+    country: (s.customer_details && s.customer_details.address && s.customer_details.address.country) || '',
+    currency: String(s.currency || '').toUpperCase(),
+    // the price in US dollars, even when the couple paid in their own currency
+    usd: s.currency_conversion && String(s.currency_conversion.source_currency).toLowerCase() === 'usd' ? s.currency_conversion.amount_total / 100
+      : String(s.currency).toLowerCase() === 'usd' ? (s.amount_total || 0) / 100 : '',
     amount: String(s.currency || '').toUpperCase() + ' ' + ((s.amount_total || 0) / 100).toFixed(2) }
 }
 
@@ -153,9 +161,10 @@ const ORDER_COLS = [
   ['hosts', 'Hosts line', 170], ['song', 'Song', 150], ['venueAddress', 'Venue address', 180],
   ['moodLink', 'Moodboard', 180], ['feel', 'Feel', 150], ['details', 'Details', 220], ['venueLinks', 'Venue links', 180],
   ['scenes', 'Spots to paint', 220], ['light', 'Light', 110], ['notes', 'Notes', 240], ['partner', 'Partner', 110],
-  ['orderId', 'Order ID', 130], ['sessionId', 'Stripe checkout', 160]]
+  ['orderId', 'Order ID', 130], ['sessionId', 'Stripe checkout', 160],
+  ['paidUSD', 'Paid (US$)', 100], ['country', 'Country', 80], ['currency', 'Paid in', 80], ['confirmSent', 'Couple emailed', 120]]
 const STATUSES = ['New', 'Making it', 'Preview sent', 'Changes', 'Live', 'Refunded']
-const SKIP = ['plan', 'name1', 'name2', 'seatingPaid', 'addonSeating', 'langOther', 'photoRights', 'photoCount', 'paidVia']
+const SKIP = ['plan', 'name1', 'name2', 'seatingPaid', 'addonSeating', 'langOther', 'photoRights', 'photoCount', 'paidVia', 'paidAmount', 'startNow']
 function label(k) { const c = ORDER_COLS.filter(c => c[0] === k)[0]; return c ? c[1] : k }
 
 // Turns the raw form fields into the readable row.
@@ -268,3 +277,94 @@ function notify(subject, obj) {
 }
 
 function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON) }
+
+
+// ---------- Confirmation email to the couple (like a shop's order confirmation) ----------
+const REPLY_TO = 'hello@vowerie.com'
+const PLAN_INFO = { dfy: { rounds: 2, days: 7 }, sig: { rounds: 3, days: 7 }, cus: { rounds: 4, days: 0 } }
+
+function confirmCouple(row) {
+  const to = String(row.email || '').trim()
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return
+  const r = shapeOrder(row), info = PLAN_INFO[row.plan] || PLAN_INFO.dfy
+  const preview = String(row.payCheck || '').indexOf('PREVIEW') === 0
+  const esc = v => String(v == null ? '' : v).replace(/^'/, '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  const tz = Session.getScriptTimeZone()
+  const by = info.days ? Utilities.formatDate(workingDaysFrom(new Date(), info.days), tz, 'EEEE d MMMM') : ''
+  const steps = row.plan === 'cus' ? [
+      'Within 2 working days we’ll email you to book your consultation call, where we plan the scenes of your venue together.',
+      'We paint your venue from scratch and animate it scene by scene. This takes about 4–6 weeks.',
+      'You review your private preview and tell us what to change. Your plan includes ' + info.rounds + ' rounds.',
+      'We switch it live, and you share one link with every guest.']
+    : [
+      'We start painting and building your site in ' + (r.scene || 'your scene') + ' today.',
+      'Your private preview arrives by email within 5–7 working days, by ' + by + ' at the latest.',
+      'You tell us what to change. Your plan includes ' + info.rounds + ' rounds, and small updates like a new time or hotel are always free.',
+      'We switch it live, and you share one link with every guest.']
+  const line = (k, v) => v ? '<tr><td style="width:96px;padding:9px 14px 9px 0;color:#5E5753;font:11px/1.4 Arial;text-transform:uppercase;letter-spacing:.14em;white-space:nowrap;vertical-align:top">' + k + '</td><td style="padding:9px 0;font:15px/1.5 Georgia;color:#0F0D0C">' + esc(v) + '</td></tr>' : ''
+  const html = '<div style="background:#EFEDE9;padding:32px 16px"><div style="max-width:560px;margin:auto">' +
+    '<p style="font:700 12px Arial;letter-spacing:.32em;margin:0 0 28px;color:#0F0D0C">VOWERIE</p>' +
+    '<h1 style="font:300 34px/1.15 Georgia;margin:0 0 10px;color:#0F0D0C">Thank you, ' + esc(r.couple) + '</h1>' +
+    '<p style="font:italic 300 19px/1.5 Georgia;margin:0 0 24px;color:#1A1716">Your wedding has begun. We have your details and photos, and your painted invitation is now in the making.</p>' +
+    '<p style="font:700 11px Arial;letter-spacing:.24em;margin:0 0 10px;color:#5E5753">WHAT HAPPENS NEXT</p>' +
+    '<ol style="margin:0 0 26px;padding-left:20px;font:15px/1.6 Arial;color:#1A1716">' + steps.map(x => '<li style="margin:0 0 8px">' + esc(x) + '</li>').join('') + '</ol>' +
+    '<p style="font:700 11px Arial;letter-spacing:.24em;margin:0 0 6px;color:#5E5753">YOUR ORDER</p>' +
+    '<table style="width:100%;border-collapse:collapse;background:#F8F6F2;border:1px solid #D6D1CA;padding:6px 16px;margin:0 0 22px"><tbody>' +
+      line('Order', row.orderId) + line('Plan', r.planName) + line('Scene', r.scene) + line('Wedding', [niceDate(r.date), r.venue].filter(String).join(' · ')) +
+      line('Paid', preview ? 'Preview test, nothing charged' : row.paidAmount || '') +
+      line('Date', Utilities.formatDate(new Date(), tz, 'd MMMM yyyy')) +
+    '</tbody></table>' +
+    '<p style="font:14px/1.6 Arial;color:#1A1716;margin:0 0 8px">Stripe has also emailed you a receipt for your payment.</p>' +
+    '<p style="font:14px/1.6 Arial;color:#1A1716;margin:0 0 28px">Questions, or something to add? Just reply to this email.</p>' +
+    '<p style="font:italic 300 18px Georgia;margin:0 0 28px;color:#0F0D0C">With love,<br>Vowerie</p>' +
+    '<p style="font:12px/1.6 Arial;color:#8C837D;margin:0;border-top:1px solid #D6D1CA;padding-top:14px">vowerie.com · <a style="color:#8C837D" href="https://vowerie.com/terms/">Terms</a> · <a style="color:#8C837D" href="https://vowerie.com/refunds/">Refund policy</a> · <a style="color:#8C837D" href="https://vowerie.com/privacy/">Privacy</a></p>' +
+    '</div></div>'
+  const text = 'Thank you, ' + r.couple + '\n\nWe have your details and photos, and your painted invitation is now in the making.\n\nWhat happens next:\n' +
+    steps.map((x, i) => (i + 1) + '. ' + x).join('\n') + '\n\nOrder ' + row.orderId + ' · ' + r.planName + ' · ' + (r.scene || '') +
+    '\n\nQuestions? Just reply to this email.\n\nWith love,\nVowerie\nvowerie.com'
+  MailApp.sendEmail({ to: to, subject: (preview ? '[Preview] ' : '') + 'Your Vowerie order is in the making · ' + r.couple, htmlBody: html, body: text, name: 'Vowerie', replyTo: REPLY_TO })
+  markSent(row.orderId)
+}
+function niceDate(v) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '')); return m ? Utilities.formatDate(new Date(+m[1], m[2] - 1, +m[3]), Session.getScriptTimeZone(), 'd MMMM yyyy') : v }
+function workingDaysFrom(d, n) { const x = new Date(d); while (n > 0) { x.setDate(x.getDate() + 1); if (x.getDay() % 6) n-- } return x }
+function markSent(orderId) {
+  const sh = ordersSheet(), head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]
+  const id = head.indexOf(label('orderId')), c = head.indexOf(label('confirmSent'))
+  if (id < 0 || c < 0 || sh.getLastRow() < 2) return
+  const ids = sh.getRange(2, id + 1, Math.min(sh.getLastRow() - 1, 50), 1).getValues()
+  for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === String(orderId)) { sh.getRange(i + 2, c + 1).setValue(new Date()); return }
+}
+
+// ---------- Stats tab: sales by plan, scene, month, country, add-ons and planner ----------
+// Rebuilt after every order, when you change a Status (e.g. Refunded), and from the Vowerie menu.
+function onOpen() { SpreadsheetApp.getUi().createMenu('Vowerie').addItem('Refresh stats', 'buildStats').addToUi() }
+function onEdit(e) { try { if (e && e.range.getSheet().getName() === 'Orders' && e.range.getRow() > 1) buildStats() } catch (err) {} }
+
+function buildStats() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName('Orders')
+  if (!sh || sh.getLastRow() < 2) return
+  const data = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues(), head = data[0]
+  const col = k => head.indexOf(label(k)), get = (r, k) => col(k) < 0 ? '' : r[col(k)]
+  const rows = data.slice(1).filter(r => String(get(r, 'payCheck')).indexOf('PREVIEW') !== 0 && String(get(r, 'payCheck')).indexOf('✓ Paid') === 0)
+  const live = rows.filter(r => get(r, 'status') !== 'Refunded')
+  const tally = (list, f) => { const m = {}; list.forEach(r => { const k = f(r) || '(not known)'; m[k] = m[k] || [0, 0]; m[k][0]++; m[k][1] += +get(r, 'paidUSD') || 0 }); return Object.keys(m).sort((a, b) => m[b][1] - m[a][1] || m[b][0] - m[a][0]).map(k => [k, m[k][0], m[k][1]]) }
+  const month = r => { const d = get(r, 'received'); return d instanceof Date ? Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM') : '' }
+  const plan = r => String(get(r, 'planName')).split(' ')[0]
+  const total = live.reduce((a, r) => a + (+get(r, 'paidUSD') || 0), 0)
+  const out = [['Vowerie · sales stats', '', ''], ['Updated ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'd MMM yyyy, h:mm a') + ' · paid orders only, refunds left out, previews left out', '', ''], ['', '', ''],
+    ['Couples', live.length, ''], ['Sales (US$, before Stripe fees)', total, ''], ['Average order (US$)', live.length ? total / live.length : 0, ''], ['Refunded', rows.length - live.length, ''], ['', '', '']]
+  const block = (title, list) => { out.push([title, 'Couples', 'Sales (US$)']); list.forEach(x => out.push(x)); out.push(['', '', '']) }
+  block('By month', tally(live, month).sort((a, b) => String(b[0]).localeCompare(String(a[0]))))
+  block('By plan', tally(live, plan))
+  block('By scene', tally(live, r => get(r, 'scene')))
+  block('By country', tally(live, r => get(r, 'country')))
+  block('Paid in currency', tally(live, r => get(r, 'currency')))
+  block('Seating add-on', tally(live, r => String(get(r, 'planName')).indexOf('seating chart') >= 0 ? 'With seating chart' : 'Without'))
+  block('Planner referrals', tally(live, r => get(r, 'partner') ? String(get(r, 'partner')) : 'No planner'))
+  const st = ss.getSheetByName('Stats') || ss.insertSheet('Stats')
+  st.clear(); st.getRange(1, 1, out.length, 3).setValues(out)
+  st.getRange(1, 1).setFontSize(16).setFontWeight('bold'); st.getRange(2, 1).setFontColor('#777')
+  out.forEach((r, i) => { if (r[1] === 'Couples' && r[2] === 'Sales (US$)') st.getRange(i + 1, 1, 1, 3).setFontWeight('bold').setBackground('#EFEDE9') })
+  st.getRange(1, 3, out.length, 1).setNumberFormat('$#,##0'); st.getRange(5, 2, 2, 1).setNumberFormat('$#,##0')
+  st.setColumnWidth(1, 260); st.setColumnWidths(2, 2, 120); st.setFrozenRows(2)
+}

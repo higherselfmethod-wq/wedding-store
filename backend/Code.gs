@@ -166,7 +166,7 @@ function shapeOrder(o) {
   if (o.seatingPaid === 'yes') r.planName = (r.planName || '') + ' + seating chart'
   else if (o.addonSeating === 'yes') r.planName = (r.planName || '') + ' · wants seating ($49 link)'
   if (o.langOther) r.languages = [o.languages, 'also: ' + o.langOther + ' (send $39 link)'].filter(String).join(' · ')
-  r.scene = { villa: 'The Villa', mustique: 'The Pearl Beach' }[o.scene] || o.scene || ''
+  r.scene = { villa: 'The Villa', mustique: 'The Pearl Beach', amalfi: 'The Amalfi' }[o.scene] || o.scene || ''
   if (o.plan === 'cus') r.scene = 'Own venue (Custom)'
   if (!r.payCheck || r.payCheck === 'not checked') r.payCheck = r.payCheck || ''
   ;['schedule', 'events', 'hotels'].forEach(k => { r[k] = pretty(o[k]) })

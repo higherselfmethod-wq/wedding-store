@@ -44,6 +44,10 @@ PAGES = {
     '/terms/':            dict(file='terms/index.html', title='Terms of service', og='home', crumbs=['Terms']),
     '/privacy/':          dict(file='privacy/index.html', title='Privacy policy', og='home', crumbs=['Privacy']),
     '/refunds/':          dict(file='refunds/index.html', title='Refund policy', og='home', crumbs=['Refunds']),
+    '/blog/':             dict(file='blog/index.html', title='Journal', og='home', crumbs=['Journal']),
+    '/blog/destination-wedding-invitation-wording/': dict(file='blog/destination-wedding-invitation-wording/index.html',
+                               title='Destination wedding invitation wording: 32 examples', og='home', crumbs=['Journal', 'Destination wedding invitation wording'],
+                               crumb_root='/blog/', article=dict(published='2026-12-16', image='/assets/s-terrace.webp')),
     '/404':               dict(file='404.html', title='Page not found', og='home', noindex=True, nolink=True),
 }
 PLAN_NAMES = {'dfy': 'Essential', 'sig': 'Premium', 'cus': 'Custom'}
@@ -74,7 +78,8 @@ def jsonld(path, p, src):
     if p.get('crumbs'):
         items, trail = [('Home', URL + '/')], ''
         for i, name in enumerate(p['crumbs']):
-            items.append((name, URL + ('/shop/' if i == 0 else path)))
+            last = i == len(p['crumbs']) - 1
+            items.append((name, URL + (path if last else p.get('crumb_root', '/shop/'))))
         graph.append({'@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': u} for i, (n, u) in enumerate(items)]})
     if p.get('product'):
@@ -83,6 +88,11 @@ def jsonld(path, p, src):
                       'image': f'{URL}/assets/og/{p["og"]}.jpg', 'brand': {'@id': URL + '/#org'},
                       'offers': [{'@type': 'Offer', 'name': PLAN_NAMES[k], 'price': PRICES[k], 'priceCurrency': 'USD',
                                   'availability': 'https://schema.org/InStock', 'url': url} for k in pr['plans']]})
+    if p.get('article'):
+        a = p['article']
+        graph.append({'@type': 'BlogPosting', 'headline': p['title'], 'description': meta_desc(src), 'url': url,
+                      'mainEntityOfPage': url, 'image': URL + a['image'], 'datePublished': a['published'],
+                      'dateModified': lastmod(p['file']) or a['published'], 'author': {'@id': URL + '/#org'}, 'publisher': {'@id': URL + '/#org'}})
     qa = faqs(src)
     if qa:
         graph.append({'@type': 'FAQPage', 'mainEntity': [
@@ -121,7 +131,7 @@ def footer_html():
             f'<div><a class="brand" href="/" data-brand>{e(BRAND)}</a><p>Painted wedding websites your guests walk through, sent with one link.</p></div>'
             '<ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li><li><a href="/shop/the-amalfi/">The Amalfi</a></li>'
             '<li><a href="/shop/custom/">Custom</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li>'
-            f'<li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="{DEMO}">Live demo</a></li>'
+            f'<li><a href="/#faq">FAQ</a></li><li><a href="/blog/">Journal</a></li><li><a href="/partners/">For planners</a></li><li><a href="{DEMO}">Live demo</a></li>'
             '<li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/refunds/">Refunds</a></li></ul>'
             '</div></div></footer>')
 

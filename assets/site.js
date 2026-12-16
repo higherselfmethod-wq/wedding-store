@@ -45,7 +45,7 @@ function siteChrome() {
     foot.outerHTML = `<footer><div class="wrap">
   <div class="ft">
     <div><a class="brand" href="/" data-brand></a><p>Painted wedding invitation websites. Hand-painted scenes your guests scroll through, sent with one link, opened like an heirloom.</p></div>
-    <ul><li><a href="/shop/">Shop</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a data-demo href="${CONFIG.demo}" target="_blank" rel="noopener">Live demo</a></li>${CONFIG.email ? `<li><a href="mailto:${CONFIG.email}">Contact</a></li>` : ''}</ul>
+    <ul><li><a href="/shop/">Shop</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/blog/">Journal</a></li><li><a href="/partners/">For planners</a></li><li><a data-demo href="${CONFIG.demo}" target="_blank" rel="noopener">Live demo</a></li>${CONFIG.email ? `<li><a href="mailto:${CONFIG.email}">Contact</a></li>` : ''}</ul>
   </div>
   <div class="legal"><span>© ${new Date().getFullYear()} <span data-brand></span></span><span class="legal-links"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/refunds/">Refunds</a></span><span>Made with care for couples everywhere.</span></div>
 </div></footer>`

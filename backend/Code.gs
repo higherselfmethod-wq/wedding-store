@@ -397,8 +397,8 @@ function matchEmail(sceneKey, planKey) {
 }
 
 // ---------- Stats tab: sales by plan, scene, month, country, add-ons and planner ----------
-// Rebuilt after every order, when you change a Status (e.g. Refunded), and from the Vowerie menu.
-function onOpen() { SpreadsheetApp.getUi().createMenu('Vowerie').addItem('Refresh stats', 'buildStats').addToUi() }
+// Rebuilt after every order, and when you change a Status (e.g. Refunded).
+// No custom menu here: it needs an extra Google permission, and the live script would stop until it was allowed.
 function onEdit(e) { try { if (e && e.range.getSheet().getName() === 'Orders' && e.range.getRow() > 1) buildStats() } catch (err) {} }
 
 function buildStats() {

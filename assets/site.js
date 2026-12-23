@@ -91,7 +91,7 @@ function wireCapture(root = document) {
       try {
         const sent = await sendStudio({ type: 'lead', tag: f.dataset.capture, email, page: location.pathname })
         msg.className = 'capture-msg ok'
-        msg.textContent = sent ? 'Thank you, you’re on the list.' : 'Thank you! (Preview only: sign-ups switch on once the studio email is connected.)'
+        msg.textContent = sent ? (/^quiz:/.test(f.dataset.capture) ? 'Thank you, it’s on its way to your inbox.' : 'Thank you, you’re on the list.') : 'Thank you! (Preview only: sign-ups switch on once the studio email is connected.)'
         f.reset()
       } catch (err) { msg.className = 'capture-msg err'; msg.textContent = 'That didn’t send. Please check your connection and try again.'; btn.disabled = false }
     })

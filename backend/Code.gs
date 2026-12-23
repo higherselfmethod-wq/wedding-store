@@ -25,7 +25,11 @@ function doPost(e) {
   lock.waitLock(20000)
   try {
     if (p.type === 'photo') return json(savePhoto(p))
-    if (p.type === 'lead') { append('Leads', clean(p, ['data'])); return json({ ok: true }) }
+    if (p.type === 'lead') {
+      append('Leads', clean(p, ['data']))
+      try { emailMatch(p) } catch (err) { console.error(err) } // the lead is already saved
+      return json({ ok: true })
+    }
     if (p.type === 'partner') {
       append('Partners', clean(p))
       notify('New Planner Partner application: ' + (p.business || ''), p)
@@ -333,6 +337,63 @@ function markSent(orderId) {
   if (id < 0 || c < 0 || sh.getLastRow() < 2) return
   const ids = sh.getRange(2, id + 1, Math.min(sh.getLastRow() - 1, 50), 1).getValues()
   for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === String(orderId)) { sh.getRange(i + 2, c + 1).setValue(new Date()); return }
+}
+
+// ---------- Quiz email: the couple's match, sent only when they ask for it at the end of the quiz ----------
+// Prices are written here as well as in assets/site.js: change both together.
+const MATCH_PLANS = { dfy: ['Essential', 199], sig: ['Premium', 349], cus: ['Custom', 799] }
+const MATCH_SCENES = {
+  villa: { name: 'The Villa', page: 'the-villa', img: 'villa', demo: 'https://vowerie-villa.pages.dev', line: 'Gates that swing open, a cypress avenue, a ballroom and a candlelit terrace.' },
+  mustique: { name: 'The Pearl Beach', page: 'the-pearl-beach', img: 'pearl-beach', demo: 'https://vowerie-pearl-beach.pages.dev', line: 'Island light, sea shells and a pearl that opens at dawn.' },
+  amalfi: { name: 'The Amalfi', page: 'the-amalfi', img: 'amalfi', demo: 'https://vowerie-amalfi.pages.dev', line: 'Lemon groves, a boat into the harbour and a rose arbour above the sea.' },
+  atelier: { name: 'Custom', page: 'custom', img: 'atelier', demo: 'https://vowerie-villa.pages.dev', line: 'Your own venue, painted from scratch and animated scene by scene.' }
+}
+const MAIL_RESERVE = 40 // Gmail allows about 100 emails a day: always keep this many for orders
+
+function emailMatch(p) {
+  const m = /^quiz:(villa|mustique|amalfi|atelier):(dfy|sig|cus)$/.exec(String(p.tag || '')), to = String(p.email || '').trim().toLowerCase()
+  if (!m || to.length > 200 || !/^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(to)) return
+  const cache = CacheService.getScriptCache(), key = 'match:' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, to))
+  if (cache.get(key) || MailApp.getRemainingDailyQuota() <= MAIL_RESERVE) return
+  const mail = matchEmail(m[1], m[2])
+  MailApp.sendEmail({ to: to, subject: mail.subject, htmlBody: mail.html, body: mail.text, name: 'Vowerie', replyTo: REPLY_TO })
+  cache.put(key, '1', 21600) // one email per address every 6 hours
+}
+
+function matchEmail(sceneKey, planKey) {
+  const s = MATCH_SCENES[sceneKey], custom = sceneKey === 'atelier', plan = MATCH_PLANS[planKey]
+  const page = 'https://vowerie.com/shop/' + s.page + '/' + (custom ? '' : '?plan=' + planKey)
+  const title = custom ? 'Your venue, painted' : 'Your scene is ' + s.name
+  const demo = custom ? 'See The Villa move' : 'Open the full invitation'
+  const demoLine = custom ? 'This is a finished Vowerie invitation. Yours would open on your own venue.' : 'Open it on your phone, turn the sound on, and send this email to the person you’re marrying.'
+  const when = custom
+    ? [['7–9 months before', 'Book, so there’s time to paint your venue (4–6 weeks).'], ['5–6 months before', 'Review your private preview together.'], ['3–4 months before', 'Send your link, if guests are travelling.'], ['6–8 weeks before', 'Send your link, if everyone is local.']]
+    : [['4–5 months before', 'Book, if guests are travelling. For a local wedding, 3 months is comfortable.'], ['A week or so later', 'Your private preview arrives within 5–7 working days.'], ['3–4 months before', 'Send your link, if guests are travelling.'], ['6–8 weeks before', 'Send your link, if everyone is local.']]
+  const ready = custom ? ['Your names and date', 'Your venue’s name, and any photos of it', 'Three words for how the day should feel']
+    : ['Your names, date and venue', 'A few favourite photos of you both', 'The day’s timings, and hotels for guests']
+  const head = x => '<p style="font:700 11px Arial;letter-spacing:.24em;margin:0 0 10px;color:#5E5753">' + x + '</p>'
+  const html = '<div style="background:#EFEDE9;padding:32px 16px"><div style="max-width:560px;margin:auto">' +
+    '<p style="font:700 12px Arial;letter-spacing:.32em;margin:0 0 24px;color:#0F0D0C">VOWERIE</p>' +
+    '<a href="' + page + '"><img src="https://vowerie.com/assets/og/' + s.img + '.jpg" alt="' + s.name + ', a painted scene" width="560" style="display:block;width:100%;height:auto;border:0;margin:0 0 26px"></a>' +
+    '<h1 style="font:300 34px/1.15 Georgia;margin:0 0 10px;color:#0F0D0C">' + title + '</h1>' +
+    '<p style="font:italic 300 19px/1.5 Georgia;margin:0 0 24px;color:#1A1716">' + s.line + '</p>' +
+    '<a href="' + s.demo + '" style="display:inline-block;background:#0F0D0C;color:#ffffff;text-decoration:none;font:15px/1 Arial;padding:17px 28px;border-radius:99px">' + demo + '</a>' +
+    '<p style="font:14px/1.6 Arial;color:#5E5753;margin:12px 0 30px">' + demoLine + '</p>' +
+    head('WHEN TO DO WHAT') +
+    '<table style="width:100%;border-collapse:collapse;margin:0 0 28px"><tbody>' + when.map(w => '<tr><td style="width:128px;padding:10px 14px 10px 0;border-top:1px solid #D6D1CA;font:14px/1.5 Georgia;color:#0F0D0C;vertical-align:top">' + w[0] + '</td><td style="padding:10px 0;border-top:1px solid #D6D1CA;font:14px/1.5 Arial;color:#1A1716;vertical-align:top">' + w[1] + '</td></tr>').join('') + '</tbody></table>' +
+    head('WHAT TO HAVE READY') +
+    '<ul style="margin:0 0 28px;padding-left:20px;font:15px/1.6 Arial;color:#1A1716">' + ready.map(x => '<li style="margin:0 0 4px">' + x + '</li>').join('') + '</ul>' +
+    head('YOUR PLAN') +
+    '<p style="font:15px/1.6 Arial;color:#1A1716;margin:0 0 14px"><b>' + plan[0] + ', US$' + plan[1] + '.</b> One payment, no subscription. This is the founding price for our first 10 couples.</p>' +
+    '<p style="margin:0 0 30px"><a href="' + page + '" style="font:15px/1.5 Arial;color:#0F0D0C">See ' + (custom ? 'how Custom works' : s.name + ' and book') + '</a></p>' +
+    '<p style="font:14px/1.6 Arial;color:#1A1716;margin:0 0 24px">Not sure it’s the one? Reply and tell us about your day. We’ll help you choose.</p>' +
+    '<p style="font:italic 300 18px Georgia;margin:0 0 28px;color:#0F0D0C">With love,<br>Vowerie</p>' +
+    '<p style="font:12px/1.6 Arial;color:#6F6761;margin:0;border-top:1px solid #D6D1CA;padding-top:14px">You asked for this at the end of our quiz. Don’t want to hear from us again? Reply “stop”. · <a style="color:#6F6761" href="https://vowerie.com/privacy/">Privacy</a></p>' +
+    '</div></div>'
+  const text = title + '\n\n' + s.line + '\n\n' + demo + ': ' + s.demo + '\n' + demoLine + '\n\nWhen to do what:\n' + when.map(w => '- ' + w[0] + ': ' + w[1]).join('\n') +
+    '\n\nWhat to have ready:\n' + ready.map(x => '- ' + x).join('\n') + '\n\nYour plan: ' + plan[0] + ', US$' + plan[1] + '. One payment, no subscription.\n' + page +
+    '\n\nNot sure it’s the one? Reply and tell us about your day.\n\nWith love,\nVowerie\n\nYou asked for this at the end of our quiz. Reply “stop” and we won’t write again.'
+  return { subject: custom ? 'Your venue, painted' : 'Your scene: ' + s.name, html: html, text: text }
 }
 
 // ---------- Stats tab: sales by plan, scene, month, country, add-ons and planner ----------

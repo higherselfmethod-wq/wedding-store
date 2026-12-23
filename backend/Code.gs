@@ -365,7 +365,7 @@ function matchEmail(sceneKey, planKey) {
   const page = 'https://vowerie.com/shop/' + s.page + '/' + (custom ? '' : '?plan=' + planKey)
   const title = custom ? 'Your venue, painted' : 'Your scene is ' + s.name
   const demo = custom ? 'See The Villa move' : 'Open the full invitation'
-  const demoLine = custom ? 'This is a finished Vowerie invitation. Yours would open on your own venue.' : 'Open it on your phone, turn the sound on, and send this email to the person you’re marrying.'
+  const demoLine = custom ? 'This is a finished Vowerie invitation. Yours would open on your own venue.' : 'Open it on your phone, then send this email to the person you’re marrying.'
   const when = custom
     ? [['7–9 months before', 'Book, so there’s time to paint your venue (4–6 weeks).'], ['5–6 months before', 'Review your private preview together.'], ['3–4 months before', 'Send your link, if guests are travelling.'], ['6–8 weeks before', 'Send your link, if everyone is local.']]
     : [['4–5 months before', 'Book, if guests are travelling. For a local wedding, 3 months is comfortable.'], ['A week or so later', 'Your private preview arrives within 5–7 working days.'], ['3–4 months before', 'Send your link, if guests are travelling.'], ['6–8 weeks before', 'Send your link, if everyone is local.']]

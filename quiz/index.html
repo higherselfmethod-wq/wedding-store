@@ -71,6 +71,7 @@
       <label class="choice"><input type="radio" name="where" value="villa"><span><img src="/assets/quiz/villa.webp" alt="" loading="lazy" width="400" height="500"><em>A villa, château or countryside estate</em></span></label>
       <label class="choice"><input type="radio" name="where" value="beach"><span><img src="/assets/quiz/beach.webp" alt="" loading="lazy" width="400" height="500"><em>On a beach or an island</em></span></label>
       <label class="choice"><input type="radio" name="where" value="city"><span><img src="/assets/quiz/city.webp" alt="" loading="lazy" width="400" height="500"><em>A city hotel or a grand ballroom</em></span></label>
+      <label class="choice"><input type="radio" name="where" value="church"><span><img src="/assets/quiz/church.webp" alt="" loading="lazy" width="400" height="500"><em>A church or cathedral</em></span></label>
       <label class="choice"><input type="radio" name="where" value="garden"><span><img src="/assets/quiz/garden.webp" alt="" loading="lazy" width="400" height="500"><em>A garden, vineyard or barn</em></span></label>
       <label class="choice"><input type="radio" name="where" value="own"><span><img src="/assets/quiz/own.webp" alt="" loading="lazy" width="400" height="500"><em>I want my exact venue painted</em></span></label>
       <label class="choice"><input type="radio" name="where" value="unsure"><span><img src="/assets/quiz/unsure.webp" alt="" loading="lazy" width="400" height="500"><em>We haven’t decided yet</em></span></label>
@@ -109,7 +110,7 @@
   </div>
 </div></section>
 </main>
-<div id="site-footer"><footer><div class="wrap"><div class="ft"><div><a class="brand" href="/" data-brand>Vowerie</a><p>Painted wedding websites your guests walk through, sent with one link.</p></div><ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li><li><a href="/shop/the-amalfi/">The Amalfi</a></li><li><a href="/shop/custom/">Custom</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="https://vowerie-villa.pages.dev">Live demo</a></li><li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/refunds/">Refunds</a></li></ul></div></div></footer></div><!--/site-footer-->
+<div id="site-footer"><footer><div class="wrap"><div class="ft"><div><a class="brand" href="/" data-brand>Vowerie</a><p>Painted wedding websites your guests walk through, sent with one link.</p></div><ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li><li><a href="/shop/the-amalfi/">The Amalfi</a></li><li><a href="/shop/the-cathedral/">The Cathedral</a></li><li><a href="/shop/custom/">Custom</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="https://vowerie-villa.pages.dev">Live demo</a></li><li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/refunds/">Refunds</a></li></ul></div></div></footer></div><!--/site-footer-->
 <script src="/assets/site.js"></script>
 <script>
 const form = document.getElementById('quiz'), steps = [...form.querySelectorAll('.qstep[data-q]')], res = document.getElementById('result')
@@ -134,11 +135,12 @@ const SCENES = {
   villa: { name: 'The Villa', img: '/assets/s-gates.webp', alt: 'Painted villa gates', url: '/shop/the-villa/', text: 'Gates that swing open, a cypress avenue, a ballroom and a candlelit terrace. Golden hour, a little bit royal.' },
   mustique: { name: 'The Pearl Beach', img: '/assets/pb-dawn.webp', alt: 'A painted oyster opening on a beach at dawn', url: '/shop/the-pearl-beach/', text: 'Island light, sea shells and a pearl that opens at dawn, returning at night beside the RSVP. Made for beach and destination weddings.' },
   amalfi: { name: 'The Amalfi', img: '/assets/am-harbour.webp', alt: 'A painted Amalfi harbour with a wooden boat at the quay', url: '/shop/the-amalfi/', text: 'Lemon groves, majolica tiles and a boat into the harbour, up sunlit steps to a rose arbour above the sea. Made for Italian coast and destination weddings.' },
+  cathedral: { name: 'The Cathedral', img: '/assets/ca-aisle.webp', alt: 'A painted baroque church aisle with crystal chandeliers and white roses', url: '/shop/the-cathedral/', text: 'A vintage car up a cypress lane, a frescoed aisle under crystal chandeliers, then champagne and a candlelit dinner in the garden. Made for church and classic Italian weddings.' },
   atelier: { name: 'Custom', img: '/assets/s-sunset.webp', alt: 'A painted villa at sunset', url: '/shop/custom/', text: 'Your own venue, painted from scratch: the approach, the doors, the room where you’ll dance, animated as guests scroll.' }
 }
 function result() {
   const a = {}; form.querySelectorAll('.qstep[data-q] input:checked').forEach(r => { a[r.name] = r.value })
-  const scene = a.where === 'own' ? 'atelier' : (a.where === 'beach' || (a.where === 'unsure' && a.mood === 'breezy')) ? 'mustique' : (a.where === 'garden' || (a.where === 'villa' && a.mood === 'breezy') || (a.where === 'unsure' && a.mood === 'whimsy')) ? 'amalfi' : 'villa'
+  const scene = a.where === 'own' ? 'atelier' : (a.where === 'church' || (a.where === 'city' && a.mood === 'royal')) ? 'cathedral' : (a.where === 'beach' || (a.where === 'unsure' && a.mood === 'breezy')) ? 'mustique' : (a.where === 'garden' || (a.where === 'villa' && a.mood === 'breezy') || (a.where === 'unsure' && a.mood === 'whimsy')) ? 'amalfi' : 'villa'
   const why = []
   if (+a.events > 1) why.push('guest links, so each group only sees their events')
   if (+a.langs >= 3) why.push('3 languages')
@@ -146,7 +148,7 @@ function result() {
   const plan = scene === 'atelier' ? 'cus' : why.length ? 'sig' : 'dfy'
   const s = SCENES[scene], p = CONFIG.plans[plan]
   const reason = plan === 'sig' ? `You’ll want ${why.length > 1 ? why.slice(0, -1).join(', ') + ' and ' + why.at(-1) : why[0]}. That’s all in Premium.` : plan === 'dfy' ? 'Everything you need is in Essential: RSVP, music, maps and 2 languages.' : 'Everything in Premium comes with it.'
-  const cta = scene === 'villa' ? `<a class="btn" href="/shop/the-villa/?plan=${plan}">Choose The Villa · ${p.name}</a>` : scene === 'atelier' ? '<a class="btn" href="/shop/custom/">Choose Custom</a>' : scene === 'amalfi' ? `<a class="btn" href="/shop/the-amalfi/?plan=${plan}">Choose The Amalfi · ${p.name}</a>` : `<a class="btn" href="/shop/the-pearl-beach/?plan=${plan}">Choose The Pearl Beach · ${p.name}</a>`
+  const cta = scene === 'villa' ? `<a class="btn" href="/shop/the-villa/?plan=${plan}">Choose The Villa · ${p.name}</a>` : scene === 'atelier' ? '<a class="btn" href="/shop/custom/">Choose Custom</a>' : scene === 'cathedral' ? `<a class="btn" href="/shop/the-cathedral/?plan=${plan}">Choose The Cathedral · ${p.name}</a>` : scene === 'amalfi' ? `<a class="btn" href="/shop/the-amalfi/?plan=${plan}">Choose The Amalfi · ${p.name}</a>` : `<a class="btn" href="/shop/the-pearl-beach/?plan=${plan}">Choose The Pearl Beach · ${p.name}</a>`
   res.innerHTML = `<div class="result">
     <img src="${s.img}" alt="${s.alt}">
     <div style="display:grid;gap:18px">

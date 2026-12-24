@@ -36,6 +36,7 @@ PAGES = {
                                product=dict(name='The Villa', plans=['dfy', 'sig', 'cus'])),
     '/shop/the-pearl-beach/':dict(file='shop/the-pearl-beach/index.html', title='The Pearl Beach · Beach wedding website', og='pearl-beach', crumbs=['Shop', 'The Pearl Beach']),
     '/shop/the-amalfi/':dict(file='shop/the-amalfi/index.html', title='The Amalfi · Amalfi Coast wedding website', og='amalfi', crumbs=['Shop', 'The Amalfi']),
+    '/shop/the-cathedral/':dict(file='shop/the-cathedral/index.html', title='The Cathedral · Church wedding website', og='cathedral', crumbs=['Shop', 'The Cathedral']),
     '/shop/custom/': dict(file='shop/custom/index.html', title='Custom · Your venue, painted', og='atelier', crumbs=['Shop', 'Custom'],
                                product=dict(name='Custom wedding website', plans=['cus'])),
     '/quiz/':             dict(file='quiz/index.html', title='Find your scene', og='quiz'),
@@ -119,7 +120,7 @@ def header_html():
 def footer_html():
     return ('<footer><div class="wrap"><div class="ft">'
             f'<div><a class="brand" href="/" data-brand>{e(BRAND)}</a><p>Painted wedding websites your guests walk through, sent with one link.</p></div>'
-            '<ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li><li><a href="/shop/the-amalfi/">The Amalfi</a></li>'
+            '<ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li><li><a href="/shop/the-amalfi/">The Amalfi</a></li><li><a href="/shop/the-cathedral/">The Cathedral</a></li>'
             '<li><a href="/shop/custom/">Custom</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li>'
             f'<li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="{DEMO}">Live demo</a></li>'
             '<li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/refunds/">Refunds</a></li></ul>'

@@ -178,7 +178,7 @@
 </div>
 </div>
 </main>
-<div id="site-footer"><footer><div class="wrap"><div class="ft"><div><a class="brand" href="/" data-brand>Vowerie</a><p>Painted wedding websites your guests walk through, sent with one link.</p></div><ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li><li><a href="/shop/the-amalfi/">The Amalfi</a></li><li><a href="/shop/custom/">Custom</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="https://vowerie-villa.pages.dev">Live demo</a></li><li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/refunds/">Refunds</a></li></ul></div></div></footer></div><!--/site-footer-->
+<div id="site-footer"><footer><div class="wrap"><div class="ft"><div><a class="brand" href="/" data-brand>Vowerie</a><p>Painted wedding websites your guests walk through, sent with one link.</p></div><ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li><li><a href="/shop/the-amalfi/">The Amalfi</a></li><li><a href="/shop/the-cathedral/">The Cathedral</a></li><li><a href="/shop/custom/">Custom</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="https://vowerie-villa.pages.dev">Live demo</a></li><li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/refunds/">Refunds</a></li></ul></div></div></footer></div><!--/site-footer-->
 <script src="/assets/site.js"></script>
 <script>
 const form = document.getElementById('order'), status = document.getElementById('status')
@@ -240,7 +240,7 @@ function capLangs(e) {
   if (on.length > max) { (e && e.target.checked ? e.target : on[on.length - 1]).checked = false; document.getElementById('langMore').textContent = `Your plan includes ${max}. Write any extra language here and we’ll email you a $39 link for each.` }
 }
 if (CONFIG.ref) document.getElementById('partner').value = CONFIG.ref
-const SCENES = { villa: 'The Villa', mustique: 'The Pearl Beach', amalfi: 'The Amalfi' }
+const SCENES = { villa: 'The Villa', mustique: 'The Pearl Beach', amalfi: 'The Amalfi', cathedral: 'The Cathedral' }
 let sc = qs.get('scene')
 if (!sc) { try { const v = JSON.parse(localStorage.getItem('vw-scene') || 'null'); if (v && Date.now() - v.at < 864e5) sc = v.scene } catch (e) {} }
 if (SCENES[sc]) document.getElementById('scene').value = sc
@@ -248,7 +248,7 @@ form.addEventListener('change', e => { if (e.target.name === 'plan') plan(); if 
 
 // "Where this goes": the matching part of the real site, beside the form (and inside each step on phones)
 const steps = [...document.querySelectorAll('.ostep[data-shot]')]
-const SHOT = { villa: 'villa', mustique: 'pearl', amalfi: 'amalfi' }
+const SHOT = { villa: 'villa', mustique: 'pearl', amalfi: 'amalfi', cathedral: 'cathedral' }
 function shot(step) { return '/assets/form/' + (SHOT[document.getElementById('scene').value] || 'villa') + '-' + step.dataset.shot + '.webp' }
 steps.forEach(st => st.querySelector('h2').insertAdjacentHTML('afterend', `<figure class="peek"><div class="pframe"><img loading="lazy" alt=""></div><figcaption class="small"></figcaption></figure>`))
 let current = steps[0]
@@ -361,7 +361,7 @@ form.addEventListener('submit', async e => {
     document.getElementById('doneNames').textContent = order.name1 + ' & ' + order.name2
     if (k === 'cus') document.getElementById('doneText').textContent = 'We’ve got everything. We’ll email you within 2 working days to book your consultation call, then start painting your venue.'
     document.querySelector('.page-hd').hidden = true; document.getElementById('oflow').hidden = true
-    const imgs = ['villa-invite', 'pearl-day', 'amalfi-invite', 'villa-soiree', 'pearl-invite', 'amalfi-day', 'villa-day', 'pearl-stay', 'amalfi-soiree', 'villa-story', 'pearl-soiree', 'amalfi-stay']
+    const imgs = ['villa-invite', 'pearl-day', 'amalfi-invite', 'cathedral-day', 'villa-soiree', 'pearl-invite', 'amalfi-day', 'cathedral-invite', 'villa-day', 'pearl-stay', 'amalfi-soiree', 'cathedral-stay', 'villa-story', 'pearl-soiree', 'amalfi-stay', 'cathedral-soiree']
     document.querySelector('#done .track').innerHTML = imgs.concat(imgs).map(n => `<img src="/assets/form/${n}.webp" alt="">`).join('')
     try { localStorage.removeItem('vw-session') } catch (e) {}
     document.getElementById('done').hidden = false; scrollTo({ top: 0 })

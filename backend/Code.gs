@@ -179,7 +179,7 @@ function shapeOrder(o) {
   if (o.seatingPaid === 'yes') r.planName = (r.planName || '') + ' + seating chart'
   else if (o.addonSeating === 'yes') r.planName = (r.planName || '') + ' · wants seating ($49 link)'
   if (o.langOther) r.languages = [o.languages, 'also: ' + o.langOther + ' (send $39 link)'].filter(String).join(' · ')
-  r.scene = { villa: 'The Villa', mustique: 'The Pearl Beach', amalfi: 'The Amalfi' }[o.scene] || o.scene || ''
+  r.scene = { villa: 'The Villa', mustique: 'The Pearl Beach', amalfi: 'The Amalfi', cathedral: 'The Cathedral' }[o.scene] || o.scene || ''
   if (o.plan === 'cus') r.scene = 'Own venue (Custom)'
   if (!r.payCheck || r.payCheck === 'not checked') r.payCheck = r.payCheck || ''
   ;['schedule', 'events', 'hotels'].forEach(k => { r[k] = pretty(o[k]) })
@@ -346,12 +346,13 @@ const MATCH_SCENES = {
   villa: { name: 'The Villa', page: 'the-villa', img: 'villa', demo: 'https://vowerie-villa.pages.dev', line: 'Gates that swing open, a cypress avenue, a ballroom and a candlelit terrace.' },
   mustique: { name: 'The Pearl Beach', page: 'the-pearl-beach', img: 'pearl-beach', demo: 'https://vowerie-pearl-beach.pages.dev', line: 'Island light, sea shells and a pearl that opens at dawn.' },
   amalfi: { name: 'The Amalfi', page: 'the-amalfi', img: 'amalfi', demo: 'https://vowerie-amalfi.pages.dev', line: 'Lemon groves, a boat into the harbour and a rose arbour above the sea.' },
+  cathedral: { name: 'The Cathedral', page: 'the-cathedral', img: 'cathedral', demo: 'https://vowerie-cathedral.pages.dev', line: 'A cypress lane, a frescoed aisle under chandeliers and dinner by candlelight in the garden.' },
   atelier: { name: 'Custom', page: 'custom', img: 'atelier', demo: 'https://vowerie-villa.pages.dev', line: 'Your own venue, painted from scratch and animated scene by scene.' }
 }
 const MAIL_RESERVE = 40 // Gmail allows about 100 emails a day: always keep this many for orders
 
 function emailMatch(p) {
-  const m = /^quiz:(villa|mustique|amalfi|atelier):(dfy|sig|cus)$/.exec(String(p.tag || '')), to = String(p.email || '').trim().toLowerCase()
+  const m = /^quiz:(villa|mustique|amalfi|cathedral|atelier):(dfy|sig|cus)$/.exec(String(p.tag || '')), to = String(p.email || '').trim().toLowerCase()
   if (!m || to.length > 200 || !/^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(to)) return
   const cache = CacheService.getScriptCache(), key = 'match:' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, to))
   if (cache.get(key) || MailApp.getRemainingDailyQuota() <= MAIL_RESERVE) return

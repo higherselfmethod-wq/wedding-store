@@ -92,7 +92,7 @@ function verify(sid) {
   const s = JSON.parse(r.getContentText())
   const names = ((s.line_items && s.line_items.data) || []).map(i => i.description || '')
   const has = w => names.some(n => n.indexOf(w) >= 0)
-  const plan = (has('Custom') || has('Atelier')) ? 'cus' : (has('Premium') || has('Signature')) ? 'sig' : (has('Essential') || has('Done For You')) ? 'dfy' : ''
+  const plan = planOf(names)
   return { configured: true, paid: s.payment_status === 'paid', plan: plan, seat: has('Seating'), items: names.join(' + '),
     email: (s.customer_details && s.customer_details.email) || '',
     country: (s.customer_details && s.customer_details.address && s.customer_details.address.country) || '',
@@ -101,6 +101,11 @@ function verify(sid) {
     usd: s.currency_conversion && String(s.currency_conversion.source_currency).toLowerCase() === 'usd' ? s.currency_conversion.amount_total / 100
       : String(s.currency).toLowerCase() === 'usd' ? (s.amount_total || 0) / 100 : '',
     amount: String(s.currency || '').toUpperCase() + ' ' + ((s.amount_total || 0) / 100).toFixed(2) }
+}
+
+function planOf(names) {
+  const has = w => names.some(n => n.indexOf(w) >= 0)
+  return (has('Custom') || has('Atelier')) ? 'cus' : (has('Premium') || has('Signature')) ? 'sig' : (has('Essential') || has('Done For You')) ? 'dfy' : ''
 }
 
 // Owner preview pass: ?session_id=preview_<PREVIEW_KEY> opens the form without paying. The key lives in Script properties.
@@ -400,6 +405,107 @@ function matchEmail(sceneKey, planKey) {
     '\n\nWhat to have ready:\n' + ready.map(x => '- ' + x).join('\n') + '\n\nYour plan: ' + plan[0] + ', US$' + plan[1] + '. One payment, no subscription.\n' + page +
     '\n\nNot sure it’s the one? Reply and tell us about your day.\n\nWith love,\nVowerie\n\nYou asked for this at the end of our quiz. Reply “stop” and we won’t write again.'
   return { subject: custom ? 'Your venue, painted' : 'Your scene: ' + s.name, html: html, text: text }
+}
+
+// ---------- Paid, but the order form hasn't arrived ----------
+// Run followUp every 15 minutes with a time-driven trigger (Apps Script > Triggers > Add trigger).
+// It keeps a "Waiting for form" tab with one row per couple. Type "stop" in Stop to end the emails, e.g. after a refund:
+// the Stripe key can only read checkouts, so the script can't see refunds.
+const WAIT_TAB = 'Waiting for form'
+const WAIT_HEAD = ['Paid seen', 'Email', 'Plan', 'Amount', 'Email 1', 'Email 2', 'Email 3', 'Form received', 'Stop', 'Problem', 'Session']
+const MINUTE = 60000, DAY = 864e5
+const WAIT_AFTER = [15 * MINUTE, 2 * DAY, 5 * DAY] // since the payment was first seen
+
+function followUp() {
+  const lock = LockService.getScriptLock()
+  if (!lock.tryLock(5000)) return // busy saving an order: the next run catches up
+  try {
+    const sh = waitSheet(), now = Date.now(), known = {}
+    if (sh.getLastRow() > 1) sh.getRange(2, 11, sh.getLastRow() - 1, 1).getValues().forEach(r => { known[r[0]] = true })
+    paidSessions(now - 8 * DAY).forEach(s => {
+      if (known[s.id] || sessionUsed(s.id)) return
+      sh.appendRow([new Date(now), "'" + s.email, s.plan, s.amount, '', '', '', '', '', '', s.id])
+    })
+    if (sh.getLastRow() < 2) return
+    sh.getRange(2, 1, sh.getLastRow() - 1, WAIT_HEAD.length).getValues().forEach((r, i) => {
+      const row = i + 2, set = (col, v) => sh.getRange(row, col).setValue(v)
+      if (r[7] || String(r[8]).trim()) return
+      if (sessionUsed(r[10])) return set(8, new Date())
+      const n = r[4] ? r[5] ? r[6] ? 3 : 2 : 1 : 0 // how many have gone out
+      if (n > 2 || now - new Date(r[0]).getTime() < WAIT_AFTER[n]) return
+      if (n && now - new Date(r[3 + n]).getTime() < DAY) return // never two within a day, even after an outage
+      if (MailApp.getRemainingDailyQuota() < 5) return
+      const to = String(r[1]).replace(/^'/, '')
+      try {
+        const m = waitEmail(n, r[2], r[10])
+        MailApp.sendEmail({ to: to, subject: m.subject, htmlBody: m.html, body: m.text, name: 'Vowerie', replyTo: REPLY_TO })
+        set(5 + n, new Date())
+      } catch (err) {
+        if (!r[9]) { set(10, String(err)); notify('A couple paid, but our email to them failed', { email: to, plan: PLAN_LABEL[r[2]] || r[2], error: String(err) }) }
+        return
+      }
+      if (n === 2) notify('Paid 5 days ago, no order form yet: ' + to, { email: to, plan: PLAN_LABEL[r[2]] || r[2], paid: r[3], next: 'They have had all three emails. Please write to them yourself.' })
+    })
+  } finally { lock.releaseLock() }
+}
+
+const PLAN_LABEL = { dfy: 'Essential', sig: 'Premium', cus: 'Custom' }
+
+function waitSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet()
+  let sh = ss.getSheetByName(WAIT_TAB)
+  if (!sh) { sh = ss.insertSheet(WAIT_TAB); sh.appendRow(WAIT_HEAD); sh.setFrozenRows(1); sh.getRange(1, 1, 1, WAIT_HEAD.length).setFontWeight('bold') }
+  return sh
+}
+
+// Every real, paid checkout for one of our plans since a moment in time
+function paidSessions(since) {
+  const key = PropertiesService.getScriptProperties().getProperty('STRIPE_KEY') || ''
+  if (!/^(rk|sk)_live_/.test(key)) return []
+  const out = []
+  let after = ''
+  for (let page = 0; page < 10; page++) {
+    const r = UrlFetchApp.fetch('https://api.stripe.com/v1/checkout/sessions?limit=100&status=complete&created%5Bgte%5D=' + Math.floor(since / 1000) +
+      '&expand%5B%5D=data.line_items' + (after ? '&starting_after=' + after : ''), { headers: { Authorization: 'Bearer ' + key }, muteHttpExceptions: true })
+    if (r.getResponseCode() !== 200) throw new Error('Stripe answered ' + r.getResponseCode() + ' when listing payments')
+    const j = JSON.parse(r.getContentText())
+    j.data.forEach(s => {
+      const plan = planOf(((s.line_items && s.line_items.data) || []).map(i => i.description || '')), email = (s.customer_details && s.customer_details.email) || ''
+      if (s.payment_status === 'paid' && plan && email) out.push({ id: s.id, email: email, plan: plan, amount: String(s.currency || '').toUpperCase() + ' ' + ((s.amount_total || 0) / 100).toFixed(2) })
+    })
+    if (!j.has_more || !j.data.length) break
+    after = j.data[j.data.length - 1].id
+  }
+  return out
+}
+
+function waitEmail(n, plan, sid) {
+  const url = 'https://vowerie.com/order/?plan=' + plan + '&session_id=' + encodeURIComponent(sid)
+  const custom = plan === 'cus', name = PLAN_LABEL[plan]
+  const start = custom ? 'Once they arrive, we’ll email you within 2 working days to book your consultation call.' : 'Once they arrive, we start painting. Your private preview follows within 5–7 working days.'
+  const m = [
+    { subject: 'We’ve got your payment. One small step left', title: 'Thank you. Now, tell us about your day', lead: 'Your payment for Vowerie ' + name + ' has arrived.',
+      body: 'We just need your details to begin. ' + start, ready: true, end: 'Already sending it? Lovely, there’s nothing else to do.' },
+    { subject: 'Your invitation is waiting for your details', title: 'We’re ready when you are', lead: 'We’re looking forward to starting your invitation.',
+      body: 'We haven’t received your details yet. ' + start, ready: true, end: 'Missing something? Send what you have, and reply to us with the rest later.' },
+    { subject: 'Can we help with your details?', title: 'Can we help?', lead: 'Your booking is safe with us.',
+      body: 'We still don’t have your details, so we can’t begin yet. If the form gave you trouble, or your plans have changed, just reply and tell us.', ready: false, end: 'This is our last automatic reminder. From here, a real person will write to you.' }][n]
+  const ready = custom ? ['Your names and date', 'Your venue’s name, and any photos of it', 'Three words for how the day should feel']
+    : ['Your names, date and venue', 'A few favourite photos of you both', 'The day’s timings, and hotels for guests']
+  const html = '<div style="background:#EFEDE9;padding:32px 16px"><div style="max-width:560px;margin:auto">' +
+    '<p style="font:700 12px Arial;letter-spacing:.32em;margin:0 0 28px;color:#0F0D0C">VOWERIE</p>' +
+    '<h1 style="font:300 34px/1.15 Georgia;margin:0 0 10px;color:#0F0D0C">' + m.title + '</h1>' +
+    '<p style="font:italic 300 19px/1.5 Georgia;margin:0 0 18px;color:#1A1716">' + m.lead + '</p>' +
+    '<p style="font:15px/1.6 Arial;margin:0 0 24px;color:#1A1716">' + m.body + '</p>' +
+    '<p style="margin:0 0 30px"><a href="' + url.replace(/&/g, '&amp;') + '" style="display:inline-block;background:#0F0D0C;color:#ffffff;text-decoration:none;font:15px/1 Arial;padding:17px 28px;border-radius:99px">Fill in your details</a></p>' +
+    (m.ready ? '<p style="font:700 11px Arial;letter-spacing:.24em;margin:0 0 10px;color:#5E5753">WHAT TO HAVE READY</p><ul style="margin:0 0 26px;padding-left:20px;font:15px/1.6 Arial;color:#1A1716">' +
+      ready.map(x => '<li style="margin:0 0 4px">' + x + '</li>').join('') + '</ul>' : '') +
+    '<p style="font:14px/1.6 Arial;color:#1A1716;margin:0 0 24px">' + m.end + '</p>' +
+    '<p style="font:italic 300 18px Georgia;margin:0 0 28px;color:#0F0D0C">With love,<br>Vowerie</p>' +
+    '<p style="font:12px/1.6 Arial;color:#6F6761;margin:0;border-top:1px solid #D6D1CA;padding-top:14px">This link is only for your booking, so please don’t share it. · <a style="color:#6F6761" href="https://vowerie.com/refunds/">Refund policy</a> · <a style="color:#6F6761" href="https://vowerie.com/privacy/">Privacy</a></p>' +
+    '</div></div>'
+  const text = m.title + '\n\n' + m.lead + '\n\n' + m.body + '\n\nFill in your details: ' + url + (m.ready ? '\n\nWhat to have ready:\n' + ready.map(x => '- ' + x).join('\n') : '') + '\n\n' + m.end + '\n\nWith love,\nVowerie'
+  return { subject: m.subject, html: html, text: text }
 }
 
 // ---------- Stats tab: sales by plan, scene, month, country, add-ons and planner ----------

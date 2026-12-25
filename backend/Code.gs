@@ -66,7 +66,9 @@ function doPost(e) {
 // GET ?action=verify&session=cs_...&callback=fn  (the order form asks this before it opens)
 function doGet(e) {
   const p = (e && e.parameter) || {}
-  let out = { ok: true, service: 'studio' }
+  // mode says which kind of Stripe key is in place, never the key itself
+  const k = PropertiesService.getScriptProperties().getProperty('STRIPE_KEY') || ''
+  let out = { ok: true, service: 'studio', mode: /^rk_live_/.test(k) ? 'live' : /^(rk|sk)_test_/.test(k) ? 'test' : k ? 'other' : 'none' }
   if (p.action === 'verify') {
     const v = isPreview(p.session) ? { configured: true, paid: true, plan: p.plan || 'dfy', seat: p.seat === '1', amount: 'preview', preview: true } : verify(p.session)
     out = { preview: !!v.preview, configured: v.configured, paid: !!v.paid, plan: v.plan || '', seat: !!v.seat, email: v.email || '', amount: v.amount || '', used: v.paid && !v.preview ? sessionUsed(p.session) : false }
@@ -83,7 +85,10 @@ function verify(sid) {
   if (!/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(String(sid || ''))) return { configured: true, paid: false }
   const r = UrlFetchApp.fetch('https://api.stripe.com/v1/checkout/sessions/' + sid + '?expand[]=line_items',
     { headers: { Authorization: 'Bearer ' + key }, muteHttpExceptions: true })
-  if (r.getResponseCode() !== 200) return { configured: true, paid: false }
+  // 404 = Stripe doesn't know this checkout. Any other failure (a wrong or expired key, Stripe down, a test key asked
+  // about a real payment) is our problem, not the couple's: let them in and mark the order "not verified".
+  const live = /^(rk|sk)_live_/.test(key)
+  if (r.getResponseCode() !== 200) return { configured: r.getResponseCode() === 404 && live === (String(sid).indexOf('cs_live_') === 0), paid: false }
   const s = JSON.parse(r.getContentText())
   const names = ((s.line_items && s.line_items.data) || []).map(i => i.description || '')
   const has = w => names.some(n => n.indexOf(w) >= 0)
@@ -159,7 +164,7 @@ const ORDER_COLS = [
   ['status', 'Status', 120], ['received', 'Received', 120], ['couple', 'Couple', 170], ['planName', 'Plan', 140],
   ['payCheck', 'Payment', 170], ['scene', 'Scene', 110], ['date', 'Wedding date', 110], ['venue', 'Venue', 160],
   ['email', 'Email', 200], ['phone', 'Phone', 130], ['languages', 'Languages', 150], ['photos', 'Photos', 100],
-  ['designRequests', 'Design requests', 260], ['colours', 'Colours', 150], ['story', 'Story', 300],
+  ['domain', 'Own web address', 200], ['designRequests', 'Design requests', 260], ['colours', 'Colours', 150], ['story', 'Story', 300],
   ['schedule', 'Schedule', 240], ['events', 'Events', 240], ['groups', 'Guest groups', 220], ['hotels', 'Hotels', 240],
   ['transport', 'Getting there', 220], ['gifts', 'Gifts note', 220], ['dress', 'Dress code', 150], ['rsvpBy', 'RSVP by', 100],
   ['hosts', 'Hosts line', 170], ['song', 'Song', 150], ['venueAddress', 'Venue address', 180],

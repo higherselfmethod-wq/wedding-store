@@ -153,6 +153,7 @@
     <button type="button" class="add" data-add="hotels">+ Add a hotel</button>
     <label class="field"><span>Getting there</span><textarea name="transport" placeholder="Nearest airport, shuttle times, parking…"></textarea></label>
     <label class="field"><span>Gifts note</span><textarea name="gifts" placeholder="Your presence is the gift. If you’d like, a contribution to our honeymoon…"></textarea><small>Have a gift registry or honeymoon fund? Paste its link here and we’ll add a “Gift details” button.</small></label>
+    <label class="field sig-only"><span>Your own web address</span><input type="text" name="domain" placeholder="emmaandjames.com"><small>Included in your plan. Give us two or three names you’d love and we’ll check which are free, or tell us one you already own. The name itself is usually around $10–11 a year, and we’ll ask before anything is bought. Leave it blank to use a vowerie address.</small></label>
     <label class="field"><span>Anything else we should know</span><textarea name="notes"></textarea></label>
     <label class="field"><span>Did a wedding planner recommend us? Their name or partner code</span><input type="text" name="partner" id="partner" placeholder="Optional"><small>If so, your welcome gift is one extra guest language, free.</small></label>
   </div>
@@ -342,7 +343,7 @@ form.addEventListener('submit', async e => {
     schedule: JSON.stringify(rows('sched')), events: k === 'dfy' ? '' : JSON.stringify(rows('events')), hotels: JSON.stringify(rows('hotels')),
     photoCount: Object.values(photos).reduce((n, a) => n + a.length, 0) }
   for (const [key, v] of fd) if (!(v instanceof File) && key !== 'lang') order[key] = v
-  if (k === 'dfy') delete order.groups
+  if (k === 'dfy') { delete order.groups; delete order.domain }
   if (k !== 'cus') ['venueLinks', 'scenes', 'light'].forEach(x => delete order[x])
   const btn = document.getElementById('send'); btn.disabled = true
   if (!CONFIG.studio) {
@@ -357,6 +358,12 @@ form.addEventListener('submit', async e => {
     }
     status.textContent = 'Sending your details…'
     await sendStudio(order)
+    // the send itself gets no answer, so ask whether this booking's details have really arrived
+    if (/^cs_/.test(sessionId)) {
+      let r = null
+      try { r = await jsonp(CONFIG.studio + '?action=verify&session=' + encodeURIComponent(sessionId)) } catch (e) {}
+      if (r && r.paid && !r.used) throw new Error('not saved')
+    }
     form.hidden = true
     document.getElementById('doneNames').textContent = order.name1 + ' & ' + order.name2
     if (k === 'cus') document.getElementById('doneText').textContent = 'We’ve got everything. We’ll email you within 2 working days to book your consultation call, then start painting your venue.'

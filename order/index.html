@@ -227,7 +227,7 @@ function plan() {
     : 'Small changes are included: fonts, card colours, wording, and which sections show. A new painted scene or a different place is the Custom plan.'
   const mn = document.getElementById('moodNote')
   mn.textContent = k === 'cus' ? 'This guides how we paint your venue: the light, colours, flowers and mood.' : 'The paintings stay as they are. Tell us your colours and any small changes you’d like.'
-  document.querySelector('#status').textContent = k === 'cus' ? 'We’ll email you within 2 working days to book your consultation call.' : 'We’ll email your private preview within 5–7 working days.'
+  document.querySelector('#status').textContent = k === 'cus' ? 'We’ll email you a plan of your scenes within 2 working days.' : 'We’ll email your private preview within 5–7 working days.'
   document.getElementById('seatAdd').hidden = k !== 'dfy'
   document.getElementById('maxPh').textContent = p.photos
   const sl = document.getElementById('sceneLine'); if (sl) sl.textContent = k === 'cus' ? 'Scene: your own venue, painted' : 'Scene: ' + SCENES[document.getElementById('scene').value]
@@ -366,7 +366,7 @@ form.addEventListener('submit', async e => {
     }
     form.hidden = true
     document.getElementById('doneNames').textContent = order.name1 + ' & ' + order.name2
-    if (k === 'cus') document.getElementById('doneText').textContent = 'We’ve got everything. We’ll email you within 2 working days to book your consultation call, then start painting your venue.'
+    if (k === 'cus') document.getElementById('doneText').textContent = 'We’ve got everything. We’ll email you a plan of your scenes within 2 working days, then start painting your venue once you’re happy.'
     document.querySelector('.page-hd').hidden = true; document.getElementById('oflow').hidden = true
     const imgs = ['villa-invite', 'pearl-day', 'amalfi-invite', 'cathedral-day', 'villa-soiree', 'pearl-invite', 'amalfi-day', 'cathedral-invite', 'villa-day', 'pearl-stay', 'amalfi-soiree', 'cathedral-stay', 'villa-story', 'pearl-soiree', 'amalfi-stay', 'cathedral-soiree']
     document.querySelector('#done .track').innerHTML = imgs.concat(imgs).map(n => `<img src="/assets/form/${n}.webp" alt="">`).join('')

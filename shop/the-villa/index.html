@@ -247,7 +247,7 @@
 <script>
 const INCL = {
   dfy: ['The Villa, painted with your names, photos and story', 'RSVP into your own Google Sheet', 'Music, maps and 2 languages', 'Countdown, schedule, dress code, hotels', '2 rounds of revisions', 'Online for up to 12 months'],
-  cus: ['Your own venue, painted from scratch', 'Every scene animated as guests scroll', 'Everything in Premium', 'A consultation call to plan the scenes', '4 rounds of revisions', 'Ready in 4–6 weeks · 12 months online'],
+  cus: ['Your own venue, painted from scratch', 'Every scene animated as guests scroll', 'Everything in Premium', 'Your scenes planned with you by email', '4 rounds of revisions', 'Ready in 4–6 weeks · 12 months online'],
   sig: ['Everything in Essential', 'Guest links: each group sees their own events', 'RSVP per event, with meal choices', 'Find-your-table seating', '3 languages and your own domain set up', 'Matching save-the-date', '3 rounds of revisions, 12 months online']
 }
 const form = document.getElementById('buy'), book = document.getElementById('book')
@@ -259,7 +259,7 @@ function pick(k) {
   document.getElementById('tWas').textContent = '$' + p.was
   document.getElementById('incl').innerHTML = INCL[k].map(t => `<li>${t}</li>`).join('')
   document.getElementById('after').textContent = k === 'cus'
-    ? 'After you pay, you send your venue photos, moodboard and story, and we book a call. Ready in 4–6 weeks.'
+    ? 'After you pay, you send your venue photos, moodboard and story, and we email you a plan of your scenes. Ready in 4–6 weeks.'
     : 'After you pay, you send your names, date, story, photos and any design requests. Your preview arrives in 5–7 working days.'
   book.dataset.buy = seat ? 'dfySeat' : k; book.textContent = k === 'cus' ? 'Book Custom' : 'Book The Villa · ' + p.name; book.href = '#'
   wireBuy(form)

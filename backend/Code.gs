@@ -306,7 +306,7 @@ function confirmCouple(row) {
   const tz = Session.getScriptTimeZone()
   const by = info.days ? Utilities.formatDate(workingDaysFrom(new Date(), info.days), tz, 'EEEE d MMMM') : ''
   const steps = row.plan === 'cus' ? [
-      'Within 2 working days we’ll email you to book your consultation call, where we plan the scenes of your venue together.',
+      'Within 2 working days we’ll email you a plan of your scenes, made from your form. You reply with your thoughts, and there’s no call to book.',
       'We paint your venue from scratch and animate it scene by scene. This takes about 4–6 weeks.',
       'You review your private preview and tell us what to change. Your plan includes ' + info.rounds + ' rounds.',
       'We switch it live, and you share one link with every guest.']
@@ -323,7 +323,7 @@ function confirmCouple(row) {
     '<p style="font:700 11px Arial;letter-spacing:.24em;margin:0 0 10px;color:#5E5753">WHAT HAPPENS NEXT</p>' +
     '<ol style="margin:0 0 26px;padding-left:20px;font:15px/1.6 Arial;color:#1A1716">' + steps.map(x => '<li style="margin:0 0 8px">' + esc(x) + '</li>').join('') + '</ol>' +
     '<p style="font:700 11px Arial;letter-spacing:.24em;margin:0 0 6px;color:#5E5753">YOUR ORDER</p>' +
-    '<table style="width:100%;border-collapse:collapse;background:#F8F6F2;border:1px solid #D6D1CA;padding:6px 16px;margin:0 0 22px"><tbody>' +
+    '<table style="width:100%;border-collapse:separate;border-spacing:0;background:#F8F6F2;border:1px solid #D6D1CA;padding:6px 16px;margin:0 0 22px"><tbody>' +
       line('Order', row.orderId) + line('Plan', r.planName) + line('Scene', r.scene) + line('Wedding', [niceDate(r.date), r.venue].filter(String).join(' · ')) +
       line('Paid', preview ? 'Preview test, nothing charged' : row.paidAmount || '') +
       line('Date', Utilities.formatDate(new Date(), tz, 'd MMMM yyyy')) +
@@ -482,7 +482,7 @@ function paidSessions(since) {
 function waitEmail(n, plan, sid) {
   const url = 'https://vowerie.com/order/?plan=' + plan + '&session_id=' + encodeURIComponent(sid)
   const custom = plan === 'cus', name = PLAN_LABEL[plan]
-  const start = custom ? 'Once they arrive, we’ll email you within 2 working days to book your consultation call.' : 'Once they arrive, we start painting. Your private preview follows within 5–7 working days.'
+  const start = custom ? 'Once they arrive, we’ll email you a plan of your scenes within 2 working days. There’s no call to book.' : 'Once they arrive, we start painting. Your private preview follows within 5–7 working days.'
   const m = [
     { subject: 'We’ve got your payment. One small step left', title: 'Thank you. Now, tell us about your day', lead: 'Your payment for Vowerie ' + name + ' has arrived.',
       body: 'We just need your details to begin. ' + start, ready: true, end: 'Already sending it? Lovely, there’s nothing else to do.' },

@@ -166,7 +166,9 @@ function clean(p, drop) {
 
 // ---------- Orders tab: readable columns, newest first, status dropdown ----------
 const ORDER_COLS = [
-  ['status', 'Status', 120], ['received', 'Received', 120], ['couple', 'Couple', 170], ['planName', 'Plan', 140],
+  ['status', 'Status', 120], ['received', 'Received', 120], ['couple', 'Couple', 170],
+  ['sendEmail', 'Send email', 130], ['previewLink', 'Preview link', 180], ['siteLink', 'Invitation link', 180], ['guestLinks', 'Guest links', 180],
+  ['dashLink', 'Dashboard link', 180], ['liveSince', 'Live since', 100], ['emailLog', 'Emails sent', 200], ['planName', 'Plan', 140],
   ['payCheck', 'Payment', 170], ['scene', 'Scene', 110], ['date', 'Wedding date', 110], ['venue', 'Venue', 160],
   ['email', 'Email', 200], ['phone', 'Phone', 130], ['languages', 'Languages', 150], ['photos', 'Photos', 100],
   ['domain', 'Own web address', 200], ['designRequests', 'Design requests', 260], ['colours', 'Colours', 150], ['story', 'Story', 300],
@@ -233,6 +235,8 @@ function styleRow(sh, row, head) {
   sh.getRange(row, 2).setNumberFormat('d mmm yyyy, h:mm am/pm')
   sh.getRange(row, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).build()).setFontWeight('bold')
   sh.getRange(row, 3).setFontWeight('bold')
+  const send = head.indexOf(label('sendEmail'))
+  if (send >= 0) sh.getRange(row, send + 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(Object.keys(LATER), true).build())
   sh.setRowHeight(row, 64)
 }
 
@@ -417,6 +421,12 @@ const MINUTE = 60000, DAY = 864e5
 const WAIT_AFTER = [15 * MINUTE, 2 * DAY, 5 * DAY] // since the payment was first seen
 
 function followUp() {
+  const errors = []
+  ;[waitingForForm, laterEmails].forEach(f => { try { f() } catch (err) { errors.push(f.name + ': ' + err) } }) // one failing never stops the other
+  if (errors.length) throw new Error(errors.join(' | ')) // Google then emails us a daily summary
+}
+
+function waitingForForm() {
   const lock = LockService.getScriptLock()
   if (!lock.tryLock(5000)) return // busy saving an order: the next run catches up
   try {
@@ -506,6 +516,131 @@ function waitEmail(n, plan, sid) {
     '</div></div>'
   const text = m.title + '\n\n' + m.lead + '\n\n' + m.body + '\n\nFill in your details: ' + url + (m.ready ? '\n\nWhat to have ready:\n' + ready.map(x => '- ' + x).join('\n') : '') + '\n\n' + m.end + '\n\nWith love,\nVowerie'
   return { subject: m.subject, html: html, text: text }
+}
+
+// ---------- Emails after the order: preview ready, changes done, you're live, thank you, 12-month notice ----------
+// In Orders, fill in the link and pick the email under "Send email". followUp sends it within 15 minutes, so there is
+// time to change your mind. The thank you and the 12-month notice go by themselves, to Live orders only.
+const LATER = {
+  'Preview ready': { key: 'preview', needs: ['previewLink'], status: 'Preview sent' },
+  'Changes done': { key: 'changes', needs: ['previewLink'], status: 'Preview sent' },
+  'You’re live': { key: 'live', needs: ['siteLink', 'dashLink'], status: 'Live' }
+}
+const THANKS_AFTER = 14, NOTICE_BEFORE = 30 // days after the wedding, days before the 12 months end
+
+// Adds the columns for these emails beside the couple's name, once.
+function laterColumns(sh) {
+  let head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]
+  const miss = ['sendEmail', 'previewLink', 'siteLink', 'guestLinks', 'dashLink', 'liveSince', 'emailLog'].filter(k => head.indexOf(label(k)) < 0)
+  if (!miss.length) return head
+  const at = head.indexOf(label('couple')) + 1
+  sh.insertColumnsAfter(at, miss.length)
+  sh.getRange(1, at + 1, 1, miss.length).setValues([miss.map(label)])
+  head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]
+  for (let row = 2; row <= sh.getLastRow(); row++) styleRow(sh, row, head)
+  styleOrders(sh, head)
+  return head
+}
+
+function laterEmails() {
+  const lock = LockService.getScriptLock()
+  if (!lock.tryLock(5000)) return
+  try {
+    const sh = ordersSheet()
+    if (sh.getLastRow() < 2) return
+    const head = laterColumns(sh), now = new Date()
+    sh.getRange(2, 1, sh.getLastRow() - 1, head.length).getValues().forEach((r, i) => {
+      const get = k => { const c = head.indexOf(label(k)); return c < 0 ? '' : r[c] }
+      const set = (k, v) => sh.getRange(i + 2, head.indexOf(label(k)) + 1).setValue(v)
+      const day = d => Utilities.formatDate(d, Session.getScriptTimeZone(), 'd MMM yyyy')
+      const log = String(get('emailLog')), note = x => set('emailLog', (log ? log + '\n' : '') + x)
+      const to = String(get('email')).replace(/^'/, '').trim(), status = get('status')
+      const send = (name, o) => {
+        const m = laterEmail(o)
+        MailApp.sendEmail({ to: to, subject: m.subject, htmlBody: m.html, body: m.text, name: 'Vowerie', replyTo: REPLY_TO })
+        note(name + ' · ' + day(now))
+      }
+      const plan = planOf([String(get('planName'))]) || 'dfy', couple = String(get('couple')).replace(/^'/, '')
+      const pick = LATER[get('sendEmail')]
+      if (pick) {
+        const missing = pick.needs.filter(k => !/^https:\/\/\S+$/.test(String(get(k)).trim())).map(label)
+        if (status === 'Refunded') { set('sendEmail', ''); return note('NOT SENT: this order is refunded') }
+        if (missing.length) { set('sendEmail', ''); return note('NOT SENT: add the ' + missing.join(' and the ') + ', then pick it again') }
+        if (MailApp.getRemainingDailyQuota() < 5) return // tomorrow
+        set('sendEmail', '') // cleared first, so a crash can never send it again and again
+        const used = (log.match(/Changes done · /g) || []).length + 1
+        try {
+          send(get('sendEmail'), { key: pick.key, plan: plan, couple: couple, preview: String(get('previewLink')).trim(), site: String(get('siteLink')).trim(), dash: String(get('dashLink')).trim(), guests: String(get('guestLinks')), left: PLAN_INFO[plan].rounds - used })
+        } catch (err) { note('NOT SENT: ' + err); return notify('Email to ' + couple + ' failed', { email: to, error: String(err) }) }
+        set('status', pick.status)
+        if (pick.key === 'live' && !get('liveSince')) set('liveSince', now)
+        return
+      }
+      // the two that go by themselves
+      const since = asDate(get('liveSince')), wedding = asDate(get('date'))
+      if (status !== 'Live' || !since || String(get('payCheck')).indexOf('PREVIEW') === 0 || MailApp.getRemainingDailyQuota() < 5) return
+      const thanksDue = wedding ? wedding.getTime() + THANKS_AFTER * DAY : 0
+      if (thanksDue && now >= thanksDue && now < thanksDue + 60 * DAY && log.indexOf('Thank you · ') < 0) return send('Thank you', { key: 'thanks', plan: plan, couple: couple })
+      const end = new Date(since); end.setFullYear(end.getFullYear() + 1)
+      if (now >= end - NOTICE_BEFORE * DAY && log.indexOf('12-month notice') < 0) {
+        if (wedding && wedding > now) { note('12-month notice held back · ' + day(now)); return notify('Don’t take this site down: ' + couple, { couple: couple, why: 'Their 12 months end on ' + day(end) + ', but the wedding is later. Please decide how long to keep it up.' }) }
+        const down = new Date(Math.max(end.getTime(), now.getTime() + NOTICE_BEFORE * DAY)) // always a full 30 days' notice
+        send('12-month notice', { key: 'notice', plan: plan, couple: couple, site: String(get('siteLink')).trim(), end: Utilities.formatDate(down, Session.getScriptTimeZone(), 'd MMMM yyyy') })
+        notify('A site’s 12 months are ending: ' + couple, { couple: couple, link: get('siteLink'), 'can come down on': day(down), next: 'Take it down after that date, unless they ask to keep it.' })
+      }
+    })
+  } finally { lock.releaseLock() }
+}
+function asDate(v) {
+  if (v instanceof Date) return v
+  const m = /^'?(\d{4})-(\d{2})-(\d{2})/.exec(String(v || ''))
+  return m ? new Date(+m[1], m[2] - 1, +m[3]) : null
+}
+
+function laterEmail(o) {
+  const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+  const rounds = n => n === 1 ? '1 round' : n + ' rounds'
+  const guests = String(o.guests || '').split('\n').map(x => /^(.*?)[:·\s]*(https:\/\/\S+)\s*$/.exec(x.trim())).filter(Boolean).map(m => [m[1] || 'Guest link', m[2]])
+  const m = {
+    preview: { subject: 'Your invitation is ready to see', title: 'Come and see it', lead: 'Your painted invitation is ready for the two of you.',
+      body: ['This is your private preview. Open it on your phone, turn the sound on, and walk through it from beginning to end.'], button: ['Open your preview', o.preview],
+      head: 'WHAT TO CHECK', list: ['Names, spelling, date and times', 'The venue, map and hotels', 'Your photos and your story', 'The RSVP questions and meals'],
+      after: ['Send us everything you’d like to change in one reply. Your plan includes ' + rounds(PLAN_INFO[o.plan].rounds) + ' of changes.', 'Love it as it is? Reply “yes” and we’ll take it live.', 'Please don’t send this link to guests yet. Their link comes when you’re live.'] },
+    changes: { subject: 'Your changes are in', title: 'Take another look', lead: 'We’ve made the changes you asked for.',
+      body: ['It’s the same private link as before. If you still see the old version, refresh the page.'], button: ['See your changes', o.preview],
+      after: ['Happy with it? Reply “yes” and we’ll take it live.', o.left > 0 ? 'Something else? Send it in one reply. You have ' + rounds(o.left) + ' of changes left.' : 'You’ve used the rounds of changes in your plan. Spotted a mistake, or a small detail like a new time? Tell us, and we’ll put it right for free.'] },
+    live: { subject: 'You’re live', title: 'You’re live', lead: 'Your wedding begins the moment they open it.',
+      body: [guests.length ? 'Your invitation is ready to send. Each group of guests has its own link, so everyone sees the right events.' : 'Your invitation is ready to send. Every guest uses the same link.'], button: ['Open your invitation', o.site],
+      links: guests, head: 'BEFORE YOU SEND IT', list: ['Open the link on your own phone', 'Send one RSVP as a test, and check it on your dashboard', 'Then share it by WhatsApp, text or email'],
+      dash: true, after: ['A new time or hotel? Reply to this email. Small updates are always free.', 'Your invitation stays online for 12 months from today.'] },
+    thanks: { subject: 'How was it?', title: 'Congratulations, both of you', lead: 'Thank you for letting us be a small part of your day.',
+      body: ['We hope it was everything you wanted.', 'We’re a small studio, and couples find us through the words of other couples. Would you reply with a line or two about how it felt to send your invitation, and what your guests said?'],
+      after: ['If you’re happy for us to share it on our website, add “yes, you can share this” and we’ll use only your first names.', 'Your invitation is still online, so you can go back to it whenever you like.'] },
+    notice: { subject: 'Your invitation comes down on ' + o.end, title: 'One last look', lead: 'Your invitation has been online for almost a year.',
+      body: ['It’s due to come down on ' + o.end + '.'], button: ['Open your invitation', o.site],
+      after: ['Would you like to keep it up longer? Reply before then and tell us.', 'If you’d like a copy of your guests’ replies and messages, reply and we’ll send it to you.'] }
+  }[o.key]
+  const p = x => '<p style="font:15px/1.6 Arial;margin:0 0 14px;color:#1A1716">' + esc(x) + '</p>'
+  const cap = x => '<p style="font:700 11px Arial;letter-spacing:.24em;margin:26px 0 10px;color:#5E5753">' + x + '</p>'
+  const url = u => '<a href="' + esc(u) + '" style="color:#0F0D0C;word-break:break-all">' + esc(u) + '</a>'
+  const privateNote = 'Who’s coming, meals and allergies, all in one place. This link is only for the two of you, so please don’t share it with guests.'
+  const html = '<div style="background:#EFEDE9;padding:32px 16px"><div style="max-width:560px;margin:auto">' +
+    '<p style="font:700 12px Arial;letter-spacing:.32em;margin:0 0 28px;color:#0F0D0C">VOWERIE</p>' +
+    '<h1 style="font:300 34px/1.15 Georgia;margin:0 0 10px;color:#0F0D0C">' + esc(m.title) + '</h1>' +
+    '<p style="font:italic 300 19px/1.5 Georgia;margin:0 0 20px;color:#1A1716">' + esc(m.lead) + '</p>' +
+    p('Dear ' + o.couple + ',') + m.body.map(p).join('') +
+    (m.button ? '<p style="margin:22px 0 26px"><a href="' + esc(m.button[1]) + '" style="display:inline-block;background:#0F0D0C;color:#ffffff;text-decoration:none;font:15px/1 Arial;padding:17px 28px;border-radius:99px">' + m.button[0] + '</a></p>' : '') +
+    (m.links && m.links.length ? cap('YOUR GUEST LINKS') + m.links.map(l => '<p style="font:15px/1.6 Arial;margin:0 0 10px;color:#1A1716"><b>' + esc(l[0]) + '</b><br>' + url(l[1]) + '</p>').join('') : '') +
+    (m.list ? cap(m.head) + '<ul style="margin:0 0 22px;padding-left:20px;font:15px/1.6 Arial;color:#1A1716">' + m.list.map(x => '<li style="margin:0 0 4px">' + esc(x) + '</li>').join('') + '</ul>' : '') +
+    (m.dash ? cap('YOUR PRIVATE DASHBOARD') + p(privateNote) + '<p style="margin:0 0 24px"><a href="' + esc(o.dash) + '" style="display:inline-block;border:1px solid #0F0D0C;color:#0F0D0C;text-decoration:none;font:15px/1 Arial;padding:16px 26px;border-radius:99px">See who’s coming</a></p>' : '') +
+    m.after.map(p).join('') +
+    '<p style="font:italic 300 18px Georgia;margin:26px 0 28px;color:#0F0D0C">With love,<br>Vowerie</p>' +
+    '<p style="font:12px/1.6 Arial;color:#6F6761;margin:0;border-top:1px solid #D6D1CA;padding-top:14px">Questions? Just reply to this email. · <a style="color:#6F6761" href="https://vowerie.com/terms/">Terms</a> · <a style="color:#6F6761" href="https://vowerie.com/privacy/">Privacy</a></p>' +
+    '</div></div>'
+  const text = [m.title, m.lead, 'Dear ' + o.couple + ','].concat(m.body, m.button ? [m.button[0] + ': ' + m.button[1]] : [],
+    m.links && m.links.length ? ['Your guest links:\n' + m.links.map(l => l[0] + ': ' + l[1]).join('\n')] : [],
+    m.list ? [m.list.map(x => '- ' + x).join('\n')] : [], m.dash ? ['Your private dashboard: ' + o.dash + '\n' + privateNote] : [], m.after, ['With love,\nVowerie']).join('\n\n')
+  return { subject: m.subject + (o.key === 'notice' ? '' : ' · ' + o.couple), html: html, text: text }
 }
 
 // ---------- Stats tab: sales by plan, scene, month, country, add-ons and planner ----------

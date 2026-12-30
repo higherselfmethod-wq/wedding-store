@@ -3,6 +3,7 @@
 const CONFIG = {
   test: false,
   payTest: true,                          // true while the Stripe links below are sandbox (test card only). Set false once the live links are in.
+  quiz: false,                            // false = the scene quiz is switched off everywhere (no nav link, no home-page pop-up). Set true to bring it back.
   mustiqueLive: true,                     // The Pearl Beach (code name "mustique"): false = waitlist on its page, true = Book buttons                              // TEST MODE: everything is $0 and Book skips payment, straight to the order form. Set to false before launch.
   brand: 'Vowerie',
   url: 'https://vowerie.com',   // the store's web address; change it when you move to your own domain, then run tools/seo.py
@@ -23,7 +24,7 @@ const CONFIG = {
 
 if (CONFIG.test) Object.values(CONFIG.plans).forEach(p => { p.price = 0 })
 
-const NAV = [['/shop/', 'Shop'], ['/quiz/', 'Find your scene'], ['/#pricing', 'Pricing'], ['/#how', 'How it works'], ['/#faq', 'FAQ']]
+const NAV = [['/shop/', 'Shop'], ...(CONFIG.quiz ? [['/quiz/', 'Find your scene']] : []), ['/#pricing', 'Pricing'], ['/#how', 'How it works'], ['/#faq', 'FAQ']]
 
 function siteChrome() {
   const here = location.pathname.replace(/index\.html$/, '')
@@ -46,7 +47,7 @@ function siteChrome() {
     foot.outerHTML = `<footer><div class="wrap">
   <div class="ft">
     <div><a class="brand" href="/" data-brand></a><p>Painted wedding invitation websites. Hand-painted scenes your guests scroll through, sent with one link, opened like an heirloom.</p></div>
-    <ul><li><a href="/shop/">Shop</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a data-demo href="${CONFIG.demo}" target="_blank" rel="noopener">Live demo</a></li>${CONFIG.email ? `<li><a href="mailto:${CONFIG.email}">Contact</a></li>` : ''}</ul>
+    <ul><li><a href="/shop/">Shop</a></li>${CONFIG.quiz ? '<li><a href="/quiz/">Find your scene</a></li>' : ''}<li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a data-demo href="${CONFIG.demo}" target="_blank" rel="noopener">Live demo</a></li>${CONFIG.email ? `<li><a href="mailto:${CONFIG.email}">Contact</a></li>` : ''}</ul>
   </div>
   <div class="legal"><span>© ${new Date().getFullYear()} <span data-brand></span></span><span class="legal-links"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/refunds/">Refunds</a></span><span>Made with care for couples everywhere.</span></div>
 </div></footer>`
@@ -155,6 +156,7 @@ function playPhones() {
 // Home page: the scene quiz opens as a pop-up once the visitor scrolls past the hero. "No thanks" is remembered
 // for 30 days in this browser. Inside the pop-up the quiz page runs with ?embed=1.
 function quizPopup() {
+  if (!CONFIG.quiz) return
   if (location.pathname !== '/' || /[?&]noquiz/.test(location.search)) return
   try { if (Date.now() < +localStorage.getItem('vw-quiz-off')) return } catch (e) {}
   const d = document.createElement('div')
@@ -181,4 +183,4 @@ siteChrome(); wireBuy(); wireCapture(); reveal(); heroPhone(); playPhones()
 let quizShown = false
 const quizOnce = () => { if (quizShown) return; quizShown = true; removeEventListener('scroll', quizScroll); quizPopup() }
 const quizScroll = () => { if (scrollY > innerHeight * 0.9) quizOnce() }
-addEventListener('scroll', quizScroll, { passive: true }); setTimeout(quizOnce, 40000)
+if (CONFIG.quiz) { addEventListener('scroll', quizScroll, { passive: true }); setTimeout(quizOnce, 40000) }

@@ -47,8 +47,10 @@
         <label class="choice"><input type="radio" name="plan" value="cus"><span><b>Custom</b><span class="r" data-price="cus">$799</span></span></label>
       </div>
     </fieldset>
-    <input type="hidden" name="scene" id="scene" value="villa">
-    <p class="small" id="sceneLine" style="margin:0">Scene: The Villa</p>
+    <label class="field" id="sceneField"><span>Your scene *</span><select name="scene" id="scene" required>
+      <option value="">Choose your scene</option><option value="villa">The Villa</option><option value="mustique">The Pearl Beach</option><option value="amalfi">The Amalfi</option><option value="cathedral">The Cathedral</option>
+    </select></label>
+    <p class="small" id="sceneLine" style="margin:0" hidden>Scene: your own venue, painted</p>
     <p class="small" id="paidExtras" style="margin:0" hidden></p>
     <div class="grid2">
       <label class="field"><span>Email you paid with *</span><input type="email" name="email" required autocomplete="email"></label>
@@ -226,7 +228,7 @@ function plan() {
   document.querySelector('#status').textContent = k === 'cus' ? 'We’ll email you a plan of your scenes within 2 working days.' : `We’ll email your private preview within ${paid.rush ? '3' : '5–7'} working days.`
   document.getElementById('domainField').hidden = k === 'dfy' && !paid.domain
   document.getElementById('maxPh').textContent = p.photos
-  const sl = document.getElementById('sceneLine'); if (sl) sl.textContent = k === 'cus' ? 'Scene: your own venue, painted' : 'Scene: ' + SCENES[document.getElementById('scene').value]
+  document.getElementById('sceneLine').hidden = k !== 'cus'; document.getElementById('sceneField').hidden = k === 'cus'; document.getElementById('scene').required = k !== 'cus'
   document.getElementById('langNote').textContent = `Pick up to ${maxLangs()}. Guests switch between them with one tap.`
   document.getElementById('langMore').textContent = `Only if it isn’t in the list above. It counts towards your ${maxLangs()}.`
   capLangs(); peek()
@@ -242,7 +244,7 @@ const SCENES = { villa: 'The Villa', mustique: 'The Pearl Beach', amalfi: 'The A
 let sc = qs.get('scene')
 if (!sc) { try { const v = JSON.parse(localStorage.getItem('vw-scene') || 'null'); if (v && Date.now() - v.at < 864e5) sc = v.scene } catch (e) {} }
 if (SCENES[sc]) document.getElementById('scene').value = sc
-form.addEventListener('change', e => { if (e.target.name === 'plan') plan(); if (e.target.name === 'lang') capLangs(e) })
+form.addEventListener('change', e => { if (e.target.name === 'plan') plan(); if (e.target.name === 'scene') peek(); if (e.target.name === 'lang') capLangs(e) })
 
 // "Where this goes": the matching part of the real site, beside the form (and inside each step on phones)
 const steps = [...document.querySelectorAll('.ostep[data-shot]')]

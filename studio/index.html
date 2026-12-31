@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Your orders · Vowerie</title>
+<title>Vowerie studio</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-title" content="Vowerie orders">
@@ -70,15 +70,59 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 32p
 .msg p{max-width:56ch}
 .stale{background:var(--wax);color:#fff;padding:12px 0}
 @media(max-width:760px){.nums{grid-template-columns:minmax(0,1fr)}summary{grid-template-columns:1fr 24px}summary>*{grid-column:1}summary::after{grid-column:2;grid-row:1}}
+nav.v{border-block:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:3}
+nav.v .w{display:flex;gap:clamp(18px,3vw,38px);overflow-x:auto;scrollbar-width:none}
+nav.v button{border:0;border-radius:0;padding:0;min-height:54px;white-space:nowrap;border-bottom:2px solid transparent;font-size:17px}
+nav.v button:hover{background:none;color:var(--wax)}
+nav.v button[aria-current]{border-color:var(--ink)}
+.pg{padding-top:clamp(28px,5vw,60px)}
+.pg>.w>h1{margin-bottom:16px}.pg .in-t{max-width:62ch;margin-bottom:clamp(26px,4vw,44px)}
+.pg h2{margin:clamp(44px,6vw,72px) 0 14px}
+.tag{display:inline-block;font:400 14px/1.3 Outfit,system-ui,sans-serif;padding:4px 11px;border-radius:99px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+.tag.hand{background:var(--tan);border-color:var(--tan)}
+.tag.gap{background:var(--wax);border-color:var(--wax);color:#fff}
+.tag.off{color:var(--mute)}
+.em summary{grid-template-columns:1.2fr 1.5fr 130px 24px}.em .tag{justify-self:start}
+.vers{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.subj{max-width:640px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-bottom:0;padding:14px 18px}
+iframe{display:block;width:100%;max-width:640px;margin:0 auto 34px;border:1px solid var(--line);height:900px;background:var(--paper)}
+.line{display:grid;grid-template-columns:repeat(8,1fr);margin:0 0 clamp(20px,3vw,34px);padding:0;list-style:none}
+.line li{position:relative}
+.line li:not(:last-child)::before{content:"";position:absolute;left:0;right:0;top:19px;border-top:1px solid var(--ink)}
+.line a{position:relative;display:block;color:inherit;text-decoration:none;padding-right:14px;font-size:16px;line-height:1.3}
+.line i{display:grid;place-items:center;width:39px;height:39px;border-radius:50%;background:var(--ink);color:#fff;font:300 19px/1 var(--serif);margin-bottom:12px}
+.line a:hover span{text-decoration:underline}
+.line small{display:block;color:var(--wax);font-size:15px;font-weight:400;margin-top:3px}
+.key{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;margin-bottom:26px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);gap:clamp(22px,4vw,64px);border-top:1px solid var(--ink);padding:clamp(28px,4vw,48px) 0;scroll-margin-top:60px}
+.pg .stage h2{margin:0 0 14px}
+.stage .no{font:200 italic 24px/1 var(--serif);margin-bottom:12px}
+.stage h3,.box h3{font:400 17px/1.4 Outfit,system-ui,sans-serif;margin:0 0 8px}
+.stage h3:not(:first-child){margin-top:30px}
+.row{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:1fr 1.7fr;gap:4px 24px}
+.row b{font-weight:400}.row p{color:var(--mute)}
+.wi .row{grid-template-columns:118px 1fr}.wi .row>div:first-child{padding-top:1px}
+.mails{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.mails button{font-size:15px;padding:0 16px}
+.gaps .pk,.gaps .row:not(.isgap){display:none}
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:30px 40px}
+.box a{display:flex;justify-content:space-between;align-items:center;min-height:48px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.box a::after{content:"↗";color:var(--mute)}.box a:hover{color:var(--wax)}
+@media(max-width:900px){.line{grid-template-columns:1fr}.line li{padding-bottom:16px}.line li:not(:last-child)::before{left:19px;right:auto;top:0;bottom:0;border-top:0;border-left:1px solid var(--ink)}.line a{display:grid;grid-template-columns:39px 1fr auto;gap:14px;align-items:center;padding:0}.line i{margin:0}.line small{margin:0}.stage{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.em summary{grid-template-columns:1fr 24px}.em .tag{justify-self:start}}
+@media(max-width:560px){.row,.wi .row{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header><div class="w"><span class="brand">VOWERIE</span><span class="m">Private to you</span></div></header>
 <div class="stale" id="stale" role="alert" hidden><div class="w">Couldn’t refresh just now. What you see may be a little out of date.</div></div>
+<nav class="v" aria-label="Pages"><div class="w"><button data-p="orders" aria-current="page">Orders</button><button data-p="emails">Emails</button><button data-p="map">Journey map</button><button data-p="review">To review</button></div></nav>
+<div id="p-orders">
 <div class="top"><div class="w"><div><h1>Your orders</h1><p class="days" id="day"></p></div><div class="act"><button id="now">Refresh</button><a class="b" id="sheet" target="_blank" rel="noopener" hidden>Open the Sheet</a></div></div></div>
 <div class="w msg" id="msg"><h2 id="mh" role="status">Fetching your orders</h2><p class="m" id="mp"></p></div>
 <main id="main" hidden>
 <section class="dark"><div class="w nums"><div><p class="big" id="big"></p><p class="lab" id="lab"></p></div><dl id="dl"></dl></div></section>
 <div id="groups"></div>
 </main>
+</div>
+<div class="pg" id="p-guide" hidden><div class="w" id="g"></div></div>
 <footer><div class="w"><span id="fresh"></span><span>Anyone with this link can see your orders, so keep it to yourself.</span></div></footer>
 <script>
 {
@@ -123,13 +167,13 @@ function draw(d){
  $('fresh').textContent='Updated '+new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})+'. Refreshes by itself every 5 minutes.'
  $('msg').hidden=true;$('main').hidden=false
 }
-function ask(){return new Promise((ok,no)=>{
+function ask(action='board'){return new Promise((ok,no)=>{
  const cb='vb'+Date.now()+'_'+(++seq),s=document.createElement('script')
  const end=()=>{clearTimeout(t);s.remove();window[cb]=()=>{}}
  const t=setTimeout(()=>{end();no()},25000)
  window[cb]=d=>{end();ok(d)}
  s.onerror=()=>{end();no()}
- s.src=API+'?action=board&code='+encodeURIComponent(code)+'&callback='+cb
+ s.src=API+'?action='+action+'&code='+encodeURIComponent(code)+'&callback='+cb
  document.head.append(s)
 })}
 async function load(){
@@ -145,6 +189,54 @@ async function load(){
  busy=false;$('now').disabled=false;$('now').textContent='Refresh'
 }
 $('now').onclick=load
+// ---------- Emails, journey map and things to review: fetched once, the first time one of them is opened ----------
+const HOW={auto:'By itself',hand:'You and Claude',gap:'Gap',off:'Switched off'},tag=h=>`<span class="tag ${h}">${HOW[h]||esc(h)}</span>`
+const n1=(n,w)=>n+' '+w+(n===1?'':'s')
+let G=null,page='orders',openMail='',onlyGaps=false
+const PAGE={
+ emails:()=>`<h1>Every email</h1><p class="in-t">These come from the same place that sends them, so this is today’s real wording. The couple in them is made up. Tap one to read it.</p>
+ <h2>What couples get</h2><div class="em">${G.map.emails.map(e=>`<details data-m="${esc(e[0])}"><summary><b>${esc(e[1])}</b><span>${esc(e[2])}</span>${tag(e[3])}</summary><div class="body"></div></details>`).join('')}</div>
+ <h2>What you get</h2><p class="m" style="margin-bottom:14px">These short alerts go to your Vowerie inbox.</p>${G.map.yours.map(y=>`<div class="row"><b>${esc(y[0])}</b><p>${esc(y[1])}</p></div>`).join('')}`,
+ map(){const S=G.map.stages,gaps=s=>s.what.filter(w=>w[0]==='gap').length,all=S.reduce((n,s)=>n+gaps(s),0),name=k=>(G.map.emails.find(e=>e[0]===k)||[])[1]||k
+ return `<h1>The journey</h1><p class="in-t">Everything a couple can do, from finding you to a year after going live. Checked against your real store on ${esc(G.map.checked)}.</p>
+ <ol class="line">${S.map((s,i)=>`<li><a href="#" data-go="${i}"><i>${i+1}</i><span>${esc(s.t)}</span>${gaps(s)?`<small>${n1(gaps(s),'gap')}</small>`:''}</a></li>`).join('')}</ol>
+ <div class="key"><span>${tag('auto')} nobody has to do anything</span><span>${tag('hand')} we do it together</span><span>${tag('gap')} nothing happens yet</span><button id="only" aria-pressed="${onlyGaps}">Show only the ${n1(all,'gap')}</button></div>
+ <div id="stages" class="${onlyGaps?'gaps':''}">${S.map((s,i)=>`<section class="stage" id="st${i}"><div><p class="no">Step ${i+1}</p><h2>${esc(s.t)}</h2><p>${esc(s.main)}</p>${s.mail.length?`<div class="mails">${s.mail.map(k=>`<button data-mail="${esc(k)}">Read: ${esc(name(k))}</button>`).join('')}</div>`:''}</div>
+ <div>${s.pick.length?`<div class="pk"><h3>What they can choose</h3>${s.pick.map(p=>`<div class="row"><b>${esc(p[0])}</b><p>${esc(p[1])}</p></div>`).join('')}</div><h3>What if…</h3>`:'<h3>What if…</h3>'}<div class="wi">${s.what.map(w=>`<div class="row${w[0]==='gap'?' isgap':''}"><div>${tag(w[0])}</div><div><b>${esc(w[1])}</b><p>${esc(w[2])}</p></div></div>`).join('')}</div></div></section>`).join('')}</div>`},
+ review:()=>`<h1>To review</h1><p class="in-t">Every page a couple can see, and the places you check behind the scenes.</p><div class="boxes">${G.map.review.map(b=>`<div class="box"><h3>${esc(b[0])}</h3>${b[1].map(l=>`<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join('')}</div>`).join('')}</div>`
+}
+function mail(d){ // fills one email the first time it is opened
+ const k=d.dataset.m,b=d.querySelector('.body'),vs=G.emails[k]
+ if(b.firstChild)return
+ if(!vs){b.innerHTML=`<p style="padding-bottom:24px;max-width:60ch">${esc((G.map.emails.find(e=>e[0]===k)||[])[4]||'')}</p>`;return}
+ b.innerHTML=(vs.length>1?`<div class="vers">${vs.map((v,i)=>`<button data-i="${i}" aria-pressed="${!i}">${esc(v.v)}</button>`).join('')}</div>`:'')+'<p class="subj"></p><iframe sandbox="allow-same-origin" title="The email"></iframe>'
+ const f=b.querySelector('iframe'),fit=()=>{const x=f.contentDocument;if(x&&x.body)f.style.height=x.body.scrollHeight+2+'px'}
+ const show=i=>{b.querySelector('.subj').textContent='Subject: '+vs[i].subject;f.srcdoc='<meta name="viewport" content="width=device-width"><style>body{margin:0}</style>'+vs[i].html.replace(/ href="[^"]*"/g,'')}
+ f.onload=fit;addEventListener('resize',fit)
+ b.querySelectorAll('.vers button').forEach(x=>x.onclick=()=>{b.querySelectorAll('.vers button').forEach(y=>y.setAttribute('aria-pressed',y===x));show(+x.dataset.i)})
+ show(0)
+}
+async function go(p){
+ page=p;document.querySelectorAll('nav.v button').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))
+ $('p-orders').hidden=p!=='orders';$('p-guide').hidden=p==='orders';scrollTo(0,0)
+ if(p==='orders')return
+ const el=$('g'),oops=(h,x,again)=>{el.innerHTML=`<div class="msg"><h2 role="status">${h}</h2><p class="m">${x}</p>${again?'<div class="act"><button id="again">Try again</button></div>':''}</div>`;if(again)$('again').onclick=()=>go(page)}
+ if(!G){
+  if(!code)return oops('This page needs your private link','Open it from the “My dashboard” tab in your Vowerie Studio Sheet.')
+  oops('One moment','Fetching the latest wording.')
+  let d;try{d=await ask('guide')}catch(e){}
+  if(d&&d.ok&&d.map)G=d
+  if(page==='orders')return
+  if(!G)return d&&d.why==='code'?oops('This link doesn’t work','Check that you copied all of it from the “My dashboard” tab in your Vowerie Studio Sheet.'):oops('Couldn’t fetch this page','Check your internet, then try again.',1)
+ }
+ el.innerHTML=PAGE[page]()
+ el.querySelectorAll('.em details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)mail(d)}))
+ el.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();$('st'+a.dataset.go).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})})
+ el.querySelectorAll('[data-mail]').forEach(b=>b.onclick=()=>{openMail=b.dataset.mail;go('emails')})
+ if($('only'))$('only').onclick=()=>{onlyGaps=!onlyGaps;$('only').setAttribute('aria-pressed',onlyGaps);$('stages').classList.toggle('gaps',onlyGaps)}
+ if(page==='emails'&&openMail){const d=el.querySelector(`[data-m="${openMail}"]`);openMail='';if(d){d.open=true;d.style.scrollMarginTop='64px';d.scrollIntoView()}}
+}
+document.querySelectorAll('nav.v button').forEach(b=>b.onclick=()=>go(b.dataset.p))
 setInterval(()=>{if(!document.hidden)load()},3e5)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()})
 addEventListener('hashchange',()=>location.reload())

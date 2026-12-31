@@ -79,6 +79,7 @@ function doGet(e) {
   }
   if (p.action === 'checkout') { try { out = { url: checkout(p) } } catch (err) { console.error(err); out = { url: '' } } }
   if (p.action === 'board') { try { out = board(p.code) } catch (err) { console.error(err); out = { ok: false, why: 'error' } } }
+  if (p.action === 'guide') { try { out = guide(p.code) } catch (err) { console.error(err); out = { ok: false, why: 'error' } } }
   if (p.action === 'welcome') { try { out = welcome(p.session) } catch (err) { console.error(err); out = { sent: false } } }
   if (p.callback && /^[\w.]{1,40}$/.test(p.callback))
     return ContentService.createTextOutput(p.callback + '(' + JSON.stringify(out) + ')').setMimeType(ContentService.MimeType.JAVASCRIPT)
@@ -386,6 +387,10 @@ const PLAN_INFO = { dfy: { rounds: 2, days: 7 }, sig: { rounds: 3, days: 7 }, cu
 function confirmCouple(row) {
   const to = String(row.email || '').trim()
   if (!EMAIL.test(to)) return
+  mailCouple(Object.assign({ to: to, name: 'Vowerie', replyTo: REPLY_TO }, orderMail(row)))
+  markSent(row.orderId)
+}
+function orderMail(row) {
   const r = shapeOrder(row), info = PLAN_INFO[row.plan] || PLAN_INFO.dfy, rush = !!parseExtras(row.extras, row.plan).rush
   const preview = String(row.payCheck || '').indexOf('PREVIEW') === 0
   const esc = v => String(v == null ? '' : v).replace(/^'/, '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -422,8 +427,7 @@ function confirmCouple(row) {
   const text = 'Thank you, ' + r.couple + '\n\nWe have your details and photos, and your painted invitation is now in the making.\n\nWhat happens next:\n' +
     steps.map((x, i) => (i + 1) + '. ' + x).join('\n') + '\n\nOrder ' + row.orderId + ' · ' + r.planName + ' · ' + (r.scene || '') +
     '\n\nQuestions? Just reply to this email.\n\nWith love,\nVowerie\nvowerie.com'
-  mailCouple({ to: to, subject: (preview ? '[Preview] ' : '') + 'Your Vowerie order is in the making · ' + r.couple, htmlBody: html, body: text, name: 'Vowerie', replyTo: REPLY_TO })
-  markSent(row.orderId)
+  return { subject: (preview ? '[Preview] ' : '') + 'Your Vowerie order is in the making · ' + r.couple, htmlBody: html, body: text }
 }
 function niceDate(v) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '')); return m ? Utilities.formatDate(new Date(+m[1], m[2] - 1, +m[3]), Session.getScriptTimeZone(), 'd MMMM yyyy') : v }
 function workingDaysFrom(d, n) { const x = new Date(d); while (n > 0) { x.setDate(x.getDate() + 1); if (x.getDay() % 6) n-- } return x }
@@ -839,4 +843,32 @@ function board(code) {
     jobs.push({ stage: 'Waiting for form', couple: text(r[1]), plan: PLAN_LABEL[r[2]] || text(r[2]), received: iso(asDate(r[0])), paid: text(r[3]), emails: r[6] ? 3 : r[5] ? 2 : r[4] ? 1 : 0 })
   })
   return { ok: true, today: iso(new Date()), sheet: ss.getUrl(), jobs: jobs }
+}
+
+// ---------- Emails and journey map for the owner's page ----------
+// Every email is made here by the same code that sends it, so the page always shows today's wording.
+// The map itself lives in a second script file, Journey.gs, which is not in this repository.
+function guide(code) {
+  const real = PropertiesService.getScriptProperties().getProperty('BOARD_CODE')
+  if (!real || String(code || '') !== real) return { ok: false, why: 'code' }
+  return { ok: true, emails: sampleEmails(), map: typeof JOURNEY === 'undefined' ? null : JOURNEY }
+}
+function sampleEmails() {
+  const all = ['dfy', 'sig', 'cus'], v = (name, m) => ({ v: name, subject: m.subject, html: m.html || m.htmlBody })
+  const plans = f => all.map(p => v(PLAN_LABEL[p], f(p)))
+  const order = (plan, extras) => orderMail({ plan: plan, planName: PLAN_LABEL[plan], extras: extras || '', orderId: 'EXAMPLE', name1: 'Clara', name2: 'Theo', email: 'clara@example.com',
+    scene: plan === 'cus' ? '' : 'villa', date: '2027-07-24', venue: plan === 'cus' ? 'Your venue, Italy' : 'Villa example, Tuscany', payCheck: '✓ Paid', paidAmount: 'USD ' + (PRICE[plan][1] + (extras ? EXTRA.rush.price : 0)) + '.00' })
+  const later = (key, plan, o) => laterEmail(Object.assign({ key: key, plan: plan, couple: 'Clara & Theo', preview: 'https://preview.example/', site: 'https://clara-and-theo.example/', dash: 'https://clara-and-theo.example/couple/', guests: '', left: 1, end: '14 January 2028' }, o))
+  return {
+    quiz: Object.keys(MATCH_SCENES).map(s => v(s === 'atelier' ? 'Custom' : MATCH_SCENES[s].name, matchEmail(s, s === 'atelier' ? 'cus' : 'dfy'))),
+    paid: plans(p => waitEmail(0, p, 'example')),
+    day2: plans(p => waitEmail(1, p, 'example')),
+    day5: [v('Every plan', waitEmail(2, 'dfy', 'example'))],
+    order: [v('Essential', order('dfy')), v('Essential with rush', order('dfy', 'rush:1')), v('Premium', order('sig')), v('Premium with rush', order('sig', 'rush:1')), v('Custom', order('cus'))],
+    preview: plans(p => later('preview', p)),
+    changes: [v('One round left', later('changes', 'dfy')), v('No rounds left', later('changes', 'dfy', { left: 0 }))],
+    live: [v('One link for everyone', later('live', 'dfy')), v('A link for each group', later('live', 'sig', { guests: 'Family: https://clara-and-theo.example/?g=family\nFriends: https://clara-and-theo.example/?g=friends' }))],
+    thanks: [v('Every plan', later('thanks', 'dfy'))],
+    notice: [v('Every plan', later('notice', 'dfy'))]
+  }
 }

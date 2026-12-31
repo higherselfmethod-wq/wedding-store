@@ -49,6 +49,11 @@ function doPost(e) {
       const folder = orderFolder(p.orderId)
       folder.setName(p.orderId + ' · ' + [p.name1, p.name2].filter(String).join(' & '))
       const row = clean(p, ['paidUSD', 'country', 'currency', 'paidAmount', 'payCheck', 'status'].concat(owner || !v.configured ? [] : ['extras'])); row.photos = folder.getUrl()
+      try { // the couple's browser can't tell when a photo is lost on the way, so count what arrived
+        const want = Math.min(+p.photoCount || 0, 60), it = folder.getFiles(); let got = 0
+        while (it.hasNext()) { it.next(); got++ }
+        if (got < want) row.photoCheck = '⚠ Only ' + got + ' of ' + want + ' photos arrived. Ask the couple to email the rest.'
+      } catch (err) { console.error(err) } // never lose an order over this
       if (owner) row.payCheck = 'PREVIEW · owner test, not a real order'
       else if (v && v.configured) {
         row.payCheck = '✓ Paid ' + v.amount + (v.plan && v.plan !== p.plan ? ' · ⚠ paid for ' + v.items : '')
@@ -241,7 +246,7 @@ function clean(p, drop) {
   const out = {}
   Object.keys(p).forEach(k => {
     if (k === 'type' || !/^[A-Za-z][A-Za-z0-9]{0,29}$/.test(k) || (drop || []).indexOf(k) >= 0) return
-    let v = String(p[k]).slice(0, 5000)
+    let v = String(p[k]).slice(0, ['schedule', 'events', 'hotels'].indexOf(k) < 0 ? 5000 : 20000) // those three are lists: cutting one short would break it
     if (/^[=+\-@\t\r]/.test(v)) v = "'" + v
     out[k] = v
   })
@@ -254,7 +259,7 @@ const ORDER_COLS = [
   ['sendEmail', 'Send email', 130], ['previewLink', 'Preview link', 180], ['siteLink', 'Invitation link', 180], ['guestLinks', 'Guest links', 180],
   ['dashLink', 'Dashboard link', 180], ['sheetLink', 'Google Sheet link', 180], ['liveSince', 'Live since', 100], ['emailLog', 'Emails sent', 200], ['planName', 'Plan', 140],
   ['payCheck', 'Payment', 170], ['scene', 'Scene', 110], ['date', 'Wedding date', 110], ['venue', 'Venue', 160],
-  ['email', 'Email', 200], ['phone', 'Phone', 130], ['languages', 'Languages', 150], ['photos', 'Photos', 100],
+  ['email', 'Email', 200], ['phone', 'Phone', 130], ['languages', 'Languages', 150], ['photos', 'Photos', 100], ['photoCheck', 'Photos missing', 200],
   ['domain', 'Own web address', 200], ['designRequests', 'Design requests', 260], ['colours', 'Colours', 150], ['story', 'Story', 300],
   ['schedule', 'Schedule', 240], ['events', 'Events', 240], ['groups', 'Guest groups', 220], ['hotels', 'Hotels', 240],
   ['transport', 'Getting there', 220], ['gifts', 'Gifts note', 220], ['dress', 'Dress code', 150], ['rsvpBy', 'RSVP by', 100],

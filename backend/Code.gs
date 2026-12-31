@@ -117,6 +117,7 @@ const EXTRA = {
   seat: { name: 'Seating chart', price: 49, plans: ['dfy'], max: 1 },
   std: { name: 'Save-the-date', price: 39, plans: ['dfy', 'sig', 'cus'], max: 1 },
   domain: { name: 'Your own web address', price: 49, plans: ['dfy'], max: 1 },
+  rush: { name: 'Rush delivery', price: 59, plans: ['dfy', 'sig'], max: 1 },
   lang: { name: 'Extra language', price: 39, plans: ['dfy', 'sig', 'cus'], max: 3 }
 }
 const PAGES = { villa: '/shop/the-villa/', pearl: '/shop/the-pearl-beach/', mustique: '/shop/the-pearl-beach/', amalfi: '/shop/the-amalfi/', cathedral: '/shop/the-cathedral/' }
@@ -374,16 +375,17 @@ function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
 
 // ---------- Confirmation email to the couple (like a shop's order confirmation) ----------
 const REPLY_TO = 'hello@vowerie.com'
+const RUSH_DAYS = 3 // working days from the form to the preview, for couples who bought rush delivery
 const PLAN_INFO = { dfy: { rounds: 2, days: 7 }, sig: { rounds: 3, days: 7 }, cus: { rounds: 4, days: 0 } }
 
 function confirmCouple(row) {
   const to = String(row.email || '').trim()
   if (!EMAIL.test(to)) return
-  const r = shapeOrder(row), info = PLAN_INFO[row.plan] || PLAN_INFO.dfy
+  const r = shapeOrder(row), info = PLAN_INFO[row.plan] || PLAN_INFO.dfy, rush = !!parseExtras(row.extras, row.plan).rush
   const preview = String(row.payCheck || '').indexOf('PREVIEW') === 0
   const esc = v => String(v == null ? '' : v).replace(/^'/, '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
   const tz = Session.getScriptTimeZone()
-  const by = info.days ? Utilities.formatDate(workingDaysFrom(new Date(), info.days), tz, 'EEEE d MMMM') : ''
+  const by = info.days ? Utilities.formatDate(workingDaysFrom(new Date(), rush ? RUSH_DAYS : info.days), tz, 'EEEE d MMMM') : ''
   const steps = row.plan === 'cus' ? [
       'Within 2 working days we’ll email you a plan of your scenes, made from your form. You reply with your thoughts, and there’s no call to book.',
       'We paint your venue from scratch and animate it scene by scene. This takes about 4–6 weeks.',
@@ -391,7 +393,7 @@ function confirmCouple(row) {
       'We switch it live, and you share one link with every guest.']
     : [
       'We start painting and building your site in ' + (r.scene || 'your scene') + ' today.',
-      'Your private preview arrives by email within 5–7 working days, by ' + by + ' at the latest.',
+      'Your private preview arrives by email within ' + (rush ? RUSH_DAYS : '5–7') + ' working days, by ' + by + ' at the latest.',
       'You tell us what to change. Your plan includes ' + info.rounds + ' rounds, and small updates like a new time or hotel are always free.',
       'We switch it live, and you share one link with every guest.']
   const line = (k, v) => v ? '<tr><td style="width:96px;padding:9px 14px 9px 0;color:#5E5753;font:11px/1.4 Arial;text-transform:uppercase;letter-spacing:.14em;white-space:nowrap;vertical-align:top">' + k + '</td><td style="padding:9px 0;font:15px/1.5 Georgia;color:#0F0D0C">' + esc(v) + '</td></tr>' : ''
@@ -582,7 +584,7 @@ function paidSessions(since) {
 function waitEmail(n, plan, sid) {
   const url = 'https://vowerie.com/order/?plan=' + plan + '&session_id=' + encodeURIComponent(sid)
   const custom = plan === 'cus', name = PLAN_LABEL[plan]
-  const start = custom ? 'Once they arrive, we’ll email you a plan of your scenes within 2 working days. There’s no call to book.' : 'Once they arrive, we start painting. Your private preview follows within 5–7 working days.'
+  const start = custom ? 'Once they arrive, we’ll email you a plan of your scenes within 2 working days. There’s no call to book.' : 'Once they arrive, we start painting. Your private preview follows within 5–7 working days, or 3 with rush delivery.'
   const m = [
     { subject: 'We’ve got your payment. One small step left', title: 'Thank you. Now, tell us about your day', lead: 'Your payment for Vowerie ' + name + ' has arrived.',
       body: 'We just need your details to begin. ' + start, ready: true, end: 'Already sending it? Lovely, there’s nothing else to do.' },

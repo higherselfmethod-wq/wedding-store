@@ -209,7 +209,7 @@ function lockPlan(k) {
   form.plan.value = k
   form.querySelectorAll('input[name=plan]').forEach(i => { if (i.value !== k) { i.disabled = true; i.closest('label').hidden = true } })
   const leg = form.querySelector('fieldset legend'); if (leg) leg.textContent = 'Your plan · paid'
-  const x = document.getElementById('paidExtras'), names = [paid.seat && 'seating chart', paid.std && 'save-the-date', paid.domain && 'your own web address', paid.lang && (paid.lang > 1 ? paid.lang + ' extra languages' : '1 extra language')].filter(Boolean)
+  const x = document.getElementById('paidExtras'), names = [paid.seat && 'seating chart', paid.std && 'save-the-date', paid.domain && 'your own web address', paid.rush && 'rush delivery', paid.lang && (paid.lang > 1 ? paid.lang + ' extra languages' : '1 extra language')].filter(Boolean)
   x.hidden = !names.length; x.textContent = 'Extras · paid ✓ ' + names.join(', ')
   plan()
 }
@@ -223,7 +223,7 @@ function plan() {
     : 'Small changes are included: fonts, card colours, wording, and which sections show. A new painted scene or a different place is the Custom plan.'
   const mn = document.getElementById('moodNote')
   mn.textContent = k === 'cus' ? 'This guides how we paint your venue: the light, colours, flowers and mood.' : 'The paintings stay as they are. Tell us your colours and any small changes you’d like.'
-  document.querySelector('#status').textContent = k === 'cus' ? 'We’ll email you a plan of your scenes within 2 working days.' : 'We’ll email your private preview within 5–7 working days.'
+  document.querySelector('#status').textContent = k === 'cus' ? 'We’ll email you a plan of your scenes within 2 working days.' : `We’ll email your private preview within ${paid.rush ? '3' : '5–7'} working days.`
   document.getElementById('domainField').hidden = k === 'dfy' && !paid.domain
   document.getElementById('maxPh').textContent = p.photos
   const sl = document.getElementById('sceneLine'); if (sl) sl.textContent = k === 'cus' ? 'Scene: your own venue, painted' : 'Scene: ' + SCENES[document.getElementById('scene').value]
@@ -363,6 +363,7 @@ form.addEventListener('submit', async e => {
     }
     form.hidden = true
     document.getElementById('doneNames').textContent = order.name1 + ' & ' + order.name2
+    if (paid.rush) document.getElementById('doneText').textContent = 'We’ve got everything. Your private preview link will arrive by email within 3 working days, and you can ask for changes until it’s just right.'
     if (k === 'cus') document.getElementById('doneText').textContent = 'We’ve got everything. We’ll email you a plan of your scenes within 2 working days, then start painting your venue once you’re happy.'
     if (mailed) mailedNote('doneMail', 'We’ve sent a confirmation to ', order.email, '.')
     document.querySelector('.page-hd').hidden = true; document.getElementById('oflow').hidden = true

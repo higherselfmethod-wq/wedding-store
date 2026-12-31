@@ -19,6 +19,7 @@ const CONFIG = {
     seat: { name: 'Seating chart', price: 49, plans: ['dfy'], note: 'Guests type their name and see their table.' },
     std: { name: 'Save-the-date', price: 39, plans: ['dfy', 'sig', 'cus'], note: 'A matching one-scene page to send ahead of the invitation.' },
     domain: { name: 'Your own web address', price: 49, plans: ['dfy'], note: 'Like emmaandjames.com. We set it up; the name itself is usually $10–11 a year.' },
+    rush: { name: 'Rush delivery', price: 59, plans: ['dfy', 'sig'], note: 'Your preview in 3 working days instead of 5–7, counted from when you send your details.' },
     lang: { name: 'Extra language', price: 39, plans: ['dfy', 'sig', 'cus'], max: 3, note: '' }
   },
   plans: {

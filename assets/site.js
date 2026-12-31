@@ -109,7 +109,7 @@ function wireBook(a, plan, extras) {
     a.setAttribute('aria-busy', 'true'); a.textContent = 'Opening checkout…'; if (note) note.hidden = true
     try { localStorage.setItem('vw-scene', JSON.stringify({ scene: a.dataset.scene || '', at: Date.now() })) } catch (x) {}
     let r = null
-    try { r = await jsonp(CONFIG.studio + '?action=checkout&plan=' + plan + '&scene=' + (a.dataset.scene || '') + '&extras=' + ids.map(i => i + ':' + extras[i]).join(','), 20000) } catch (x) {}
+    try { r = await jsonp(CONFIG.studio + '?action=checkout&plan=' + plan + '&scene=' + (a.dataset.scene || '') + '&extras=' + ids.map(i => i + ':' + extras[i]).join(',') + (CONFIG.ref ? '&ref=' + encodeURIComponent(CONFIG.ref) : ''), 20000) } catch (x) {}
     a.removeAttribute('aria-busy'); a.textContent = text
     if (r && /^https:\/\/(checkout|buy)\.stripe\.com\//.test(r.url || '')) { location.href = r.url; return }
     if (note) { note.hidden = false; note.textContent = 'The checkout didn’t open. Please press Book again, or email ' + CONFIG.email + '.' }
@@ -125,7 +125,8 @@ function wireBuy(root = document) {
     const plan = k === 'dfySeat' ? 'dfy' : k
     a.removeAttribute('aria-disabled')
     if (CONFIG.test) { a.href = '/order/?plan=' + plan + (k === 'dfySeat' ? '&seat=1' : '') + (a.dataset.scene ? '&scene=' + a.dataset.scene : ''); a.textContent = a.dataset.label || a.textContent; return }
-    if (u) { a.href = u; a.target = '_self'; a.textContent = a.dataset.label || a.textContent
+    // the scene and planner's code travel with the payment, so the order form knows them on any device
+    if (u) { a.href = u + '?client_reference_id=' + (plan === 'cus' ? 'custom' : a.dataset.scene || 'custom') + (CONFIG.ref ? '_' + CONFIG.ref : ''); a.target = '_self'; a.textContent = a.dataset.label || a.textContent
       a.addEventListener('click', () => { try { localStorage.setItem('vw-scene', JSON.stringify({ scene: a.dataset.scene || '', at: Date.now() })) } catch (e) {} }) }
     else if (CONFIG.email) a.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent('Booking: ' + (CONFIG.plans[plan] || {}).name)
     else { a.textContent = 'Bookings open soon'; a.setAttribute('aria-disabled', 'true'); a.removeAttribute('href') }

@@ -75,7 +75,7 @@ function doGet(e) {
   let out = { ok: true, service: 'studio', mode: /^rk_live_/.test(k) ? 'live' : /^(rk|sk)_test_/.test(k) ? 'test' : k ? 'other' : 'none' }
   if (p.action === 'verify') {
     const v = isPreview(p.session) ? { configured: true, paid: true, plan: p.plan || 'dfy', extras: parseExtras(p.extras, p.plan || 'dfy'), amount: 'preview', preview: true } : verify(p.session)
-    out = { preview: !!v.preview, configured: v.configured, paid: !!v.paid, plan: v.plan || '', extras: v.extras || {}, email: v.email || '', amount: v.amount || '', used: v.paid && !v.preview ? sessionUsed(p.session) : false }
+    out = { preview: !!v.preview, configured: v.configured, paid: !!v.paid, plan: v.plan || '', extras: v.extras || {}, email: v.email || '', amount: v.amount || '', scene: v.scene || '', ref: v.ref || '', used: v.paid && !v.preview ? sessionUsed(p.session) : false }
   }
   if (p.action === 'checkout') { try { out = { url: checkout(p) } } catch (err) { console.error(err); out = { url: '' } } }
   if (p.action === 'board') { try { out = board(p.code) } catch (err) { console.error(err); out = { ok: false, why: 'error' } } }
@@ -101,7 +101,9 @@ function verify(sid) {
   const s = JSON.parse(r.getContentText())
   const items = (s.line_items && s.line_items.data) || [], names = items.map(i => i.description || '')
   const plan = planOf(names)
-  return { configured: true, paid: s.payment_status === 'paid', plan: plan, extras: extrasOf(items), items: names.join(' + '),
+  // the store sends "amalfi" or "amalfi_PLANNERCODE" along with the payment, so the form knows it on any device
+  const came = /^(villa|mustique|amalfi|cathedral|custom)(?:_([\w-]{2,30}))?$/.exec(String(s.client_reference_id || '')) || []
+  return { configured: true, paid: s.payment_status === 'paid', scene: came[1] === 'custom' ? '' : came[1] || '', ref: came[2] || '', plan: plan, extras: extrasOf(items), items: names.join(' + '),
     email: (s.customer_details && s.customer_details.email) || '',
     country: (s.customer_details && s.customer_details.address && s.customer_details.address.country) || '',
     currency: String(s.currency || '').toUpperCase(),
@@ -153,6 +155,7 @@ function checkout(p) {
     success_url: STORE + '/order/?plan=' + p.plan + (scene ? '&scene=' + (scene === 'pearl' ? 'mustique' : scene) : '') + '&session_id={CHECKOUT_SESSION_ID}',
     cancel_url: STORE + (p.plan === 'cus' && !scene ? '/shop/custom/' : (PAGES[scene] || '/shop/'))
   }
+  body.client_reference_id = (p.plan === 'cus' ? 'custom' : scene === 'pearl' ? 'mustique' : scene || 'custom') + (/^[\w-]{2,30}$/.test(p.ref || '') ? '_' + p.ref : '')
   lines.forEach((l, i) => {
     const at = 'line_items[' + i + ']'
     body[at + '[quantity]'] = String(l[2]); body[at + '[price_data][currency]'] = 'usd'
@@ -249,12 +252,14 @@ function clean(p, drop) {
 const ORDER_COLS = [
   ['status', 'Status', 120], ['received', 'Received', 120], ['couple', 'Couple', 170],
   ['sendEmail', 'Send email', 130], ['previewLink', 'Preview link', 180], ['siteLink', 'Invitation link', 180], ['guestLinks', 'Guest links', 180],
-  ['dashLink', 'Dashboard link', 180], ['liveSince', 'Live since', 100], ['emailLog', 'Emails sent', 200], ['planName', 'Plan', 140],
+  ['dashLink', 'Dashboard link', 180], ['sheetLink', 'Google Sheet link', 180], ['liveSince', 'Live since', 100], ['emailLog', 'Emails sent', 200], ['planName', 'Plan', 140],
   ['payCheck', 'Payment', 170], ['scene', 'Scene', 110], ['date', 'Wedding date', 110], ['venue', 'Venue', 160],
   ['email', 'Email', 200], ['phone', 'Phone', 130], ['languages', 'Languages', 150], ['photos', 'Photos', 100],
   ['domain', 'Own web address', 200], ['designRequests', 'Design requests', 260], ['colours', 'Colours', 150], ['story', 'Story', 300],
   ['schedule', 'Schedule', 240], ['events', 'Events', 240], ['groups', 'Guest groups', 220], ['hotels', 'Hotels', 240],
   ['transport', 'Getting there', 220], ['gifts', 'Gifts note', 220], ['dress', 'Dress code', 150], ['rsvpBy', 'RSVP by', 100],
+  ['writtenIn', 'Form written in', 110], ['wordsEnglish', 'Words in English', 260], ['wordsFrench', 'Words in French', 260], ['wordsItalian', 'Words in Italian', 260],
+  ['wordsSpanish', 'Words in Spanish', 260], ['wordsGerman', 'Words in German', 260], ['wordsOther', 'Words in another language', 260],
   ['hosts', 'Hosts line', 170], ['song', 'Song', 150], ['venueAddress', 'Venue address', 180],
   ['moodLink', 'Moodboard', 180], ['feel', 'Feel', 150], ['details', 'Details', 220], ['venueLinks', 'Venue links', 180],
   ['scenes', 'Spots to paint', 220], ['light', 'Light', 110], ['notes', 'Notes', 240], ['partner', 'Partner', 110],
@@ -499,8 +504,8 @@ function matchEmail(sceneKey, planKey) {
 
 // ---------- Paid, but the order form hasn't arrived ----------
 // Run followUp every 15 minutes with a time-driven trigger (Apps Script > Triggers > Add trigger).
-// It keeps a "Waiting for form" tab with one row per couple. Type "stop" in Stop to end the emails, e.g. after a refund:
-// the Stripe key can only read checkouts, so the script can't see refunds.
+// It keeps a "Waiting for form" tab with one row per couple. Type "stop" in Stop to end the emails,
+// or "refunded" to end them and send the refund email (refunds made in Stripe are noticed by themselves, see refunds()).
 const WAIT_TAB = 'Waiting for form'
 const WAIT_HEAD = ['Paid seen', 'Email', 'Plan', 'Amount', 'Email 1', 'Email 2', 'Email 3', 'Form received', 'Stop', 'Problem', 'Session']
 const MINUTE = 60000, DAY = 864e5
@@ -508,7 +513,7 @@ const WAIT_AFTER = [0, 2 * DAY, 5 * DAY] // since the payment was first seen: th
 
 function followUp() {
   const errors = []
-  ;[waitingForForm, laterEmails, boardLink].forEach(f => { try { f() } catch (err) { errors.push(f.name + ': ' + err) } }) // one failing never stops the other
+  ;[refunds, waitingForForm, laterEmails, boardLink].forEach(f => { try { f() } catch (err) { errors.push(f.name + ': ' + err) } }) // one failing never stops the other
   if (errors.length) throw new Error(errors.join(' | ')) // Google then emails us a daily summary
 }
 
@@ -530,6 +535,12 @@ function waitingForForm() {
 // Sends one couple the next email they are due, if any
 function waitStep(sh, row, r, now) {
   const set = (col, v) => sh.getRange(row, col).setValue(v)
+  if (NEW_EMAILS && /^refunded$/i.test(String(r[8]).trim()) && MailApp.getRemainingDailyQuota() >= 5) {
+    set(9, 'refunded, emailed ' + Utilities.formatDate(new Date(now), Session.getScriptTimeZone(), 'd MMM yyyy')) // written first, so it can never go twice
+    try { sendWait(String(r[1]).replace(/^'/, ''), laterEmail({ key: 'refund', plan: r[2], couple: '' })) }
+    catch (err) { set(10, String(err)); notify('Refund email failed', { email: r[1], error: String(err) }) }
+    return
+  }
   if (r[7] || String(r[8]).trim()) return
   if (sessionUsed(r[10])) return set(8, new Date())
   const n = r[4] ? r[5] ? r[6] ? 3 : 2 : 1 : 0 // how many have gone out
@@ -546,6 +557,51 @@ function waitStep(sh, row, r, now) {
   }
   if (n === 2) notify('Paid 5 days ago, no order form yet: ' + to, { email: to, plan: PLAN_LABEL[r[2]] || r[2], paid: r[3], next: 'They have had all three emails. Please write to them yourself.' })
 }
+
+// ---------- Refunds made in Stripe ----------
+// Needs "Charges and Refunds: Read" on the Stripe key; without it this does nothing and Stop / Status are set by hand.
+// Half the payment or more counts as a cancelled order (fees are kept back). Smaller refunds, like one extra, change nothing.
+function refunds() {
+  const props = PropertiesService.getScriptProperties(), key = props.getProperty('STRIPE_KEY') || ''
+  if (!/^(rk|sk)_live_/.test(key)) return
+  const ask = path => {
+    const r = UrlFetchApp.fetch('https://api.stripe.com/v1/' + path, { headers: { Authorization: 'Bearer ' + key }, muteHttpExceptions: true })
+    if (r.getResponseCode() === 401 || r.getResponseCode() === 403) return null
+    if (r.getResponseCode() !== 200) throw new Error('Stripe answered ' + r.getResponseCode() + ' about refunds')
+    return JSON.parse(r.getContentText()).data
+  }
+  const list = ask('refunds?limit=100&created%5Bgte%5D=' + Math.floor((Date.now() - 40 * DAY) / 1000))
+  if (!list) return
+  const back = {}, done = JSON.parse(props.getProperty('REFUNDS_SEEN') || '{}')
+  list.forEach(x => { if (x.payment_intent && (x.status === 'succeeded' || x.status === 'pending')) back[x.payment_intent] = (back[x.payment_intent] || 0) + x.amount })
+  const fresh = Object.keys(back).filter(pi => done[pi] !== back[pi])
+  if (!fresh.length) return
+  const lock = LockService.getScriptLock()
+  if (!lock.tryLock(5000)) return
+  try {
+    fresh.forEach(pi => {
+      const s = (ask('checkout/sessions?limit=1&payment_intent=' + encodeURIComponent(pi) + '&expand%5B%5D=data.line_items') || [])[0]
+      if (s && back[pi] * 2 >= (s.amount_total || 0)) markRefunded(s)
+    })
+    const keep = {}
+    Object.keys(back).forEach(pi => { keep[pi] = back[pi] })
+    props.setProperty('REFUNDS_SEEN', JSON.stringify(keep))
+  } finally { lock.releaseLock() }
+}
+function markRefunded(s) {
+  const o = ordersSheet()
+  if (o.getLastRow() > 1) {
+    const all = o.getRange(1, 1, o.getLastRow(), o.getLastColumn()).getValues(), sid = all[0].indexOf(label('sessionId')), st = all[0].indexOf(label('status'))
+    const at = sid < 0 ? -1 : all.findIndex((r, i) => i && r[sid] === s.id)
+    if (at > 0) return o.getRange(at + 1, st + 1).setValue('Refunded') // laterEmails() sends the email
+  }
+  const plan = planOf(((s.line_items && s.line_items.data) || []).map(i => i.description || '')), email = (s.customer_details && s.customer_details.email) || ''
+  if (!plan || !email) return // not one of our plans
+  const sh = waitSheet(), n = sh.getLastRow() < 2 ? -1 : sh.getRange(2, 11, sh.getLastRow() - 1, 1).getValues().findIndex(r => r[0] === s.id)
+  if (n < 0) return sh.appendRow([new Date(), "'" + email, plan, String(s.currency || '').toUpperCase() + ' ' + ((s.amount_total || 0) / 100).toFixed(2), '', '', '', '', 'refunded', '', s.id])
+  if (!/^refunded/i.test(String(sh.getRange(n + 2, 9).getValues()[0][0]))) sh.getRange(n + 2, 9).setValue('refunded')
+}
+
 // Emails to couples. With a RESEND_KEY script property they go out as hello@vowerie.com, signed by our own domain,
 // which keeps them out of spam. Without it, or if Resend refuses, Gmail sends them so nobody is left without one.
 function mailCouple(m) {
@@ -642,17 +698,20 @@ function waitEmail(n, plan, sid) {
 // ---------- Emails after the order: preview ready, changes done, you're live, thank you, 12-month notice ----------
 // In Orders, fill in the link and pick the email under "Send email". followUp sends it within 5 minutes, so there is a little
 // time to change your mind. The thank you and the 12-month notice go by themselves, to Live orders only.
+// false = the refund email, the two nudges and the Google Sheet part of "You're live" are written but never sent.
+const NEW_EMAILS = false
+const NUDGE_AFTER = [5, 14], NUDGE_ALERT = 21, CLOSE_AFTER = 60 // days since the couple last got their preview, with no answer
 const LATER = {
   'Preview ready': { key: 'preview', needs: ['previewLink'], status: 'Preview sent' },
   'Changes done': { key: 'changes', needs: ['previewLink'], status: 'Preview sent' },
-  'You’re live': { key: 'live', needs: ['siteLink', 'dashLink'], status: 'Live' }
+  'You’re live': { key: 'live', needs: ['siteLink', 'dashLink'].concat(NEW_EMAILS ? ['sheetLink'] : []), status: 'Live' }
 }
 const THANKS_AFTER = 14, NOTICE_BEFORE = 30 // days after the wedding, days before the 12 months end
 
 // Adds the columns for these emails beside the couple's name, once.
 function laterColumns(sh) {
   let head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]
-  const miss = ['sendEmail', 'previewLink', 'siteLink', 'guestLinks', 'dashLink', 'liveSince', 'emailLog'].filter(k => head.indexOf(label(k)) < 0)
+  const miss = ['sendEmail', 'previewLink', 'siteLink', 'guestLinks', 'dashLink', 'sheetLink', 'liveSince', 'emailLog'].filter(k => head.indexOf(label(k)) < 0)
   if (!miss.length) return head
   const at = head.indexOf(label('couple')) + 1
   sh.insertColumnsAfter(at, miss.length)
@@ -691,10 +750,31 @@ function laterEmails() {
         set('sendEmail', '') // cleared first, so a crash can never send it again and again
         const used = (log.match(/Changes done · /g) || []).length + 1
         try {
-          send(get('sendEmail'), { key: pick.key, plan: plan, couple: couple, preview: String(get('previewLink')).trim(), site: String(get('siteLink')).trim(), dash: String(get('dashLink')).trim(), guests: String(get('guestLinks')), left: PLAN_INFO[plan].rounds - used })
+          send(get('sendEmail'), { key: pick.key, plan: plan, couple: couple, preview: String(get('previewLink')).trim(), site: String(get('siteLink')).trim(), dash: String(get('dashLink')).trim(), sheet: NEW_EMAILS ? String(get('sheetLink')).trim() : '', email: to, seats: plan !== 'dfy' || /seating/i.test(get('planName')), guests: String(get('guestLinks')), left: PLAN_INFO[plan].rounds - used })
         } catch (err) { note('NOT SENT: ' + err); return notify('Email to ' + couple + ' failed', { email: to, error: String(err) }) }
         set('status', pick.status)
         if (pick.key === 'live' && !get('liveSince')) set('liveSince', now)
+        return
+      }
+      const real = String(get('payCheck')).indexOf('PREVIEW') !== 0 && MailApp.getRemainingDailyQuota() >= 5
+      if (NEW_EMAILS && real && status === 'Refunded' && log.indexOf('Refund · ') < 0) {
+        note('Refund · ' + day(now)) // written first, so it can never go twice
+        try { sendWait(to, laterEmail({ key: 'refund', plan: plan, couple: couple })) }
+        catch (err) { notify('Refund email to ' + couple + ' failed', { email: to, error: String(err) }) }
+        return
+      }
+      // no answer to the preview: two gentle nudges, then it's over to us. Any other Status ends them.
+      if (NEW_EMAILS && real && status === 'Preview sent') {
+        const lines = log.split('\n'), at = lines.reduce((k, l, n) => /^(Preview ready|Changes done) · /.test(l) ? n : k, -1), seen = at < 0 ? NaN : Date.parse(lines[at].split(' · ')[1])
+        const since = lines.slice(at + 1).join('\n'), age = (now - seen) / DAY, has = x => since.indexOf(x) >= 0
+        if (!(age >= 0)) return
+        if (age >= CLOSE_AFTER) { if (!has('60 days · ')) { note('60 days · ' + day(now)); notify('No answer for 60 days: ' + couple, { couple: couple, email: to, next: 'Your terms let you close this order now. If they write later, pick it up again.' }) } return }
+        if (age >= NUDGE_ALERT) { if (!has('No answer · ')) { note('No answer · ' + day(now)); notify('No answer to their preview for 3 weeks: ' + couple, { couple: couple, email: to, next: 'They have had both reminders. Please write to them yourself.' }) } return }
+        const n = age >= NUDGE_AFTER[1] ? 1 : age >= NUDGE_AFTER[0] ? 0 : -1
+        if (n < 0 || has('Nudge ' + (n + 1) + ' · ')) return
+        note('Nudge ' + (n + 1) + ' · ' + day(now))
+        try { sendWait(to, laterEmail({ key: 'nudge' + (n + 1), plan: plan, couple: couple, preview: String(get('previewLink')).trim() })) }
+        catch (err) { notify('Reminder to ' + couple + ' failed', { email: to, error: String(err) }) }
         return
       }
       // the two that go by themselves
@@ -734,6 +814,15 @@ function laterEmail(o) {
       body: [guests.length ? 'Your invitation is ready to send. Each group of guests has its own link, so everyone sees the right events.' : 'Your invitation is ready to send. Every guest uses the same link.'], button: ['Open your invitation', o.site],
       links: guests, head: 'BEFORE YOU SEND IT', list: ['Open the link on your own phone', 'Send one RSVP as a test, and check it on your dashboard', 'Then share it by WhatsApp, text or email'],
       dash: true, after: ['A new time or hotel? Reply to this email. Small updates are always free.', 'Your invitation stays online for 12 months from today.'] },
+    nudge1: { subject: 'Have you had a look?', title: 'Have you had a look?', lead: 'Your painted invitation is waiting for you both.',
+      body: ['We sent your private preview a few days ago and would love to know what you think.'], button: ['Open your preview', o.preview],
+      after: ['Love it? Reply “yes” and we’ll take it live.', 'Something to change? Send it all in one reply.', 'Already answered? Then there’s nothing else to do.'] },
+    nudge2: { subject: 'Shall we take it live?', title: 'Shall we take it live?', lead: 'Your invitation is nearly ready for your guests.',
+      body: ['We haven’t heard from you since we sent your preview. Weddings are busy, so here’s the link again.'], button: ['Open your preview', o.preview],
+      after: ['Reply “yes” to take it live, or tell us what you’d like to change.', 'Need more time? Just say so. If we don’t hear from you for 60 days we may close your order, but you can write to us and we’ll pick it up again.'] },
+    refund: { subject: 'Your refund is on its way', title: 'Your refund is on its way', lead: 'We’re sorry this one didn’t work out.',
+      body: ['We’ve sent your refund to the card you paid with. It usually shows up within 5–10 days.', 'If you cancelled your order, the payment and bank fees that aren’t returned to us have been taken off, as our refund policy explains.'],
+      after: ['Your order is now closed, and we won’t send you any more reminders.', 'Something doesn’t look right? Reply to this email and we’ll help.', 'We wish you both a beautiful day.'] },
     thanks: { subject: 'How was it?', title: 'Congratulations, both of you', lead: 'Thank you for letting us be a small part of your day.',
       body: ['We hope it was everything you wanted.', 'We’re a small studio, and couples find us through the words of other couples. Would you reply with a line or two about how it felt to send your invitation, and what your guests said?'],
       after: ['If you’re happy for us to share it on our website, add “yes, you can share this” and we’ll use only your first names.', 'Your invitation is still online, so you can go back to it whenever you like.'] },
@@ -745,23 +834,26 @@ function laterEmail(o) {
   const cap = x => '<p style="font:700 11px Arial;letter-spacing:.24em;margin:26px 0 10px;color:#5E5753">' + x + '</p>'
   const url = u => '<a href="' + esc(u) + '" style="color:#0F0D0C;word-break:break-all">' + esc(u) + '</a>'
   const privateNote = 'Who’s coming, meals and allergies, all in one place. There’s no password, and it shows your guests’ names and allergies, so share this link only with people you trust, like your wedding planner.'
+  const sheetNote = ['Every reply is also saved in your own Google Sheet. It opens when you’re signed in to Google as ' + o.email + '. Use another address for Google? Reply and tell us.']
+    .concat(o.seats ? ['For seating, open the “Tables” tab and type each guest’s name and table. Guests can then find their table on your invitation.'] : [])
   const html = '<div style="background:#EFEDE9;padding:32px 16px"><div style="max-width:560px;margin:auto">' +
     '<p style="font:700 12px Arial;letter-spacing:.32em;margin:0 0 28px;color:#0F0D0C">VOWERIE</p>' +
     '<h1 style="font:300 34px/1.15 Georgia;margin:0 0 10px;color:#0F0D0C">' + esc(m.title) + '</h1>' +
     '<p style="font:italic 300 19px/1.5 Georgia;margin:0 0 20px;color:#1A1716">' + esc(m.lead) + '</p>' +
-    p('Dear ' + o.couple + ',') + m.body.map(p).join('') +
+    (o.couple ? p('Dear ' + o.couple + ',') : '') + m.body.map(p).join('') +
     (m.button ? '<p style="margin:22px 0 26px"><a href="' + esc(m.button[1]) + '" style="display:inline-block;background:#0F0D0C;color:#ffffff;text-decoration:none;font:15px/1 Arial;padding:17px 28px;border-radius:99px">' + m.button[0] + '</a></p>' : '') +
     (m.links && m.links.length ? cap('YOUR GUEST LINKS') + m.links.map(l => '<p style="font:15px/1.6 Arial;margin:0 0 10px;color:#1A1716"><b>' + esc(l[0]) + '</b><br>' + url(l[1]) + '</p>').join('') : '') +
     (m.list ? cap(m.head) + '<ul style="margin:0 0 22px;padding-left:20px;font:15px/1.6 Arial;color:#1A1716">' + m.list.map(x => '<li style="margin:0 0 4px">' + esc(x) + '</li>').join('') + '</ul>' : '') +
     (m.dash ? cap('YOUR PRIVATE DASHBOARD') + p(privateNote) + '<p style="margin:0 0 24px"><a href="' + esc(o.dash) + '" style="display:inline-block;border:1px solid #0F0D0C;color:#0F0D0C;text-decoration:none;font:15px/1 Arial;padding:16px 26px;border-radius:99px">See who’s coming</a></p>' : '') +
+    (m.dash && o.sheet ? cap('YOUR GOOGLE SHEET') + sheetNote.map(p).join('') + '<p style="margin:0 0 24px"><a href="' + esc(o.sheet) + '" style="display:inline-block;border:1px solid #0F0D0C;color:#0F0D0C;text-decoration:none;font:15px/1 Arial;padding:16px 26px;border-radius:99px">Open your Sheet</a></p>' : '') +
     m.after.map(p).join('') +
     '<p style="font:italic 300 18px Georgia;margin:26px 0 28px;color:#0F0D0C">With love,<br>Vowerie</p>' +
     '<p style="font:12px/1.6 Arial;color:#6F6761;margin:0;border-top:1px solid #D6D1CA;padding-top:14px">Questions? Just reply to this email. · <a style="color:#6F6761" href="https://vowerie.com/terms/">Terms</a> · <a style="color:#6F6761" href="https://vowerie.com/privacy/">Privacy</a></p>' +
     '</div></div>'
-  const text = [m.title, m.lead, 'Dear ' + o.couple + ','].concat(m.body, m.button ? [m.button[0] + ': ' + m.button[1]] : [],
+  const text = [m.title, m.lead].concat(o.couple ? ['Dear ' + o.couple + ','] : [], m.body, m.button ? [m.button[0] + ': ' + m.button[1]] : [],
     m.links && m.links.length ? ['Your guest links:\n' + m.links.map(l => l[0] + ': ' + l[1]).join('\n')] : [],
-    m.list ? [m.list.map(x => '- ' + x).join('\n')] : [], m.dash ? ['Your private dashboard: ' + o.dash + '\n' + privateNote] : [], m.after, ['With love,\nVowerie']).join('\n\n')
-  return { subject: m.subject + (o.key === 'notice' ? '' : ' · ' + o.couple), html: html, text: text }
+    m.list ? [m.list.map(x => '- ' + x).join('\n')] : [], m.dash ? ['Your private dashboard: ' + o.dash + '\n' + privateNote] : [], m.dash && o.sheet ? ['Your Google Sheet: ' + o.sheet + '\n' + sheetNote.join('\n')] : [], m.after, ['With love,\nVowerie']).join('\n\n')
+  return { subject: m.subject + (o.key === 'notice' || !o.couple ? '' : ' · ' + o.couple), html: html, text: text }
 }
 
 // ---------- Stats tab: sales by plan, scene, month, country, add-ons and planner ----------
@@ -859,6 +951,7 @@ function sampleEmails() {
   const order = (plan, extras) => orderMail({ plan: plan, planName: PLAN_LABEL[plan], extras: extras || '', orderId: 'EXAMPLE', name1: 'Clara', name2: 'Theo', email: 'clara@example.com',
     scene: plan === 'cus' ? '' : 'villa', date: '2027-07-24', venue: plan === 'cus' ? 'Your venue, Italy' : 'Villa example, Tuscany', payCheck: '✓ Paid', paidAmount: 'USD ' + (PRICE[plan][1] + (extras ? EXTRA.rush.price : 0)) + '.00' })
   const later = (key, plan, o) => laterEmail(Object.assign({ key: key, plan: plan, couple: 'Clara & Theo', preview: 'https://preview.example/', site: 'https://clara-and-theo.example/', dash: 'https://clara-and-theo.example/couple/', guests: '', left: 1, end: '14 January 2028' }, o))
+  const NEW_LIVE = { sheet: 'https://docs.google.com/', email: 'clara@example.com' }
   return {
     quiz: Object.keys(MATCH_SCENES).map(s => v(s === 'atelier' ? 'Custom' : MATCH_SCENES[s].name, matchEmail(s, s === 'atelier' ? 'cus' : 'dfy'))),
     paid: plans(p => waitEmail(0, p, 'example')),
@@ -867,6 +960,10 @@ function sampleEmails() {
     order: [v('Essential', order('dfy')), v('Essential with rush', order('dfy', 'rush:1')), v('Premium', order('sig')), v('Premium with rush', order('sig', 'rush:1')), v('Custom', order('cus'))],
     preview: plans(p => later('preview', p)),
     changes: [v('One round left', later('changes', 'dfy')), v('No rounds left', later('changes', 'dfy', { left: 0 }))],
+    nudge1: [v('Every plan', later('nudge1', 'dfy'))],
+    nudge2: [v('Every plan', later('nudge2', 'dfy'))],
+    refund: [v('Before their form', later('refund', 'dfy', { couple: '' })), v('After their form', later('refund', 'dfy'))],
+    liveNew: [v('Without seating', later('live', 'dfy', NEW_LIVE)), v('With seating', later('live', 'sig', Object.assign({ seats: true, guests: 'Family: https://clara-and-theo.example/?g=family\nFriends: https://clara-and-theo.example/?g=friends' }, NEW_LIVE)))],
     live: [v('One link for everyone', later('live', 'dfy')), v('A link for each group', later('live', 'sig', { guests: 'Family: https://clara-and-theo.example/?g=family\nFriends: https://clara-and-theo.example/?g=friends' }))],
     thanks: [v('Every plan', later('thanks', 'dfy'))],
     notice: [v('Every plan', later('notice', 'dfy'))]

@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="/assets/site.css?v=1231">
 </head>
 <body>
-<div id="site-header"><header id="top"><div class="wrap hd"><a class="brand" href="/" data-brand>Vowerie</a><nav aria-label="Main" id="mainnav"><ul><li><a href="/shop/">Shop</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#how">How it works</a></li><li><a href="/#faq">FAQ</a></li></ul></nav><a class="btn" href="/shop/">Get started</a></div></header></div><!--/site-header-->
+<div id="site-header"><header id="top"><div class="wrap hd"><a class="brand" href="/" data-brand>Vowerie</a><nav aria-label="Main" id="mainnav"><ul><li><a href="/shop/">Shop</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#how">How it works</a></li><li><a href="/#faq">FAQ</a></li></ul></nav><a class="btn" href="/shop/">Get started</a></div></header></div><!--/site-header-->
 <main>
 <div class="wrap page-hd" style="padding-bottom:12px">
   <p class="kick" id="thanks">Thank you for booking</p>
@@ -87,6 +87,7 @@
       </div>
     </fieldset>
     <label class="field"><span>Another language</span><input type="text" name="langOther" placeholder="Portuguese, Dutch, Greek, Japanese…"><small id="langMore"></small></label>
+    <p class="small" id="wordsHint" style="margin:0" hidden>There’s a place for your words in each language near the end of this form.</p>
   </div>
 
   <div class="ostep" data-shot="day" data-cap="Your schedule, on The Day card.">
@@ -161,6 +162,13 @@
     <label class="field"><span>Did a wedding planner recommend us? Their name or partner code</span><input type="text" name="partner" id="partner" placeholder="Optional"><small>If so, your welcome gift is one extra guest language, free.</small></label>
   </div>
 
+  <div class="ostep" data-shot="story" data-cap="Your own words, in each language you chose." id="wordsStep" hidden>
+    <h2><small>11 · Languages</small>Your words in each language</h2>
+    <p class="note" style="margin:0" id="wordsNote"></p>
+    <label class="field"><span>Which language did you write this form in?</span><select name="writtenIn" id="writtenIn"></select></label>
+    <div id="words" style="display:grid;gap:22px"></div>
+  </div>
+
   <label class="agree"><input type="checkbox" name="startNow" value="yes" required><span>Please start on my site straight away. I understand that once I send my details, work begins and my order can no longer be refunded (<a href="/refunds/" target="_blank" rel="noopener">refund policy</a>, <a href="/terms/" target="_blank" rel="noopener">terms</a>).</span></label>
 
   <div class="sendbar">
@@ -183,8 +191,8 @@
 </div>
 </div>
 </main>
-<div id="site-footer"><footer><div class="wrap"><div class="ft"><div><a class="brand" href="/" data-brand>Vowerie</a><p>Painted wedding websites your guests walk through, sent with one link.</p></div><ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li><li><a href="/shop/the-amalfi/">The Amalfi</a></li><li><a href="/shop/the-cathedral/">The Cathedral</a></li><li><a href="/shop/custom/">Custom</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="https://vowerie-villa.pages.dev">Live demo</a></li><li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/refunds/">Refunds</a></li></ul></div></div></footer></div><!--/site-footer-->
-<script src="/assets/site.js?v=1232"></script>
+<div id="site-footer"><footer><div class="wrap"><div class="ft"><div><a class="brand" href="/" data-brand>Vowerie</a><p>Painted wedding websites your guests walk through, sent with one link.</p></div><ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li><li><a href="/shop/the-amalfi/">The Amalfi</a></li><li><a href="/shop/the-cathedral/">The Cathedral</a></li><li><a href="/shop/custom/">Custom</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="https://vowerie-villa.pages.dev">Live demo</a></li><li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/refunds/">Refunds</a></li></ul></div></div></footer></div><!--/site-footer-->
+<script src="/assets/site.js?v=1233"></script>
 <script>
 const form = document.getElementById('order'), status = document.getElementById('status')
 const ROW = {
@@ -239,6 +247,23 @@ function capLangs(e) {
   const max = maxLangs(), on = [...form.querySelectorAll('input[name=lang]:checked')]
   if (on.length > max) { (e && e.target.checked ? e.target : on[on.length - 1]).checked = false; document.getElementById('langMore').textContent = `You’ve booked ${max} languages. Untick one to swap it.` }
 }
+// one box for each language they didn't write the form in; what they've typed is kept while they tick and untick
+const typed = {}
+function words() {
+  const more = form.langOther.value.trim(), on = [...form.querySelectorAll('input[name=lang]:checked')].map(i => i.value).concat(more ? ['Other'] : [])
+  const name = l => l === 'Other' ? more : l, sel = document.getElementById('writtenIn'), was = on.includes(sel.value) ? sel.value : on.includes('English') ? 'English' : on[0]
+  document.getElementById('wordsStep').hidden = document.getElementById('wordsHint').hidden = on.length < 2
+  sel.replaceChildren(...on.map(l => new Option(name(l), l, false, l === was)))
+  document.getElementById('wordsNote').textContent = (more ? 'We translate the buttons, headings and RSVP questions.' : 'The buttons, headings and RSVP questions are already translated.') + ' What we need is your own wording. Not ready yet? Leave it blank and email it to us later.'
+  const box = document.getElementById('words'); box.querySelectorAll('textarea').forEach(t => { typed[t.name] = t.value }); box.replaceChildren()
+  if (on.length > 1) on.filter(l => l !== was).forEach(l => {
+    const w = document.createElement('label'), s = document.createElement('span'), t = document.createElement('textarea')
+    w.className = 'field'; s.textContent = 'Your words in ' + name(l); t.name = 'words' + l; t.rows = 7; t.maxLength = 4900; t.value = typed[t.name] || ''
+    t.placeholder = 'Your story:\nSchedule names (ceremony, dinner, dancing):\nDress code:\nHosts line:\nGetting there and gifts:'
+    w.append(s, t); box.append(w)
+  })
+}
+form.addEventListener('change', e => { if (['lang', 'langOther', 'writtenIn'].includes(e.target.name)) words() })
 if (CONFIG.ref) document.getElementById('partner').value = CONFIG.ref
 const SCENES = { villa: 'The Villa', mustique: 'The Pearl Beach', amalfi: 'The Amalfi', cathedral: 'The Cathedral' }
 let sc = qs.get('scene')
@@ -298,6 +323,8 @@ async function checkBooking() {
   if (r && r.paid) {
     paid = r.extras || {}; payCheck = 'paid ✓ ' + (r.amount || '')
     if (r.email && !form.email.value) form.email.value = r.email
+    if (SCENES[r.scene]) document.getElementById('scene').value = r.scene // what they paid for wins over what this browser remembers
+    if (r.ref && !form.partner.value) form.partner.value = r.ref
     lockPlan(CONFIG.plans[r.plan] ? r.plan : form.plan.value)
     // our own "we've got your payment" email leaves now, not when the form is sent
     if (!r.preview || qs.get('mail') === '1') jsonp(CONFIG.studio + '?action=welcome&session=' + encodeURIComponent(sid)).then(w => {
@@ -340,6 +367,7 @@ form.addEventListener('submit', async e => {
     schedule: JSON.stringify(rows('sched')), events: k === 'dfy' ? '' : JSON.stringify(rows('events')), hotels: JSON.stringify(rows('hotels')),
     photoCount: Object.values(photos).reduce((n, a) => n + a.length, 0) }
   for (const [key, v] of fd) if (!(v instanceof File) && key !== 'lang') order[key] = v
+  if (document.getElementById('wordsStep').hidden) delete order.writtenIn
   if (k === 'dfy') { delete order.groups; if (!paid.domain) delete order.domain }
   if (k !== 'cus') ['venueLinks', 'scenes', 'light'].forEach(x => delete order[x])
   const btn = document.getElementById('send'); btn.disabled = true

@@ -39,7 +39,7 @@ PAGES = {
     '/shop/the-cathedral/':dict(file='shop/the-cathedral/index.html', title='The Cathedral · Church wedding website', og='cathedral', crumbs=['Shop', 'The Cathedral']),
     '/shop/custom/': dict(file='shop/custom/index.html', title='Custom · Your venue, painted', og='atelier', crumbs=['Shop', 'Custom'],
                                product=dict(name='Custom wedding website', plans=['cus'])),
-    '/quiz/':             dict(file='quiz/index.html', title='Find your scene', og='quiz'),
+    '/quiz/':             dict(file='quiz/index.html', title='Find your scene', og='quiz', unlisted=True),
     '/partners/':         dict(file='partners/index.html', title='Planner Partners', og='partners'),
     '/order/':            dict(file='order/index.html', title='Your wedding details', og='home', noindex=True),
     '/terms/':            dict(file='terms/index.html', title='Terms of service', og='home', crumbs=['Terms']),
@@ -48,7 +48,8 @@ PAGES = {
     '/404':               dict(file='404.html', title='Page not found', og='home', noindex=True, nolink=True),
 }
 PLAN_NAMES = {'dfy': 'Essential', 'sig': 'Premium', 'cus': 'Custom'}
-NAV = [('/shop/', 'Shop'), ('/quiz/', 'Find your scene'), ('/#pricing', 'Pricing'), ('/#how', 'How it works'), ('/#faq', 'FAQ')]
+# the quiz is switched off (CONFIG.quiz in site.js): when it comes back, add it here, in the footer and in PAGES
+NAV = [('/shop/', 'Shop'), ('/#pricing', 'Pricing'), ('/#how', 'How it works'), ('/#faq', 'FAQ')]
 
 e = lambda s: html.escape(s, quote=True)
 text = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', s))).strip()
@@ -121,7 +122,7 @@ def footer_html():
     return ('<footer><div class="wrap"><div class="ft">'
             f'<div><a class="brand" href="/" data-brand>{e(BRAND)}</a><p>Painted wedding websites your guests walk through, sent with one link.</p></div>'
             '<ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li><li><a href="/shop/the-amalfi/">The Amalfi</a></li><li><a href="/shop/the-cathedral/">The Cathedral</a></li>'
-            '<li><a href="/shop/custom/">Custom</a></li><li><a href="/quiz/">Find your scene</a></li><li><a href="/#pricing">Pricing</a></li>'
+            '<li><a href="/shop/custom/">Custom</a></li><li><a href="/#pricing">Pricing</a></li>'
             f'<li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="{DEMO}">Live demo</a></li>'
             '<li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/refunds/">Refunds</a></li></ul>'
             '</div></div></footer>')
@@ -150,7 +151,7 @@ def rewrite(path, p):
     f.write_text(src)
 
 def crawl_files():
-    urls = [(path, p) for path, p in PAGES.items() if not p.get('noindex')]
+    urls = [(path, p) for path, p in PAGES.items() if not (p.get('noindex') or p.get('unlisted'))]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path, p in urls:
         lm = lastmod(p['file'])
@@ -159,7 +160,7 @@ def crawl_files():
     (ROOT / 'sitemap.xml').write_text('\n'.join(sm) + '\n')
     (ROOT / 'robots.txt').write_text(
         '# Every search engine and AI assistant is welcome to read the store.\n'
-        'User-agent: *\nAllow: /\nDisallow: /backend/\nDisallow: /order/\n\n'
+        'User-agent: *\nAllow: /\nDisallow: /backend/\nDisallow: /order/\nDisallow: /studio/\n\n'
         f'Sitemap: {URL}/sitemap.xml\n')
     lines = [f'# {BRAND}', '', f'> {SUMMARY}', '',
              'Plans (USD, one payment, online for 12 months): '

@@ -2,7 +2,7 @@
 // plus the header, footer and small helpers.
 const CONFIG = {
   test: false,
-  payTest: true,                          // true while the Stripe links below are sandbox (test card only). Set false once the live links are in.
+  payTest: false,                          // true while the Stripe links below are sandbox (test card only). Set false once the live links are in.
   quiz: false,                            // false = the scene quiz is switched off everywhere (no nav link, no home-page pop-up). Set true to bring it back.
   mustiqueLive: true,                     // The Pearl Beach (code name "mustique"): false = waitlist on its page, true = Book buttons                              // TEST MODE: everything is $0 and Book skips payment, straight to the order form. Set to false before launch.
   brand: 'Vowerie',
@@ -13,7 +13,7 @@ const CONFIG = {
   demos: { villa: 'https://vowerie-villa.pages.dev', pearl: 'https://vowerie-pearl-beach.pages.dev', amalfi: 'https://vowerie-amalfi.pages.dev', cathedral: 'https://vowerie-cathedral.pages.dev' },
   email: 'hello@vowerie.com',                               // business email, e.g. hello@yourbrand.com
   studio: 'https://script.google.com/macros/s/AKfycbzNAjtqzyAX4IY2NwryMaeszl3fBIr6C8pTObjgMwXFF_keZHj01OUPVtu8XO1Gy-sz-w/exec',                              // the studio Apps Script web app address (orders, quiz, enquiries)
-  buy: { dfy: 'https://buy.stripe.com/test_6oU14m4c34iHf1A3lk2wU00', dfySeat: 'https://buy.stripe.com/test_cNicN49wn16v06G1dc2wU03', sig: 'https://buy.stripe.com/test_5kQ5kCdMD3eD6v4f422wU01', cus: 'https://buy.stripe.com/test_7sYaEWeQH2az7z89JI2wU02' },      // Stripe payment links, one per plan
+  buy: { dfy: 'https://buy.stripe.com/3cI5kC5gU6St1tM2017wA02', dfySeat: 'https://buy.stripe.com/7sY00idNqfoZfkC4897wA01', sig: 'https://buy.stripe.com/28E7sKaBe5Opb4m4897wA00', cus: 'https://buy.stripe.com/14AeVc9xafoZfkCfQR7wA03' },      // Stripe payment links, one per plan
   addons: { seat: 49, language: 39 },
   plans: {
     dfy: { name: 'Essential', price: 199, was: 249, photos: 6, languages: 2 },

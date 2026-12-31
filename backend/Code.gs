@@ -635,7 +635,7 @@ function waitEmail(n, plan, sid) {
 }
 
 // ---------- Emails after the order: preview ready, changes done, you're live, thank you, 12-month notice ----------
-// In Orders, fill in the link and pick the email under "Send email". followUp sends it within 15 minutes, so there is
+// In Orders, fill in the link and pick the email under "Send email". followUp sends it within 5 minutes, so there is a little
 // time to change your mind. The thank you and the 12-month notice go by themselves, to Live orders only.
 const LATER = {
   'Preview ready': { key: 'preview', needs: ['previewLink'], status: 'Preview sent' },
@@ -673,7 +673,7 @@ function laterEmails() {
       const to = String(get('email')).replace(/^'/, '').trim(), status = get('status')
       const send = (name, o) => {
         const m = laterEmail(o)
-        MailApp.sendEmail({ to: to, subject: m.subject, htmlBody: m.html, body: m.text, name: 'Vowerie', replyTo: REPLY_TO })
+        mailCouple({ to: to, subject: m.subject, htmlBody: m.html, body: m.text, name: 'Vowerie', replyTo: REPLY_TO })
         note(name + ' · ' + day(now))
       }
       const plan = planOf([String(get('planName'))]) || 'dfy', couple = String(get('couple')).replace(/^'/, '')

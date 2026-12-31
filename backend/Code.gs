@@ -740,7 +740,7 @@ function laterEmail(o) {
   const p = x => '<p style="font:15px/1.6 Arial;margin:0 0 14px;color:#1A1716">' + esc(x) + '</p>'
   const cap = x => '<p style="font:700 11px Arial;letter-spacing:.24em;margin:26px 0 10px;color:#5E5753">' + x + '</p>'
   const url = u => '<a href="' + esc(u) + '" style="color:#0F0D0C;word-break:break-all">' + esc(u) + '</a>'
-  const privateNote = 'Who’s coming, meals and allergies, all in one place. This link is only for the two of you, so please don’t share it with guests.'
+  const privateNote = 'Who’s coming, meals and allergies, all in one place. There’s no password, and it shows your guests’ names and allergies, so share this link only with people you trust, like your wedding planner.'
   const html = '<div style="background:#EFEDE9;padding:32px 16px"><div style="max-width:560px;margin:auto">' +
     '<p style="font:700 12px Arial;letter-spacing:.32em;margin:0 0 28px;color:#0F0D0C">VOWERIE</p>' +
     '<h1 style="font:300 34px/1.15 Georgia;margin:0 0 10px;color:#0F0D0C">' + esc(m.title) + '</h1>' +

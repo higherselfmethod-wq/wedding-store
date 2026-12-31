@@ -417,7 +417,7 @@ function confirmCouple(row) {
   const text = 'Thank you, ' + r.couple + '\n\nWe have your details and photos, and your painted invitation is now in the making.\n\nWhat happens next:\n' +
     steps.map((x, i) => (i + 1) + '. ' + x).join('\n') + '\n\nOrder ' + row.orderId + ' · ' + r.planName + ' · ' + (r.scene || '') +
     '\n\nQuestions? Just reply to this email.\n\nWith love,\nVowerie\nvowerie.com'
-  MailApp.sendEmail({ to: to, subject: (preview ? '[Preview] ' : '') + 'Your Vowerie order is in the making · ' + r.couple, htmlBody: html, body: text, name: 'Vowerie', replyTo: REPLY_TO })
+  mailCouple({ to: to, subject: (preview ? '[Preview] ' : '') + 'Your Vowerie order is in the making · ' + r.couple, htmlBody: html, body: text, name: 'Vowerie', replyTo: REPLY_TO })
   markSent(row.orderId)
 }
 function niceDate(v) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '')); return m ? Utilities.formatDate(new Date(+m[1], m[2] - 1, +m[3]), Session.getScriptTimeZone(), 'd MMMM yyyy') : v }
@@ -448,7 +448,7 @@ function emailMatch(p) {
   const cache = CacheService.getScriptCache(), key = 'match:' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, to))
   if (cache.get(key) || MailApp.getRemainingDailyQuota() <= MAIL_RESERVE) return
   const mail = matchEmail(m[1], m[2])
-  MailApp.sendEmail({ to: to, subject: mail.subject, htmlBody: mail.html, body: mail.text, name: 'Vowerie', replyTo: REPLY_TO })
+  mailCouple({ to: to, subject: mail.subject, htmlBody: mail.html, body: mail.text, name: 'Vowerie', replyTo: REPLY_TO })
   cache.put(key, '1', 21600) // one email per address every 6 hours
 }
 
@@ -531,7 +531,21 @@ function waitStep(sh, row, r, now) {
   }
   if (n === 2) notify('Paid 5 days ago, no order form yet: ' + to, { email: to, plan: PLAN_LABEL[r[2]] || r[2], paid: r[3], next: 'They have had all three emails. Please write to them yourself.' })
 }
-function sendWait(to, m) { MailApp.sendEmail({ to: to, subject: m.subject, htmlBody: m.html, body: m.text, name: 'Vowerie', replyTo: REPLY_TO }) }
+// Emails to couples. With a RESEND_KEY script property they go out as hello@vowerie.com, signed by our own domain,
+// which keeps them out of spam. Without it, or if Resend refuses, Gmail sends them so nobody is left without one.
+function mailCouple(m) {
+  const key = PropertiesService.getScriptProperties().getProperty('RESEND_KEY')
+  if (key) {
+    try {
+      const res = UrlFetchApp.fetch('https://api.resend.com/emails', { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + key }, muteHttpExceptions: true,
+        payload: JSON.stringify({ from: 'Vowerie <hello@vowerie.com>', to: [m.to], reply_to: m.replyTo, subject: m.subject, html: m.htmlBody, text: m.body }) })
+      if (res.getResponseCode() < 300) return
+      console.error('Resend refused: ' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 300))
+    } catch (err) { console.error(err) }
+  }
+  MailApp.sendEmail(m)
+}
+function sendWait(to, m) { mailCouple({ to: to, subject: m.subject, htmlBody: m.html, body: m.text, name: 'Vowerie', replyTo: REPLY_TO }) }
 
 // The order page calls this as soon as Stripe sends a couple back, so our first email is on its way within seconds.
 // Once per payment, only to the address they paid with. If they close the page too soon, followUp() sends it instead.

@@ -1,3 +1,12 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'
+/order/*
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
 /assets/*.js
   Cache-Control: no-cache
 /assets/*.css

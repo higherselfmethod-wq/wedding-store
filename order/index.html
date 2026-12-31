@@ -354,7 +354,7 @@ form.addEventListener('submit', async e => {
     const all = Object.entries(photos).filter(([slot]) => k === 'cus' || (slot !== 'venue' && slot !== 'mood')).flatMap(([slot, list]) => list.map((p, n) => [slot === 'hero' ? 'hero' : slot + '-' + (n + 1), p]))
     for (const [n, [slot, p]] of all.entries()) {
       status.textContent = `Uploading photo ${n + 1} of ${all.length}…`
-      await sendStudio({ type: 'photo', orderId, slot, name: p.name, data: p.data.split(',')[1] })
+      await sendStudio({ type: 'photo', orderId, sessionId, slot, name: p.name, data: p.data.split(',')[1] })
     }
     status.textContent = 'Sending your details…'
     await sendStudio(order)

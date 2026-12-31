@@ -18,6 +18,7 @@
  */
 const OWNER_EMAIL = 'vowerie@gmail.com' // gets an email for each order, enquiry and partner application. Blank skips emails.
 const ROOT_FOLDER = 'Studio orders'
+const EMAIL = /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/
 
 function doPost(e) {
   const p = (e && e.parameter) || {}
@@ -25,6 +26,7 @@ function doPost(e) {
   lock.waitLock(20000)
   try {
     if (p.type === 'photo') return json(savePhoto(p))
+    if (['lead', 'partner', 'enquiry'].indexOf(p.type) >= 0 && !allow(p.type)) return json({ ok: false, error: 'busy' })
     if (p.type === 'lead') {
       append('Leads', clean(p, ['data']))
       try { emailMatch(p) } catch (err) { console.error(err) } // the lead is already saved
@@ -41,19 +43,21 @@ function doPost(e) {
       return json({ ok: true })
     }
     if (p.type === 'order') {
+      const owner = isPreview(p.sessionId), v = owner ? null : verify(p.sessionId)
+      if (!ORDER_ID.test(p.orderId) || (v && v.configured && !v.paid)) return json({ ok: false, error: 'unpaid' }) // nobody can order, or send our emails, without paying
+      if (!owner && sessionUsed(p.sessionId)) return json({ ok: true }) // pressed Send twice: already saved
       const folder = orderFolder(p.orderId)
       folder.setName(p.orderId + ' · ' + [p.name1, p.name2].filter(String).join(' & '))
-      const row = clean(p); row.photos = folder.getUrl()
-      const v = isPreview(p.sessionId) ? null : p.sessionId ? verify(p.sessionId) : null
-      if (isPreview(p.sessionId)) row.payCheck = 'PREVIEW · owner test, not a real order'
+      const row = clean(p, ['paidUSD', 'country', 'currency', 'paidAmount', 'payCheck', 'status']); row.photos = folder.getUrl()
+      if (owner) row.payCheck = 'PREVIEW · owner test, not a real order'
       else if (v && v.configured) {
-        row.payCheck = v.paid ? '✓ Paid ' + v.amount + (v.plan && v.plan !== p.plan ? ' · ⚠ paid for ' + v.items : '') : '⚠ NO PAYMENT FOUND'
+        row.payCheck = '✓ Paid ' + v.amount + (v.plan && v.plan !== p.plan ? ' · ⚠ paid for ' + v.items : '')
         if (v.seat) row.seatingPaid = 'yes'
-        if (v.paid) { row.paidUSD = v.usd; row.country = v.country; row.currency = v.currency; row.paidAmount = v.amount }
-      }
+        row.paidUSD = v.usd; row.country = v.country; row.currency = v.currency; row.paidAmount = v.amount
+      } else row.payCheck = '⚠ NOT CHECKED: Stripe didn’t answer. Look for the payment in Stripe before you start.'
       addOrder(row)
       notifyOrder(row)
-      try { confirmCouple(row) } catch (err) { notify('Couple confirmation email failed: ' + row.orderId, { error: String(err), email: row.email }) }
+      if (owner || v.configured) try { confirmCouple(row) } catch (err) { notify('Couple confirmation email failed: ' + row.orderId, { error: String(err), email: row.email }) }
       try { buildStats() } catch (err) {}
       return json({ ok: true })
     }
@@ -83,6 +87,7 @@ function verify(sid) {
   const key = PropertiesService.getScriptProperties().getProperty('STRIPE_KEY')
   if (!key) return { configured: false }
   if (!/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(String(sid || ''))) return { configured: true, paid: false }
+  if (/^(rk|sk)_live_/.test(key) && /^cs_test_/.test(sid)) return { configured: true, paid: false } // pretend money never counts on the real store
   const r = UrlFetchApp.fetch('https://api.stripe.com/v1/checkout/sessions/' + sid + '?expand[]=line_items',
     { headers: { Authorization: 'Bearer ' + key }, muteHttpExceptions: true })
   // 404 = Stripe doesn't know this checkout. Any other failure (a wrong or expired key, Stripe down, a test key asked
@@ -123,12 +128,32 @@ function sessionUsed(sid) {
 }
 
 function savePhoto(p) {
-  if (!p.orderId || !p.data) return { ok: false }
+  if (!ORDER_ID.test(p.orderId) || !p.data || p.data.length > 11e6 || !mayUpload(p.sessionId)) return { ok: false }
   const bytes = Utilities.base64Decode(p.data)
-  if (bytes.length > 8 * 1024 * 1024) return { ok: false, error: 'too large' }
-  const name = (p.slot || 'photo') + '.jpg'
+  if (bytes[0] !== -1 || bytes[1] !== -40) return { ok: false, error: 'not a jpeg' } // the form only ever sends JPEGs
+  const name = (String(p.slot || '').replace(/[^\w-]/g, '').slice(0, 30) || 'photo') + '.jpg'
   orderFolder(p.orderId).createFile(Utilities.newBlob(bytes, 'image/jpeg', name))
   return { ok: true }
+}
+
+const ORDER_ID = /^\d{8}-[a-z0-9]{1,8}$/
+const MAX_PHOTOS = 90 // per booking: more than twice what the form can hold, so a retry still fits
+
+// Photos are only accepted for a paid booking whose details haven't arrived yet
+function mayUpload(sid) {
+  const cache = CacheService.getScriptCache(), key = 'up:' + sid, n = +cache.get(key) || 0
+  if (!sid || String(sid).length > 220 || n >= MAX_PHOTOS) return false
+  if (!n && !isPreview(sid)) { const v = verify(sid); if ((v.configured && !v.paid) || sessionUsed(sid)) return false }
+  cache.put(key, String(n + 1), 21600)
+  return true
+}
+
+// Public forms: a ceiling per hour, so a robot can't fill the Sheet or use up the day's emails
+function allow(type) {
+  const cache = CacheService.getScriptCache(), key = 'form:' + type + ':' + Math.floor(Date.now() / 36e5), n = +cache.get(key) || 0
+  cache.put(key, String(n + 1), 7200)
+  if (n === 40) notify('Unusually many forms this hour: ' + type, { what: 'More than 40 in an hour, probably a robot. The rest of this hour is being ignored.' })
+  return n < 40
 }
 
 function orderFolder(orderId) {
@@ -146,7 +171,7 @@ function append(tab, obj) {
   const sh = ss.getSheetByName(tab) || ss.insertSheet(tab)
   obj = Object.assign({ received: new Date() }, obj)
   let headers = sh.getLastColumn() ? sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0] : []
-  Object.keys(obj).forEach(k => { if (headers.indexOf(k) < 0) headers.push(k) })
+  Object.keys(obj).forEach(k => { if (headers.indexOf(k) < 0 && headers.length < 30) headers.push(k) })
   sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold')
   sh.setFrozenRows(1)
   sh.appendRow(headers.map(h => obj[h] === undefined ? '' : obj[h]))
@@ -156,7 +181,7 @@ function append(tab, obj) {
 function clean(p, drop) {
   const out = {}
   Object.keys(p).forEach(k => {
-    if (k === 'type' || (drop || []).indexOf(k) >= 0) return
+    if (k === 'type' || !/^[A-Za-z][A-Za-z0-9]{0,29}$/.test(k) || (drop || []).indexOf(k) >= 0) return
     let v = String(p[k]).slice(0, 5000)
     if (/^[=+\-@\t\r]/.test(v)) v = "'" + v
     out[k] = v
@@ -224,8 +249,8 @@ function headers(sh, keys) {
 function cell(r, h) {
   const k = (ORDER_COLS.filter(c => c[1] === h)[0] || [h])[0]
   const v = r[k] === undefined ? '' : r[k]
-  if (k === 'photos' && /^https:/.test(v)) return '=HYPERLINK("' + v + '","Open photos")'
-  return v
+  if (k === 'photos' && /^https:\/\/drive\.google\.com\/[^"]+$/.test(v)) return '=HYPERLINK("' + v + '","Open photos")'
+  return typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? "'" + v : v // a couple's words never run as a formula
 }
 function styleRow(sh, row, head) {
   sh.getRange(row, 1, 1, head.length).setFontWeight('normal').setFontColor('#1a1a1a').setBackground(null)
@@ -281,13 +306,14 @@ function notifyOrder(row) {
     '<h1 style="font:300 30px/1.2 Georgia;margin:0 0 6px">' + esc(r.couple) + '</h1><p style="font:14px Arial;color:#555;margin:0 0 18px">' + esc(r.planName) + ' · ' + esc(r.payCheck || 'payment not checked') + '</p>' +
     '<table style="width:100%;border-collapse:collapse;background:#fff;padding:12px">' + rows + '</table>' +
     '<p style="font:12px Arial;color:#777">Open the Sheet: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl() + '</p></div>'
-  MailApp.sendEmail({ to: OWNER_EMAIL, subject: 'New order: ' + r.couple + ' · ' + (r.planName || ''), htmlBody: html, body: keys.map(k => label(k) + ': ' + r[k]).join('\n'), replyTo: row.email || OWNER_EMAIL })
+  MailApp.sendEmail({ to: OWNER_EMAIL, subject: 'New order: ' + r.couple + ' · ' + (r.planName || ''), htmlBody: html, body: keys.map(k => label(k) + ': ' + r[k]).join('\n'), replyTo: EMAIL.test(row.email || '') ? row.email : OWNER_EMAIL })
 }
 
 function notify(subject, obj) {
   if (!OWNER_EMAIL) return
-  const body = Object.keys(obj).map(k => k + ': ' + obj[k]).join('\n')
-  MailApp.sendEmail({ to: OWNER_EMAIL, subject: subject, body: body, replyTo: obj.email || OWNER_EMAIL })
+  if (MailApp.getRemainingDailyQuota() <= 20) return // the last 20 of the day are for couples; the Sheet still has it
+  const body = Object.keys(obj).map(k => k + ': ' + obj[k]).join('\n').slice(0, 20000)
+  MailApp.sendEmail({ to: OWNER_EMAIL, subject: String(subject).slice(0, 200), body: body, replyTo: EMAIL.test(obj.email || '') ? obj.email : OWNER_EMAIL })
 }
 
 function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON) }
@@ -299,7 +325,7 @@ const PLAN_INFO = { dfy: { rounds: 2, days: 7 }, sig: { rounds: 3, days: 7 }, cu
 
 function confirmCouple(row) {
   const to = String(row.email || '').trim()
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return
+  if (!EMAIL.test(to)) return
   const r = shapeOrder(row), info = PLAN_INFO[row.plan] || PLAN_INFO.dfy
   const preview = String(row.payCheck || '').indexOf('PREVIEW') === 0
   const esc = v => String(v == null ? '' : v).replace(/^'/, '').replace(/&/g, '&amp;').replace(/</g, '&lt;')

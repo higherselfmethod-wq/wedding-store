@@ -24,7 +24,7 @@ def cfg(key):
 BRAND, URL, DEMO = cfg('brand'), cfg('url').rstrip('/'), cfg('demo')
 PRICES = {k: int(v) for k, v in re.findall(r"(dfy|sig|cus): \{ name: '[^']*', price: (\d+)", JS)}
 INDEXNOW_KEY = 'f3b9c2e8a4d64a1c9e7b5d2f0a8c6e41'
-SUMMARY = (f'{BRAND} makes painted wedding websites that guests walk through: a hand-painted place, '
+SUMMARY = (f'{BRAND} makes painted wedding websites that guests walk through: a painted place, '
            'such as a Tuscan villa, that guests scroll through like a short film, ending at their RSVP. '
            'Each site is built for the couple from their details and shared with one link.')
 

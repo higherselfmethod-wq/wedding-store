@@ -3,5 +3,6 @@ User-agent: *
 Allow: /
 Disallow: /backend/
 Disallow: /order/
+Disallow: /studio/
 
 Sitemap: https://vowerie.com/sitemap.xml

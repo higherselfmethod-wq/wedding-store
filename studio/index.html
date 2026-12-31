@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Your orders · Vowerie</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-title" content="Vowerie orders">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&family=Spectral:ital,wght@0,200;0,300;1,200;1,300&family=Syne:wght@700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#0F0D0C;--mute:#5E5753;--paper:#EFEDE9;--card:#F8F6F2;--tan:#D9C7B2;--line:#D6D1CA;--wax:#8D1D3B;--serif:Spectral,Georgia,serif;--caps:Syne,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:300 17px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1180px;margin:auto;padding-inline:max(5vw,18px)}
+h1,h2,p,dl,dd,ul{margin:0;padding:0}
+h1,h2{font-family:var(--serif);font-weight:200;line-height:1.05;letter-spacing:-.04em}
+h1{font-size:clamp(46px,8vw,92px);text-transform:uppercase}
+h1 em{text-transform:none}
+h2{font-size:clamp(32px,4.4vw,50px)}
+.k{font:700 11px/1.5 var(--caps);letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.m{color:var(--mute)}
+button,input,.b{font:400 16px/1.2 Outfit,system-ui,sans-serif;color:inherit;min-height:44px;border-radius:99px;border:1px solid var(--ink);background:none;padding:0 20px}
+button{cursor:pointer}
+button:hover,button[aria-pressed=true]{background:var(--ink);color:#fff}
+:focus-visible{outline:2px solid var(--wax);outline-offset:3px}
+header .w{display:flex;justify-content:space-between;align-items:center;min-height:68px;gap:16px}
+.brand{font:700 15px/1 var(--caps);letter-spacing:.32em}
+.top{padding:clamp(28px,5vw,64px) 0 clamp(36px,5vw,60px)}
+.top .w{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:28px}
+.top h1{margin:14px 0 16px}
+.days{font:200 italic clamp(24px,3vw,34px)/1.2 var(--serif)}
+.dark{background:var(--ink);color:#F3EEE7;padding:clamp(28px,4vw,52px) 0 clamp(36px,5vw,64px)}
+.dark .k,.dark .m{color:var(--tan)}
+.tabs{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:clamp(28px,4vw,48px)}
+.dark button{border-color:#5E5753}
+.dark button:hover,.dark button[aria-pressed=true]{background:#F3EEE7;color:var(--ink);border-color:#F3EEE7}
+.nums{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(28px,6vw,80px);align-items:end}
+.big{font:200 clamp(120px,21vw,236px)/.78 var(--serif);letter-spacing:-.07em;margin-bottom:.12em}
+.lab{font:200 italic clamp(24px,3vw,34px)/1.2 var(--serif)}
+.nums dl{display:grid}
+.nums dl div{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #3A322E;padding:11px 0}
+.nums dd{font:200 34px/1 var(--serif)}
+.s{padding:clamp(48px,7vw,88px) 0 0}
+.two{display:grid;align-items:start;grid-template-columns:1.15fr 1fr;gap:clamp(18px,3vw,36px)}
+.c{background:var(--card);border:1px solid var(--line);padding:clamp(22px,3vw,38px)}
+.c h2{margin-bottom:22px}
+
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.act a{display:inline-flex;align-items:center;text-decoration:none}
+.act a:hover{background:var(--ink);color:#fff}
+.top{padding-bottom:clamp(28px,4vw,48px)}
+h1{font-size:clamp(44px,7vw,80px)}
+.big{font-size:clamp(110px,17vw,190px)}
+.s h2{margin-bottom:8px}.s .m.i{margin-bottom:20px}
+details{border-top:1px solid var(--line)}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1.6fr 1.3fr 1.2fr 24px;gap:6px 18px;align-items:center;padding:17px 0;min-height:64px}
+summary::-webkit-details-marker{display:none}
+summary b{display:block;font:300 24px/1.2 var(--serif);overflow-wrap:anywhere}
+summary small{display:block;font-size:15px;line-height:1.4;color:var(--mute)}
+summary::after{content:"+";font:200 26px/1 var(--serif);text-align:right}
+details[open] summary::after{content:"–"}
+.late{color:var(--wax);font-weight:400}
+.due{font-weight:400}
+dl.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px 28px;padding:4px 0 8px}
+.more dt{color:var(--mute);font-size:15px}
+.in .act{margin:12px 0 26px}
+footer{margin-top:clamp(48px,7vw,88px);border-top:1px solid var(--line);padding:26px 0 44px;color:var(--mute);font-size:15px}
+footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 32px}
+.msg{padding:clamp(48px,9vw,120px) 0;max-width:620px}.msg h2{margin-bottom:16px}
+.w.msg{max-width:1180px}.msg p{max-width:56ch}
+.stale{background:var(--wax);color:#fff;padding:12px 0}
+@media(max-width:760px){.nums{grid-template-columns:minmax(0,1fr)}summary{grid-template-columns:1fr 24px}summary>*{grid-column:1}summary::after{grid-column:2;grid-row:1}}
+</style></head><body>
+<header><div class="w"><span class="brand">VOWERIE</span><span class="m">Private to you</span></div></header>
+<div class="stale" id="stale" role="alert" hidden><div class="w">Couldn’t refresh just now. What you see may be a little out of date.</div></div>
+<div class="top"><div class="w"><div><h1>Your orders</h1><p class="days" id="day"></p></div><div class="act"><button id="now">Refresh</button><a class="b" id="sheet" target="_blank" rel="noopener" hidden>Open the Sheet</a></div></div></div>
+<div class="w msg" id="msg"><h2 id="mh" role="status">Fetching your orders</h2><p class="m" id="mp"></p></div>
+<main id="main" hidden>
+<section class="dark"><div class="w nums"><div><p class="big" id="big"></p><p class="lab" id="lab"></p></div><dl id="dl"></dl></div></section>
+<div id="groups"></div>
+</main>
+<footer><div class="w"><span id="fresh"></span><span>Anyone with this link can see your orders, so keep it to yourself.</span></div></footer>
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbzNAjtqzyAX4IY2NwryMaeszl3fBIr6C8pTObjgMwXFF_keZHj01OUPVtu8XO1Gy-sz-w/exec'
+const $=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const code=location.hash.slice(1)
+const isDay=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||''),utc=s=>Date.parse(s+'T00:00:00Z')
+const nice=(s,y)=>isDay(s)?new Date(utc(s)).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:y?undefined:'short',day:'numeric',month:'short',year:y?'numeric':undefined}):s||''
+const days=n=>n+(n===1?' day':' days')
+let today,loaded=false,busy=false,seq=0
+const gap=s=>Math.round((utc(s)-utc(today))/864e5)
+const rel=n=>n===0?'today':n===1?'tomorrow':n>0?'in '+days(n):days(-n)+' ago'
+const say=(h,p)=>{$('mh').textContent=h;$('mp').textContent=p||'';$('msg').hidden=false;$('main').hidden=true}
+const STEP={New:'To start','Making it':'Making it',Changes:'Making their changes','Preview sent':'Preview sent',Live:'Live','Waiting for form':'Paid, form not sent yet'}
+const MINE=['New','Making it','Changes'],THEIRS=['Waiting for form','Preview sent']
+function when(j){
+ if(j.due){const n=gap(j.due);return `<span class="${n<0?'late':'due'}">${n<0?'Late: ':''}${esc(j.dueFor)} due ${n<0?'':esc(nice(j.due))}${n<0?rel(n):''}</span><small>${n<0?esc(nice(j.due)):n===0?'That’s today':n===1?'That’s tomorrow':rel(n)}</small>`}
+ if(j.stage==='Waiting for form'){return `<span>Paid ${rel(gap(j.received))}</span><small>${j.emails>2?'All reminders sent. Write to them yourself.':'Reminders go by themselves'}</small>`}
+ if(j.stage==='Preview sent')return '<span>Waiting for their reply</span>'
+ if(j.stage==='Changes')return '<span>No set date</span><small>Make their changes, then send</small>'
+ return j.ends?`<span>Online until ${esc(nice(j.ends,1))}</span>`:''
+}
+function card(j){
+ const w=isDay(j.wedding)?nice(j.wedding,1)+' · '+rel(gap(j.wedding)):j.wedding
+ const more=[['Plan and extras',j.plan],['Scene',j.scene],['Wedding',w],['Ordered',nice(j.received,1)],['Payment',j.paid],['Order',j.id]].filter(x=>x[1])
+ return `<details data-k="${esc(j.id||j.couple)}"><summary><span><b>${esc(j.couple)}</b><small>${esc([j.plan.split(' + ')[0],j.scene].filter(Boolean).join(' · '))}${/rush/i.test(j.plan)?' · <span class="late">Rush</span>':''}</small></span><span>${esc(STEP[j.stage]||j.stage)}${isDay(j.wedding)?`<small>Wedding ${esc(nice(j.wedding,1))}</small>`:''}</span><span>${when(j)}</span></summary><div class="in"><dl class="more">${more.map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>${j.link?`<div class="act"><a class="b" href="${esc(j.link)}" target="_blank" rel="noopener">Open their invitation</a></div>`:'<div style="height:18px"></div>'}</div></details>`
+}
+function draw(d){
+ today=d.today
+ const open=new Set([...document.querySelectorAll('details[open]')].map(x=>x.dataset.k))
+ const key=j=>j.due||'9999',by=(a,b)=>key(a)<key(b)?-1:key(a)>key(b)?1:String(a.received)<String(b.received)?-1:1
+ const live=d.jobs.filter(j=>j.stage==='Live'),theirs=d.jobs.filter(j=>THEIRS.includes(j.stage)).sort(by)
+ const mine=d.jobs.filter(j=>!theirs.includes(j)&&!live.includes(j)).sort(by) // an unknown status lands here, so nothing gets lost
+ const late=mine.filter(j=>j.due&&gap(j.due)<0).length,soon=mine.filter(j=>j.due&&gap(j.due)>=0&&gap(j.due)<=7).length
+ $('day').textContent=new Date(utc(today)).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'})
+ $('big').textContent=mine.length;$('lab').textContent=mine.length===1?'order for you to work on':'orders for you to work on'
+ $('dl').innerHTML=[['Late',late],['Due in the next 7 days',soon],['Waiting for the couple',theirs.length],['Live',live.length]].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')
+ const part=(h,p,a,none)=>`<section class="s"><div class="w"><h2>${h}</h2><p class="m i">${a.length?p:none}</p>${a.length?'<div>'+a.map(card).join('')+'</div>':''}</div></section>`
+ $('groups').innerHTML=part('For you to do','Soonest due date first.',mine,'Nothing to work on right now.')+part('Waiting for the couple','Nothing for you to do until they reply.',theirs,'Nobody is keeping you waiting.')+part('Live','Finished, and shared with their guests.',live,'Finished invitations will be listed here.')
+ document.querySelectorAll('details').forEach(x=>{x.open=open.has(x.dataset.k)})
+ if(/^https:\/\/docs\.google\.com\//.test(d.sheet||'')){$('sheet').href=d.sheet;$('sheet').hidden=false}
+ $('fresh').textContent='Updated '+new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})+'. Refreshes by itself every 5 minutes.'
+ $('msg').hidden=true;$('main').hidden=false
+}
+function ask(){return new Promise((ok,no)=>{
+ const cb='vb'+Date.now()+'_'+(++seq),s=document.createElement('script')
+ const end=()=>{clearTimeout(t);s.remove();window[cb]=()=>{}}
+ const t=setTimeout(()=>{end();no()},25000)
+ window[cb]=d=>{end();ok(d)}
+ s.onerror=()=>{end();no()}
+ s.src=API+'?action=board&code='+encodeURIComponent(code)+'&callback='+cb
+ document.head.append(s)
+})}
+async function load(){
+ if(busy)return
+ if(!code)return say('This page needs your private link','Open it from the “My dashboard” tab in your Vowerie Studio Sheet.')
+ busy=true;$('now').disabled=true;$('now').textContent='Refreshing'
+ try{
+  const d=await ask()
+  if(d&&d.ok){draw(d);loaded=true;$('stale').hidden=true}
+  else if(d&&d.why==='code'){loaded=false;say('This link doesn’t work','Check that you copied all of it from the “My dashboard” tab in your Vowerie Studio Sheet.')}
+  else throw 0
+ }catch(e){if(loaded)$('stale').hidden=false;else say('Couldn’t fetch your orders','Check your internet, then press Refresh.')}
+ busy=false;$('now').disabled=false;$('now').textContent='Refresh'
+}
+$('now').onclick=load
+setInterval(()=>{if(!document.hidden)load()},3e5)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()})
+addEventListener('hashchange',()=>location.reload())
+load()
+}
+</script></body></html>

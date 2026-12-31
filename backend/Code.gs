@@ -78,6 +78,7 @@ function doGet(e) {
     out = { preview: !!v.preview, configured: v.configured, paid: !!v.paid, plan: v.plan || '', extras: v.extras || {}, email: v.email || '', amount: v.amount || '', used: v.paid && !v.preview ? sessionUsed(p.session) : false }
   }
   if (p.action === 'checkout') { try { out = { url: checkout(p) } } catch (err) { console.error(err); out = { url: '' } } }
+  if (p.action === 'board') { try { out = board(p.code) } catch (err) { console.error(err); out = { ok: false, why: 'error' } } }
   if (p.action === 'welcome') { try { out = welcome(p.session) } catch (err) { console.error(err); out = { sent: false } } }
   if (p.callback && /^[\w.]{1,40}$/.test(p.callback))
     return ContentService.createTextOutput(p.callback + '(' + JSON.stringify(out) + ')').setMimeType(ContentService.MimeType.JAVASCRIPT)
@@ -503,7 +504,7 @@ const WAIT_AFTER = [0, 2 * DAY, 5 * DAY] // since the payment was first seen: th
 
 function followUp() {
   const errors = []
-  ;[waitingForForm, laterEmails].forEach(f => { try { f() } catch (err) { errors.push(f.name + ': ' + err) } }) // one failing never stops the other
+  ;[waitingForForm, laterEmails, boardLink].forEach(f => { try { f() } catch (err) { errors.push(f.name + ': ' + err) } }) // one failing never stops the other
   if (errors.length) throw new Error(errors.join(' | ')) // Google then emails us a daily summary
 }
 
@@ -791,4 +792,51 @@ function buildStats() {
   out.forEach((r, i) => { if (r[1] === 'Couples' && r[2] === 'Sales (US$)') st.getRange(i + 1, 1, 1, 3).setFontWeight('bold').setBackground('#EFEDE9') })
   st.getRange(1, 3, out.length, 1).setNumberFormat('$#,##0'); st.getRange(5, 2, 2, 1).setNumberFormat('$#,##0')
   st.setColumnWidth(1, 260); st.setColumnWidths(2, 2, 120); st.setFrozenRows(2)
+}
+
+// ---------- The owner's private orders page: vowerie.com/studio/#<code> ----------
+// The code is made here once and shown only in the "My dashboard" tab. To change the lock, delete the BOARD_CODE script property.
+const BOARD_TAB = 'My dashboard'
+function boardLink() {
+  const props = PropertiesService.getScriptProperties()
+  if (props.getProperty('BOARD_CODE')) return
+  const code = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 40)
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(BOARD_TAB) || ss.insertSheet(BOARD_TAB)
+  sh.clear()
+  sh.getRange(1, 1, 3, 1).setValues([['Your private orders dashboard'], [STORE + '/studio/#' + code], ['Keep this link to yourself: anyone who has it can see your orders.']])
+  sh.getRange(1, 1).setFontWeight('bold').setFontSize(14)
+  sh.setColumnWidth(1, 620)
+  props.setProperty('BOARD_CODE', code) // last, so a failed run simply tries again
+}
+// Only what the page shows: no phone numbers, addresses or guest details.
+function board(code) {
+  const real = PropertiesService.getScriptProperties().getProperty('BOARD_CODE')
+  if (!real || String(code || '') !== real) return { ok: false, why: 'code' }
+  const tz = Session.getScriptTimeZone(), iso = d => d ? Utilities.formatDate(d, tz, 'yyyy-MM-dd') : ''
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), text = v => String(v == null ? '' : v).replace(/^'/, ''), jobs = []
+  const sh = ss.getSheetByName('Orders')
+  if (sh && sh.getLastRow() > 1) {
+    const data = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues(), head = data[0]
+    data.slice(1).forEach(r => {
+      const get = k => { const c = head.indexOf(label(k)); return c < 0 ? '' : r[c] }
+      const status = text(get('status')) || 'New', pay = text(get('payCheck'))
+      if (!text(get('couple')) || pay.indexOf('PREVIEW') === 0 || status === 'Refunded') return
+      const plan = text(get('planName')), custom = plan.indexOf('Custom') === 0, got = asDate(get('received')), live = asDate(get('liveSince'))
+      let due = '', dueFor = ''
+      if (got && custom && status === 'New') { due = iso(workingDaysFrom(got, 2)); dueFor = 'Scene plan' }
+      else if (got && custom && status === 'Making it') { const d = new Date(got); d.setDate(d.getDate() + 42); due = iso(d); dueFor = 'Preview' }
+      else if (got && (status === 'New' || status === 'Making it')) { due = iso(workingDaysFrom(got, /rush/i.test(plan) ? RUSH_DAYS : PLAN_INFO.dfy.days)); dueFor = 'Preview' }
+      let ends = ''
+      if (live) { const d = new Date(live); d.setFullYear(d.getFullYear() + 1); ends = iso(d) }
+      const link = text(get('siteLink')) || text(get('previewLink'))
+      jobs.push({ stage: status, couple: text(get('couple')), plan: plan, scene: text(get('scene')), received: iso(got), due: due, dueFor: dueFor,
+        wedding: iso(asDate(get('date'))) || text(get('date')), ends: ends, id: text(get('orderId')), paid: pay, link: /^https:\/\//.test(link) ? link : '' })
+    })
+  }
+  const w = ss.getSheetByName(WAIT_TAB)
+  if (w && w.getLastRow() > 1) w.getRange(2, 1, w.getLastRow() - 1, WAIT_HEAD.length).getValues().forEach(r => {
+    if (!r[1] || r[7] || text(r[8]).trim()) return
+    jobs.push({ stage: 'Waiting for form', couple: text(r[1]), plan: PLAN_LABEL[r[2]] || text(r[2]), received: iso(asDate(r[0])), paid: text(r[3]), emails: r[6] ? 3 : r[5] ? 2 : r[4] ? 1 : 0 })
+  })
+  return { ok: true, today: iso(new Date()), sheet: ss.getUrl(), jobs: jobs }
 }

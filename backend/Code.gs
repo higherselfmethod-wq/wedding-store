@@ -48,11 +48,11 @@ function doPost(e) {
       if (!owner && sessionUsed(p.sessionId)) return json({ ok: true }) // pressed Send twice: already saved
       const folder = orderFolder(p.orderId)
       folder.setName(p.orderId + ' · ' + [p.name1, p.name2].filter(String).join(' & '))
-      const row = clean(p, ['paidUSD', 'country', 'currency', 'paidAmount', 'payCheck', 'status']); row.photos = folder.getUrl()
+      const row = clean(p, ['paidUSD', 'country', 'currency', 'paidAmount', 'payCheck', 'status'].concat(owner || !v.configured ? [] : ['extras'])); row.photos = folder.getUrl()
       if (owner) row.payCheck = 'PREVIEW · owner test, not a real order'
       else if (v && v.configured) {
         row.payCheck = '✓ Paid ' + v.amount + (v.plan && v.plan !== p.plan ? ' · ⚠ paid for ' + v.items : '')
-        if (v.seat) row.seatingPaid = 'yes'
+        row.extras = Object.keys(v.extras).map(k => k + ':' + v.extras[k]).join(',')
         row.paidUSD = v.usd; row.country = v.country; row.currency = v.currency; row.paidAmount = v.amount
       } else row.payCheck = '⚠ NOT CHECKED: Stripe didn’t answer. Look for the payment in Stripe before you start.'
       addOrder(row)
@@ -74,9 +74,10 @@ function doGet(e) {
   const k = PropertiesService.getScriptProperties().getProperty('STRIPE_KEY') || ''
   let out = { ok: true, service: 'studio', mode: /^rk_live_/.test(k) ? 'live' : /^(rk|sk)_test_/.test(k) ? 'test' : k ? 'other' : 'none' }
   if (p.action === 'verify') {
-    const v = isPreview(p.session) ? { configured: true, paid: true, plan: p.plan || 'dfy', seat: p.seat === '1', amount: 'preview', preview: true } : verify(p.session)
-    out = { preview: !!v.preview, configured: v.configured, paid: !!v.paid, plan: v.plan || '', seat: !!v.seat, email: v.email || '', amount: v.amount || '', used: v.paid && !v.preview ? sessionUsed(p.session) : false }
+    const v = isPreview(p.session) ? { configured: true, paid: true, plan: p.plan || 'dfy', extras: parseExtras(p.extras, p.plan || 'dfy'), amount: 'preview', preview: true } : verify(p.session)
+    out = { preview: !!v.preview, configured: v.configured, paid: !!v.paid, plan: v.plan || '', extras: v.extras || {}, email: v.email || '', amount: v.amount || '', used: v.paid && !v.preview ? sessionUsed(p.session) : false }
   }
+  if (p.action === 'checkout') { try { out = { url: checkout(p) } } catch (err) { console.error(err); out = { url: '' } } }
   if (p.action === 'welcome') { try { out = welcome(p.session) } catch (err) { console.error(err); out = { sent: false } } }
   if (p.callback && /^[\w.]{1,40}$/.test(p.callback))
     return ContentService.createTextOutput(p.callback + '(' + JSON.stringify(out) + ')').setMimeType(ContentService.MimeType.JAVASCRIPT)
@@ -96,10 +97,9 @@ function verify(sid) {
   const live = /^(rk|sk)_live_/.test(key)
   if (r.getResponseCode() !== 200) return { configured: r.getResponseCode() === 404 && live === (String(sid).indexOf('cs_live_') === 0), paid: false }
   const s = JSON.parse(r.getContentText())
-  const names = ((s.line_items && s.line_items.data) || []).map(i => i.description || '')
-  const has = w => names.some(n => n.indexOf(w) >= 0)
+  const items = (s.line_items && s.line_items.data) || [], names = items.map(i => i.description || '')
   const plan = planOf(names)
-  return { configured: true, paid: s.payment_status === 'paid', plan: plan, seat: has('Seating'), items: names.join(' + '),
+  return { configured: true, paid: s.payment_status === 'paid', plan: plan, extras: extrasOf(items), items: names.join(' + '),
     email: (s.customer_details && s.customer_details.email) || '',
     country: (s.customer_details && s.customer_details.address && s.customer_details.address.country) || '',
     currency: String(s.currency || '').toUpperCase(),
@@ -107,6 +107,57 @@ function verify(sid) {
     usd: s.currency_conversion && String(s.currency_conversion.source_currency).toLowerCase() === 'usd' ? s.currency_conversion.amount_total / 100
       : String(s.currency).toLowerCase() === 'usd' ? (s.amount_total || 0) / 100 : '',
     amount: String(s.currency || '').toUpperCase() + ' ' + ((s.amount_total || 0) / 100).toFixed(2) }
+}
+
+// ---------- One payment for a plan and its extras ----------
+// Only plain ids come from the store; names and prices live here (and in assets/site.js for display: change both).
+const STORE = 'https://vowerie.com'
+const PRICE = { dfy: ['Essential', 199], sig: ['Premium', 349], cus: ['Custom', 799] }
+const EXTRA = {
+  seat: { name: 'Seating chart', price: 49, plans: ['dfy'], max: 1 },
+  std: { name: 'Save-the-date', price: 39, plans: ['dfy', 'sig', 'cus'], max: 1 },
+  domain: { name: 'Your own web address', price: 49, plans: ['dfy'], max: 1 },
+  lang: { name: 'Extra language', price: 39, plans: ['dfy', 'sig', 'cus'], max: 3 }
+}
+const PAGES = { villa: '/shop/the-villa/', pearl: '/shop/the-pearl-beach/', mustique: '/shop/the-pearl-beach/', amalfi: '/shop/the-amalfi/', cathedral: '/shop/the-cathedral/' }
+
+// "seat:1,lang:2" -> { seat: 1, lang: 2 }, keeping only what that plan can really add
+function parseExtras(text, plan) {
+  const out = {}
+  String(text || '').split(',').forEach(s => {
+    const a = s.split(':'), x = Object.prototype.hasOwnProperty.call(EXTRA, a[0]) ? EXTRA[a[0]] : null, n = Math.floor(+a[1])
+    if (x && n > 0 && x.plans.indexOf(plan) >= 0) out[a[0]] = Math.min(n, x.max)
+  })
+  return out
+}
+function extrasOf(items) {
+  const out = {}
+  Object.keys(EXTRA).forEach(k => {
+    const n = items.filter(i => String(i.description || '').toLowerCase().indexOf(k === 'seat' ? 'seating' : EXTRA[k].name.toLowerCase()) >= 0).reduce((a, i) => a + (i.quantity || 1), 0)
+    if (n) out[k] = n
+  })
+  return out
+}
+
+// Makes a Stripe checkout page and returns its address. Needs a key that may write Checkout Sessions.
+function checkout(p) {
+  const key = PropertiesService.getScriptProperties().getProperty('STRIPE_KEY')
+  if (!key || !Object.prototype.hasOwnProperty.call(PRICE, p.plan) || !allow('checkout', 200)) return ''
+  const x = parseExtras(p.extras, p.plan), scene = Object.prototype.hasOwnProperty.call(PAGES, p.scene) ? p.scene : ''
+  const lines = [[PRICE[p.plan][0], PRICE[p.plan][1], 1]].concat(Object.keys(x).map(k => [EXTRA[k].name, EXTRA[k].price, x[k]]))
+  const body = {
+    mode: 'payment', 'adaptive_pricing[enabled]': 'true',
+    success_url: STORE + '/order/?plan=' + p.plan + (scene ? '&scene=' + (scene === 'pearl' ? 'mustique' : scene) : '') + '&session_id={CHECKOUT_SESSION_ID}',
+    cancel_url: STORE + (p.plan === 'cus' && !scene ? '/shop/custom/' : (PAGES[scene] || '/shop/'))
+  }
+  lines.forEach((l, i) => {
+    const at = 'line_items[' + i + ']'
+    body[at + '[quantity]'] = String(l[2]); body[at + '[price_data][currency]'] = 'usd'
+    body[at + '[price_data][unit_amount]'] = String(l[1] * 100); body[at + '[price_data][product_data][name]'] = l[0]
+  })
+  const r = UrlFetchApp.fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'post', payload: body, headers: { Authorization: 'Bearer ' + key }, muteHttpExceptions: true })
+  if (r.getResponseCode() !== 200) { console.error('checkout ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 300)); return '' }
+  return JSON.parse(r.getContentText()).url || ''
 }
 
 function planOf(names) {
@@ -150,11 +201,12 @@ function mayUpload(sid) {
 }
 
 // Public forms: a ceiling per hour, so a robot can't fill the Sheet or use up the day's emails
-function allow(type) {
+function allow(type, max) {
+  max = max || 40
   const cache = CacheService.getScriptCache(), key = 'form:' + type + ':' + Math.floor(Date.now() / 36e5), n = +cache.get(key) || 0
   cache.put(key, String(n + 1), 7200)
-  if (n === 40) notify('Unusually many forms this hour: ' + type, { what: 'More than 40 in an hour, probably a robot. The rest of this hour is being ignored.' })
-  return n < 40
+  if (n === max) notify('Unusually many forms this hour: ' + type, { what: 'More than ' + max + ' in an hour, probably a robot. The rest of this hour is being ignored.' })
+  return n < max
 }
 
 function orderFolder(orderId) {
@@ -204,7 +256,7 @@ const ORDER_COLS = [
   ['orderId', 'Order ID', 130], ['sessionId', 'Stripe checkout', 160],
   ['paidUSD', 'Paid (US$)', 100], ['country', 'Country', 80], ['currency', 'Paid in', 80], ['confirmSent', 'Couple emailed', 120]]
 const STATUSES = ['New', 'Making it', 'Preview sent', 'Changes', 'Live', 'Refunded']
-const SKIP = ['plan', 'name1', 'name2', 'seatingPaid', 'addonSeating', 'langOther', 'photoRights', 'photoCount', 'paidVia', 'paidAmount', 'startNow']
+const SKIP = ['plan', 'name1', 'name2', 'extras', 'langOther', 'photoRights', 'photoCount', 'paidVia', 'paidAmount', 'startNow']
 function label(k) { const c = ORDER_COLS.filter(c => c[0] === k)[0]; return c ? c[1] : k }
 
 // Turns the raw form fields into the readable row.
@@ -212,9 +264,9 @@ function shapeOrder(o) {
   const r = Object.assign({}, o)
   r.status = r.status || 'New'
   r.couple = r.couple || [o.name1, o.name2].filter(String).join(' & ')
-  if (o.seatingPaid === 'yes') r.planName = (r.planName || '') + ' + seating chart'
-  else if (o.addonSeating === 'yes') r.planName = (r.planName || '') + ' · wants seating ($49 link)'
-  if (o.langOther) r.languages = [o.languages, 'also: ' + o.langOther + ' (send $39 link)'].filter(String).join(' · ')
+  const x = parseExtras(o.extras, o.plan)
+  Object.keys(x).forEach(k => { r.planName = (r.planName || '') + ' + ' + (x[k] > 1 ? x[k] + ' × ' : '') + EXTRA[k].name.toLowerCase() })
+  if (o.langOther) r.languages = [o.languages, 'also: ' + o.langOther].filter(String).join(' · ')
   r.scene = { villa: 'The Villa', mustique: 'The Pearl Beach', amalfi: 'The Amalfi', cathedral: 'The Cathedral' }[o.scene] || o.scene || ''
   if (o.plan === 'cus') r.scene = 'Own venue (Custom)'
   if (!r.payCheck || r.payCheck === 'not checked') r.payCheck = r.payCheck || ''

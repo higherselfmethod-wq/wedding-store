@@ -391,3 +391,5 @@ html.embed section{padding-top:24px!important}
 
 .agree{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--mute);margin:8px 0 18px;max-width:640px}
 .agree input{width:18px;height:18px;margin-top:3px;flex:none;accent-color:var(--ink)}
+
+.extras{gap:0}.extra{padding:9px 0;border-bottom:1px solid var(--line,#D6D1CA);cursor:pointer}.extra small{color:var(--mute)}.extra select{width:52px;height:36px;flex:none;padding:0 6px;font:inherit;border:1px solid var(--ink);background:transparent;color:inherit;border-radius:0}.booknote:not([hidden]){color:#8D1D3B}

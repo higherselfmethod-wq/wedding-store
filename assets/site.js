@@ -14,7 +14,13 @@ const CONFIG = {
   email: 'hello@vowerie.com',                               // business email, e.g. hello@yourbrand.com
   studio: 'https://script.google.com/macros/s/AKfycbzNAjtqzyAX4IY2NwryMaeszl3fBIr6C8pTObjgMwXFF_keZHj01OUPVtu8XO1Gy-sz-w/exec',                              // the studio Apps Script web app address (orders, quiz, enquiries)
   buy: { dfy: 'https://buy.stripe.com/3cI5kC5gU6St1tM2017wA02', dfySeat: 'https://buy.stripe.com/7sY00idNqfoZfkC4897wA01', sig: 'https://buy.stripe.com/28E7sKaBe5Opb4m4897wA00', cus: 'https://buy.stripe.com/14AeVc9xafoZfkCfQR7wA03' },      // Stripe payment links, one per plan
-  addons: { seat: 49, language: 39 },
+  // Paid extras, ticked beside the plan so everything is one payment. Prices are also in backend/Code.gs (EXTRA): change both.
+  extras: {
+    seat: { name: 'Seating chart', price: 49, plans: ['dfy'], note: 'Guests type their name and see their table.' },
+    std: { name: 'Save-the-date', price: 39, plans: ['dfy', 'sig', 'cus'], note: 'A matching one-scene page to send ahead of the invitation.' },
+    domain: { name: 'Your own web address', price: 49, plans: ['dfy'], note: 'Like emmaandjames.com. We set it up; the name itself is usually $10–11 a year.' },
+    lang: { name: 'Extra language', price: 39, plans: ['dfy', 'sig', 'cus'], max: 3, note: '' }
+  },
   plans: {
     dfy: { name: 'Essential', price: 199, was: 249, photos: 6, languages: 2 },
     sig: { name: 'Premium', price: 349, was: 449, photos: 12, languages: 3 },
@@ -58,6 +64,58 @@ function siteChrome() {
   document.querySelectorAll('[data-price]').forEach(n => { const p = CONFIG.plans[n.dataset.price]; if (p) n.textContent = '$' + p.price })
   document.querySelectorAll('[data-was]').forEach(n => { const p = CONFIG.plans[n.dataset.was]; if (p) n.textContent = '$' + p.was })
 }
+
+// Ask the studio something and get its answer.
+function jsonp(url, wait = 10000) {
+  return new Promise((ok, no) => {
+    const cb = 'vw' + Date.now(), s = document.createElement('script')
+    const end = () => { clearTimeout(t); delete window[cb]; s.remove() }
+    const t = setTimeout(() => { end(); no(new Error('timeout')) }, wait)
+    window[cb] = d => { end(); ok(d) }
+    s.onerror = () => { end(); no(new Error('network')) }
+    s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb; document.head.appendChild(s)
+  })
+}
+
+// Paid extras beside the plan. draw(plan) shows the ones that plan can add; total() is their price; picked() is what the couple chose.
+function extrasBox(el, onChange) {
+  const got = {}
+  let plan = ''
+  const list = () => Object.entries(CONFIG.extras).filter(([, x]) => x.plans.includes(plan))
+  const api = {
+    draw(k) {
+      if (k === plan) return
+      plan = k
+      el.innerHTML = '<legend>Add anything extra?</legend>' + list().map(([id, x]) => x.max
+        ? `<label class="check extra"><select name="x-${id}" aria-label="${x.name}s">${Array.from({ length: x.max + 1 }, (_, n) => `<option value="${n}"${(got[id] || 0) === n ? ' selected' : ''}>${n}</option>`).join('')}</select><span>${x.name}s · $${x.price} each<br><small>${CONFIG.plans[k].languages} are already included.</small></span></label>`
+        : `<label class="check extra"><input type="checkbox" name="x-${id}" value="1"${got[id] ? ' checked' : ''}><span>${x.name} · $${x.price}<br><small>${x.note}</small></span></label>`).join('')
+    },
+    picked: () => Object.fromEntries(list().filter(([id]) => got[id]).map(([id]) => [id, got[id]])),
+    total: () => list().reduce((n, [id, x]) => n + (got[id] || 0) * x.price, 0)
+  }
+  el.addEventListener('change', e => { got[e.target.name.slice(2)] = e.target.type === 'checkbox' ? +e.target.checked : +e.target.value; onChange() })
+  return api
+}
+// One payment for the plan and its extras. Plain plans (and Essential with seating) use their fixed Stripe link; any other mix gets its own checkout.
+function wireBook(a, plan, extras) {
+  const ids = Object.keys(extras)
+  a.dataset.buy = plan === 'dfy' && ids.length === 1 && extras.seat ? 'dfySeat' : plan
+  const mixed = ids.length > 0 && a.dataset.buy === plan
+  a.onclick = !mixed ? null : async e => {
+    e.preventDefault()
+    if (a.getAttribute('aria-busy')) return
+    const text = a.textContent, note = a.parentElement.nextElementSibling && a.parentElement.nextElementSibling.matches('.booknote') ? a.parentElement.nextElementSibling : null
+    a.setAttribute('aria-busy', 'true'); a.textContent = 'Opening checkout…'; if (note) note.hidden = true
+    try { localStorage.setItem('vw-scene', JSON.stringify({ scene: a.dataset.scene || '', at: Date.now() })) } catch (x) {}
+    let r = null
+    try { r = await jsonp(CONFIG.studio + '?action=checkout&plan=' + plan + '&scene=' + (a.dataset.scene || '') + '&extras=' + ids.map(i => i + ':' + extras[i]).join(','), 20000) } catch (x) {}
+    a.removeAttribute('aria-busy'); a.textContent = text
+    if (r && /^https:\/\/(checkout|buy)\.stripe\.com\//.test(r.url || '')) { location.href = r.url; return }
+    if (note) { note.hidden = false; note.textContent = 'The checkout didn’t open. Please press Book again, or email ' + CONFIG.email + '.' }
+  }
+}
+// coming back with the browser's Back button: the button must not be stuck on "Opening checkout…"
+addEventListener('pageshow', () => document.querySelectorAll('[aria-busy]').forEach(a => a.removeAttribute('aria-busy')))
 
 // Booking buttons: Stripe link when it exists, email when it doesn't, otherwise "opening soon".
 function wireBuy(root = document) {

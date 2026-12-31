@@ -115,7 +115,7 @@
     <div class="buybox">
       <div><p class="kick">Custom · any venue</p><h1>Your venue, <em>painted</em></h1></div>
       <p style="margin:0">Send us photos of your venue and we paint it from scratch: the approach, the doors, the room where you’ll dance. Every scene is animated as your guests scroll, ending at their RSVP.</p>
-      <div class="total"><b data-price="cus">$799</b><span>one time · usually <s data-was="cus">$990</s></span></div>
+      <div class="total"><b id="tPrice" data-price="cus">$799</b><span>one time · usually <s id="tWas" data-was="cus">$990</s></span></div>
       <ul class="incl">
         <li>Your own venue, painted and animated scene by scene</li>
         <li>Everything in Premium: guest links, per-event RSVP, seating, own domain</li>
@@ -123,7 +123,9 @@
         <li>4 rounds of revisions</li>
         <li>Ready in 4–6 weeks · 12 months online</li>
       </ul>
-      <a class="btn" data-buy="cus" data-label="Book Custom" href="#">Book Custom</a>
+      <fieldset class="field extras" id="extras"></fieldset>
+      <div><a class="btn" id="book" data-buy="cus" href="#">Book Custom</a></div>
+      <p class="small booknote" style="margin:0" role="alert" hidden></p>
       <p class="note" style="margin:0">After you pay, you’ll fill in a form with your venue photos, a moodboard, the feel you want and your story, then we email you a plan of your scenes. Ready in 4–6 weeks.</p>
       <p style="margin:0;font-size:14px;color:var(--mute)">Founding price for our first 10 couples. Refunds only before you send your details (<a href="/refunds/">refund policy</a>). Questions first? <a href="#ask">Ask us below</a>.</p>
     </div>
@@ -149,6 +151,9 @@
 <div id="site-footer"><footer><div class="wrap"><div class="ft"><div><a class="brand" href="/" data-brand>Vowerie</a><p>Painted wedding websites your guests walk through, sent with one link.</p></div><ul><li><a href="/shop/">Shop</a></li><li><a href="/shop/the-villa/">The Villa</a></li><li><a href="/shop/the-pearl-beach/">The Pearl Beach</a></li><li><a href="/shop/the-amalfi/">The Amalfi</a></li><li><a href="/shop/the-cathedral/">The Cathedral</a></li><li><a href="/shop/custom/">Custom</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/partners/">For planners</a></li><li><a href="https://vowerie-villa.pages.dev">Live demo</a></li><li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/refunds/">Refunds</a></li></ul></div></div></footer></div><!--/site-footer-->
 <script src="/assets/site.js"></script>
 <script>
+const book = document.getElementById('book'), extras = extrasBox(document.getElementById('extras'), pick)
+function pick() { extras.draw('cus'); document.getElementById('tPrice').textContent = '$' + (CONFIG.plans.cus.price + extras.total()); document.getElementById("tWas").textContent = "$" + (CONFIG.plans.cus.was + extras.total()); wireBook(book, 'cus', extras.picked()); wireBuy(book.parentElement) }
+pick()
 const f = document.getElementById('enq'), msg = document.getElementById('enqMsg')
 f.addEventListener('submit', async e => {
   e.preventDefault()

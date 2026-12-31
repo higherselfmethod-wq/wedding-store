@@ -49,7 +49,7 @@
     </fieldset>
     <input type="hidden" name="scene" id="scene" value="villa">
     <p class="small" id="sceneLine" style="margin:0">Scene: The Villa</p>
-    <label class="check" id="seatAdd"><input type="checkbox" name="addonSeating" value="yes"><span>Add the seating chart ($49): guests type their name and see their table</span></label>
+    <p class="small" id="paidExtras" style="margin:0" hidden></p>
     <div class="grid2">
       <label class="field"><span>Email you paid with *</span><input type="email" name="email" required autocomplete="email"></label>
       <label class="field"><span>WhatsApp or phone</span><input type="text" name="phone" autocomplete="tel" inputmode="tel"></label>
@@ -84,7 +84,7 @@
         <label class="choice"><input type="checkbox" name="lang" value="German"><span>German</span></label>
       </div>
     </fieldset>
-    <label class="field"><span>Another language, or more than your plan includes</span><input type="text" name="langOther" placeholder="Portuguese, Dutch, Greek, Japanese…"><small id="langMore"></small></label>
+    <label class="field"><span>Another language</span><input type="text" name="langOther" placeholder="Portuguese, Dutch, Greek, Japanese…"><small id="langMore"></small></label>
   </div>
 
   <div class="ostep" data-shot="day" data-cap="Your schedule, on The Day card.">
@@ -154,7 +154,7 @@
     <button type="button" class="add" data-add="hotels">+ Add a hotel</button>
     <label class="field"><span>Getting there</span><textarea name="transport" placeholder="Nearest airport, shuttle times, parking…"></textarea></label>
     <label class="field"><span>Gifts note</span><textarea name="gifts" placeholder="Your presence is the gift. If you’d like, a contribution to our honeymoon…"></textarea><small>Have a gift registry or honeymoon fund? Paste its link here and we’ll add a “Gift details” button.</small></label>
-    <label class="field sig-only"><span>Your own web address</span><input type="text" name="domain" placeholder="emmaandjames.com"><small>Included in your plan. Give us two or three names you’d love and we’ll check which are free, or tell us one you already own. The name itself is usually around $10–11 a year, and we’ll ask before anything is bought. Leave it blank to use a vowerie address.</small></label>
+    <label class="field" id="domainField"><span>Your own web address</span><input type="text" name="domain" placeholder="emmaandjames.com"><small>Give us two or three names you’d love and we’ll check which are free, or tell us one you already own. The name itself is usually around $10–11 a year, and we’ll ask before anything is bought. Leave it blank to use a vowerie address.</small></label>
     <label class="field"><span>Anything else we should know</span><textarea name="notes"></textarea></label>
     <label class="field"><span>Did a wedding planner recommend us? Their name or partner code</span><input type="text" name="partner" id="partner" placeholder="Optional"><small>If so, your welcome gift is one extra guest language, free.</small></label>
   </div>
@@ -200,7 +200,7 @@ const rows = id => [...document.querySelectorAll('#' + id + ' .rowx')].map(r => 
 
 // plan shapes the form
 const qs = new URLSearchParams(location.search), want = qs.get('plan')
-let seatPaid = false, sessionId = '', payCheck = CONFIG.test ? 'test mode' : 'not checked'
+let paid = {}, sessionId = '', payCheck = CONFIG.test ? 'test mode' : 'not checked'
 if (CONFIG.plans[want]) form.plan.value = want
 else document.getElementById('thanks').textContent = 'Your details'
 
@@ -209,14 +209,8 @@ function lockPlan(k) {
   form.plan.value = k
   form.querySelectorAll('input[name=plan]').forEach(i => { if (i.value !== k) { i.disabled = true; i.closest('label').hidden = true } })
   const leg = form.querySelector('fieldset legend'); if (leg) leg.textContent = 'Your plan · paid'
-  if (!document.getElementById('upgrade')) {
-    const up = document.createElement('p'); up.className = 'small'; up.id = 'upgrade'; up.style.margin = '8px 0 0'
-    up.innerHTML = 'Want to upgrade? Email <a href="mailto:' + CONFIG.email + '">' + CONFIG.email + '</a> and we’ll send you a link for the difference.'
-    form.querySelector('fieldset .choices').after(up)
-  }
-  const seat = document.getElementById('seatAdd'), box = seat.querySelector('input'), txt = seat.querySelector('span')
-  if (seatPaid) { box.checked = true; box.disabled = true; txt.textContent = 'Seating chart: paid ✓ Guests type their name and see their table.' }
-  else txt.textContent = 'I’d like the seating chart too ($49): we’ll email you a payment link for it'
+  const x = document.getElementById('paidExtras'), names = [paid.seat && 'seating chart', paid.std && 'save-the-date', paid.domain && 'your own web address', paid.lang && (paid.lang > 1 ? paid.lang + ' extra languages' : '1 extra language')].filter(Boolean)
+  x.hidden = !names.length; x.textContent = 'Extras · paid ✓ ' + names.join(', ')
   plan()
 }
 function plan() {
@@ -230,17 +224,18 @@ function plan() {
   const mn = document.getElementById('moodNote')
   mn.textContent = k === 'cus' ? 'This guides how we paint your venue: the light, colours, flowers and mood.' : 'The paintings stay as they are. Tell us your colours and any small changes you’d like.'
   document.querySelector('#status').textContent = k === 'cus' ? 'We’ll email you a plan of your scenes within 2 working days.' : 'We’ll email your private preview within 5–7 working days.'
-  document.getElementById('seatAdd').hidden = k !== 'dfy'
+  document.getElementById('domainField').hidden = k === 'dfy' && !paid.domain
   document.getElementById('maxPh').textContent = p.photos
   const sl = document.getElementById('sceneLine'); if (sl) sl.textContent = k === 'cus' ? 'Scene: your own venue, painted' : 'Scene: ' + SCENES[document.getElementById('scene').value]
-  document.getElementById('langNote').textContent = `Pick up to ${p.languages}. Guests switch between them with one tap.`
-  document.getElementById('langMore').textContent = `Extra languages are $39 each. Write them here and we’ll email you a payment link.`
+  document.getElementById('langNote').textContent = `Pick up to ${maxLangs()}. Guests switch between them with one tap.`
+  document.getElementById('langMore').textContent = `Only if it isn’t in the list above. It counts towards your ${maxLangs()}.`
   capLangs(); peek()
 }
-// languages: no more than the plan includes; extras go in the box below
+// languages: no more than the plan includes; one that isn't listed goes in the box below
+const maxLangs = () => CONFIG.plans[form.plan.value].languages + (paid.lang || 0)
 function capLangs(e) {
-  const max = CONFIG.plans[form.plan.value].languages, on = [...form.querySelectorAll('input[name=lang]:checked')]
-  if (on.length > max) { (e && e.target.checked ? e.target : on[on.length - 1]).checked = false; document.getElementById('langMore').textContent = `Your plan includes ${max}. Write any extra language here and we’ll email you a $39 link for each.` }
+  const max = maxLangs(), on = [...form.querySelectorAll('input[name=lang]:checked')]
+  if (on.length > max) { (e && e.target.checked ? e.target : on[on.length - 1]).checked = false; document.getElementById('langMore').textContent = `You’ve booked ${max} languages. Untick one to swap it.` }
 }
 if (CONFIG.ref) document.getElementById('partner').value = CONFIG.ref
 const SCENES = { villa: 'The Villa', mustique: 'The Pearl Beach', amalfi: 'The Amalfi', cathedral: 'The Cathedral' }
@@ -265,16 +260,6 @@ const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecti
 steps.forEach(st => io.observe(st))
 
 // Only couples who paid get the form: Stripe sends them back with a checkout reference, which the studio checks with Stripe.
-function jsonp(url) {
-  return new Promise((ok, no) => {
-    const cb = 'vw' + Date.now(), s = document.createElement('script')
-    const end = () => { clearTimeout(t); delete window[cb]; s.remove() }
-    const t = setTimeout(() => { end(); no(new Error('timeout')) }, 10000)
-    window[cb] = d => { end(); ok(d) }
-    s.onerror = () => { end(); no(new Error('network')) }
-    s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb; document.head.appendChild(s)
-  })
-}
 function gate(kind) {
   document.getElementById('oflow').hidden = true; document.getElementById('checking').hidden = true
   document.querySelector('.page-hd').hidden = true
@@ -302,21 +287,21 @@ async function checkBooking() {
   if (!/^(cs_|preview_)/.test(sid)) return gate('none')
   form.hidden = true; document.getElementById('checking').hidden = false
   let r = null
-  try { r = await jsonp(CONFIG.studio + '?action=verify&session=' + encodeURIComponent(sid) + '&plan=' + encodeURIComponent(want || '') + '&seat=' + (qs.get('seat') === '1' ? 1 : 0)) } catch (e) {}
+  try { r = await jsonp(CONFIG.studio + '?action=verify&session=' + encodeURIComponent(sid) + '&plan=' + encodeURIComponent(want || '') + '&extras=' + encodeURIComponent(qs.get('extras') || (qs.get('seat') === '1' ? 'seat:1' : ''))) } catch (e) {}
   document.getElementById('checking').hidden = true; form.hidden = false
   sessionId = sid
   if (r && r.configured && !r.paid) return gate('unpaid')
   if (r && r.used) return gate('used')
   if (r && r.preview) { document.getElementById('thanks').textContent = 'Owner preview · nothing is charged' } else try { localStorage.setItem('vw-session', JSON.stringify({ id: sid, at: Date.now() })) } catch (e) {}
   if (r && r.paid) {
-    seatPaid = !!r.seat; payCheck = 'paid ✓ ' + (r.amount || '')
+    paid = r.extras || {}; payCheck = 'paid ✓ ' + (r.amount || '')
     if (r.email && !form.email.value) form.email.value = r.email
     lockPlan(CONFIG.plans[r.plan] ? r.plan : form.plan.value)
     // our own "we've got your payment" email leaves now, not when the form is sent
     if (!r.preview || qs.get('mail') === '1') jsonp(CONFIG.studio + '?action=welcome&session=' + encodeURIComponent(sid)).then(w => {
       if (w && w.sent) mailedNote('mailed', 'We’ve emailed ', w.email, ' to confirm your payment.')
     }).catch(() => {}) // too slow or offline: the studio sends it by itself a few minutes later
-  } else { payCheck = 'not verified, check Stripe'; seatPaid = qs.get('seat') === '1'; lockPlan(form.plan.value) }
+  } else { payCheck = 'not verified, check Stripe'; if (qs.get('seat') === '1') paid = { seat: 1 }; lockPlan(form.plan.value) }
 }
 plan(); checkBooking()
 
@@ -349,11 +334,11 @@ form.addEventListener('submit', async e => {
   const fd = new FormData(form), k = fd.get('plan')
   const langs = fd.getAll('lang')
   const orderId = new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7)
-  const order = { type: 'order', orderId, planName: CONFIG.plans[k].name, sessionId, payCheck, seatingPaid: seatPaid ? 'yes' : '', languages: langs.join(', '),
+  const order = { type: 'order', orderId, planName: CONFIG.plans[k].name, sessionId, payCheck, extras: Object.keys(paid).map(k => k + ':' + paid[k]).join(','), languages: langs.join(', '),
     schedule: JSON.stringify(rows('sched')), events: k === 'dfy' ? '' : JSON.stringify(rows('events')), hotels: JSON.stringify(rows('hotels')),
     photoCount: Object.values(photos).reduce((n, a) => n + a.length, 0) }
   for (const [key, v] of fd) if (!(v instanceof File) && key !== 'lang') order[key] = v
-  if (k === 'dfy') { delete order.groups; delete order.domain }
+  if (k === 'dfy') { delete order.groups; if (!paid.domain) delete order.domain }
   if (k !== 'cus') ['venueLinks', 'scenes', 'light'].forEach(x => delete order[x])
   const btn = document.getElementById('send'); btn.disabled = true
   if (!CONFIG.studio) {

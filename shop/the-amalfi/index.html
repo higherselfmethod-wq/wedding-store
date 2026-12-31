@@ -230,7 +230,7 @@ function pick(k) {
   document.getElementById('incl').innerHTML = INCL[k].map(t => `<li>${t}</li>`).join('')
   document.getElementById('after').textContent = k === 'cus'
     ? 'After you pay, you send your venue photos, moodboard and story, and we email you a plan of your scenes. Ready in 4–6 weeks.'
-    : 'After you pay, you send your names, date, story, photos and any design requests. Your preview arrives in 5–7 working days.'
+    : 'After you pay, you send your names, date, story, photos and any design requests. Your preview arrives in ' + (extras.picked().rush ? '3' : '5–7') + ' working days.'
   // live: the Book button; coming soon: the waitlist
   book.hidden = !CONFIG.amalfiLive; soon.hidden = !!CONFIG.amalfiLive
   if (CONFIG.amalfiLive) { wireBook(book, k, extras.picked()); book.textContent = k === 'cus' ? 'Book Custom' : 'Book The Amalfi · ' + p.name; book.href = '#'; wireBuy(box) }
@@ -239,6 +239,8 @@ const want = new URLSearchParams(location.search).get('plan')
 if (want === 'sig' || want === 'cus') box.querySelector(`input[value=${want}]`).checked = true
 document.getElementById('plans').addEventListener('change', () => pick(plan()))
 pick(plan())
+// after a reload the browser may have ticked another plan or extra: the price and the Book button must follow it
+addEventListener('pageshow', () => { extras.sync(); pick(plan()) })
 function pin() { box.style.top = Math.min(90, innerHeight - box.offsetHeight - 16) + 'px' }
 addEventListener('resize', pin); box.addEventListener('toggle', pin, true); pin()
 </script>

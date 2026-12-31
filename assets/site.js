@@ -91,6 +91,8 @@ function extrasBox(el, onChange) {
         ? `<label class="check extra"><select name="x-${id}" aria-label="${x.name}s">${Array.from({ length: x.max + 1 }, (_, n) => `<option value="${n}"${(got[id] || 0) === n ? ' selected' : ''}>${n}</option>`).join('')}</select><span>${x.name}s · $${x.price} each<br><small>${CONFIG.plans[k].languages} are already included.</small></span></label>`
         : `<label class="check extra"><input type="checkbox" name="x-${id}" value="1"${got[id] ? ' checked' : ''}><span>${x.name} · $${x.price}<br><small>${x.note}</small></span></label>`).join('')
     },
+    // a browser that reloads the page (e.g. Back from Stripe) puts the ticks back by itself: read them again
+    sync() { el.querySelectorAll('[name^=x-]').forEach(i => { got[i.name.slice(2)] = i.type === 'checkbox' ? +i.checked : +i.value }) },
     picked: () => Object.fromEntries(list().filter(([id]) => got[id]).map(([id]) => [id, got[id]])),
     total: () => list().reduce((n, [id, x]) => n + (got[id] || 0) * x.price, 0)
   }
@@ -126,7 +128,9 @@ function wireBuy(root = document) {
     a.removeAttribute('aria-disabled')
     if (CONFIG.test) { a.href = '/order/?plan=' + plan + (k === 'dfySeat' ? '&seat=1' : '') + (a.dataset.scene ? '&scene=' + a.dataset.scene : ''); a.textContent = a.dataset.label || a.textContent; return }
     // the scene and planner's code travel with the payment, so the order form knows them on any device
-    if (u) { a.href = u + '?client_reference_id=' + (plan === 'cus' ? 'custom' : a.dataset.scene || 'custom') + (CONFIG.ref ? '_' + CONFIG.ref : ''); a.target = '_self'; a.textContent = a.dataset.label || a.textContent
+    if (u) { a.href = u + '?client_reference_id=' + (plan === 'cus' ? 'custom' : a.dataset.scene || 'custom') + (CONFIG.ref ? '_' + CONFIG.ref : ''); a.target = '_self'
+      if (a.onclick) a.href = location.pathname + '?plan=' + plan // with extras, only a real press opens the right checkout: "open in new tab" must not lead to a payment without them
+      a.textContent = a.dataset.label || a.textContent
       a.addEventListener('click', () => { try { localStorage.setItem('vw-scene', JSON.stringify({ scene: a.dataset.scene || '', at: Date.now() })) } catch (e) {} }) }
     else if (CONFIG.email) a.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent('Booking: ' + (CONFIG.plans[plan] || {}).name)
     else { a.textContent = 'Bookings open soon'; a.setAttribute('aria-disabled', 'true'); a.removeAttribute('href') }

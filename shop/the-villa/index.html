@@ -261,7 +261,7 @@ function pick(k) {
   document.getElementById('incl').innerHTML = INCL[k].map(t => `<li>${t}</li>`).join('')
   document.getElementById('after').textContent = k === 'cus'
     ? 'After you pay, you send your venue photos, moodboard and story, and we email you a plan of your scenes. Ready in 4–6 weeks.'
-    : 'After you pay, you send your names, date, story, photos and any design requests. Your preview arrives in 5–7 working days.'
+    : 'After you pay, you send your names, date, story, photos and any design requests. Your preview arrives in ' + (extras.picked().rush ? '3' : '5–7') + ' working days.'
   wireBook(book, k, extras.picked()); book.textContent = k === 'cus' ? 'Book Custom' : 'Book The Villa · ' + p.name; book.href = '#'
   wireBuy(form)
 }
@@ -270,6 +270,8 @@ if (want === 'sig' || want === 'cus') form.plan.value = want
 form.addEventListener('change', e => { if (e.target.name === 'plan') pick(form.plan.value) })
 form.addEventListener('submit', e => e.preventDefault())
 pick(form.plan.value)
+// after a reload the browser may have ticked another plan or extra: the price and the Book button must follow it
+addEventListener('pageshow', () => { extras.sync(); pick(form.plan.value) })
 // keep the buying box in view while the paintings scroll past; if it is taller than the screen, pin its bottom edge
 function pin() { form.style.top = Math.min(90, innerHeight - form.offsetHeight - 16) + 'px' }
 addEventListener('resize', pin); form.addEventListener('toggle', pin, true); pin()

@@ -29,6 +29,7 @@
   <p class="kick" id="thanks">Thank you for booking</p>
   <h1>Your wedding, <em>in your words</em></h1>
   <p class="lead" id="lead">This is everything we need to make your site. Anything you don’t have yet, leave blank and email it to us later.</p>
+  <p class="small" id="kept" style="max-width:60ch;margin-top:10px" aria-live="polite" hidden>We kept what you typed last time on this device. Photos aren’t kept, so please add them again.</p>
   <p class="small" id="mailed" style="max-width:60ch;margin-top:10px" aria-live="polite" hidden></p>
   <p class="small" id="checking" hidden>Checking your booking…</p>
 </div>
@@ -318,7 +319,7 @@ async function checkBooking() {
   document.getElementById('checking').hidden = true; form.hidden = false
   sessionId = sid
   if (r && r.configured && !r.paid) return gate('unpaid')
-  if (r && r.used) return gate('used')
+  if (r && r.used) { try { localStorage.removeItem(DRAFT) } catch (e) {} return gate('used') }
   if (r && r.preview) { document.getElementById('thanks').textContent = 'Owner preview · nothing is charged' } else try { localStorage.setItem('vw-session', JSON.stringify({ id: sid, at: Date.now() })) } catch (e) {}
   if (r && r.paid) {
     paid = r.extras || {}; payCheck = 'paid ✓ ' + (r.amount || '')
@@ -326,12 +327,54 @@ async function checkBooking() {
     if (SCENES[r.scene]) document.getElementById('scene').value = r.scene // what they paid for wins over what this browser remembers
     if (r.ref && !form.partner.value) form.partner.value = r.ref
     lockPlan(CONFIG.plans[r.plan] ? r.plan : form.plan.value)
+    restoreDraft(SCENES[r.scene])
     // our own "we've got your payment" email leaves now, not when the form is sent
     if (!r.preview || qs.get('mail') === '1') jsonp(CONFIG.studio + '?action=welcome&session=' + encodeURIComponent(sid)).then(w => {
       if (w && w.sent) mailedNote('mailed', 'We’ve emailed ', w.email, ' to confirm your payment.')
     }).catch(() => {}) // too slow or offline: the studio sends it by itself a few minutes later
-  } else { payCheck = 'not verified, check Stripe'; if (qs.get('seat') === '1') paid = { seat: 1 }; lockPlan(form.plan.value) }
+  } else { payCheck = 'not verified, check Stripe'; if (qs.get('seat') === '1') paid = { seat: 1 }; lockPlan(form.plan.value); restoreDraft() }
 }
+// What they type is kept in this browser until it's sent, so a closed tab or a reload loses nothing (photos can't be kept)
+const DRAFT = 'vw-draft', draftId = () => /^cs_/.test(sessionId) ? sessionId : ''
+const draftFields = () => [...form.elements].filter(i => i.name && !['file', 'submit'].includes(i.type) && !['plan', 'photoRights', 'startNow'].includes(i.name))
+function saveDraft() {
+  if (!draftId()) return
+  const v = {}
+  draftFields().forEach(i => { if (/checkbox|radio/.test(i.type)) { if (i.checked) (v[i.name] = v[i.name] || []).push(i.value) } else v[i.name] = i.value })
+  const r = {}; ['sched', 'events', 'hotels'].forEach(id => { r[id] = rows(id) })
+  try { localStorage.setItem(DRAFT, JSON.stringify({ id: draftId(), at: Date.now(), v, r })) } catch (e) {}
+}
+function restoreDraft(paidScene) {
+  let d = null
+  try { d = JSON.parse(localStorage.getItem(DRAFT) || 'null') } catch (e) {}
+  if (!d || !draftId() || d.id !== draftId() || Date.now() - d.at > 30 * 864e5) return
+  const put = () => draftFields().forEach(i => {
+    const x = d.v[i.name]
+    if (i.name === 'scene' && paidScene) return // what they paid for wins
+    if (/checkbox|radio/.test(i.type)) i.checked = (x || []).includes(i.value)
+    else if (x) i.value = x
+  })
+  put(); capLangs(); words(); put() // the language boxes only exist once their languages are ticked
+  Object.entries(d.r).forEach(([id, list]) => { if (!list.length) return
+    const box = document.getElementById(id); while (box.children.length < list.length) addRow(id)
+    list.forEach((o, n) => box.children[n].querySelectorAll('input').forEach(i => { i.value = o[i.dataset.k] || '' })) })
+  document.getElementById('kept').hidden = false; limits(); peek()
+}
+let draftT = 0
+;['input', 'change', 'click'].forEach(ev => form.addEventListener(ev, () => { if (sent) return; clearTimeout(draftT); draftT = setTimeout(saveDraft, 400) }))
+addEventListener('pagehide', () => { if (draftT && !sent) saveDraft() })
+let sent = false
+
+// dates that can't be right: a wedding in the past, or replies due after the wedding
+function limits() {
+  const n = new Date(), day = new Date(n - n.getTimezoneOffset() * 6e4).toISOString().slice(0, 10)
+  form.date.min = form.rsvpBy.min = day; form.rsvpBy.max = form.date.value
+  form.date.setCustomValidity(form.date.value && form.date.value < day ? 'This date has passed. Please check the year.' : '')
+  form.rsvpBy.setCustomValidity(form.rsvpBy.value && form.rsvpBy.value < day ? 'This date has passed. Please check the year.' : form.rsvpBy.value && form.date.value && form.rsvpBy.value > form.date.value ? 'This is after your wedding. Please pick an earlier date.' : '')
+}
+form.addEventListener('change', limits); limits()
+form.querySelectorAll('textarea').forEach(t => { t.maxLength = 4900 }) // the studio keeps 5000 characters of each answer
+
 plan(); checkBooking()
 
 
@@ -352,17 +395,23 @@ function shrink(file) {
 form.querySelectorAll('input[type=file]').forEach(inp => inp.addEventListener('change', async () => {
   const slot = inp.name, max = slot === 'hero' ? 1 : inp.dataset.max ? +inp.dataset.max : CONFIG.plans[form.plan.value].photos
   const files = [...inp.files].slice(0, max)
-  if (inp.files.length > max) status.textContent = `We kept the first ${max} photos.`
-  try { photos[slot] = await Promise.all(files.map(shrink)) } catch (err) { status.textContent = err.message }
-  document.querySelector(`.thumbs[data-for=${slot}]`).innerHTML = photos[slot].map(p => `<img src="${p.data}" alt="">`).join('')
+  // one photo that can't be read never costs them the others, and the reason shows beside the photos
+  const got = await Promise.allSettled(files.map(shrink)), bad = files.filter((f, n) => got[n].status === 'rejected').map(f => f.name)
+  photos[slot] = got.filter(x => x.status === 'fulfilled').map(x => x.value)
+  const box = document.querySelector(`.thumbs[data-for=${slot}]`)
+  let say = box.nextElementSibling
+  if (!say || !say.matches('.photomsg')) { say = document.createElement('p'); say.className = 'small photomsg'; say.style.margin = 0; say.setAttribute('role', 'status'); box.after(say) }
+  say.textContent = [inp.files.length > max && max > 1 && `We kept the first ${max} photos.`, bad.length && `We couldn’t read ${bad.join(', ')}. Please save ${bad.length > 1 ? 'them as JPGs' : 'it as a JPG'} and choose your photos again, or email ${bad.length > 1 ? 'them' : 'it'} to us later.`].filter(Boolean).join(' ')
+  box.innerHTML = photos[slot].map(p => `<img src="${p.data}" alt="">`).join('')
 }))
 
+// one order number per visit, so pressing Send again after a dropped connection carries on instead of starting over
+const orderId = new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7), uploaded = new Set()
 form.addEventListener('submit', async e => {
   e.preventDefault()
   if (!form.reportValidity()) return
   const fd = new FormData(form), k = fd.get('plan')
   const langs = fd.getAll('lang')
-  const orderId = new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7)
   const order = { type: 'order', orderId, planName: CONFIG.plans[k].name, sessionId, payCheck, extras: Object.keys(paid).map(k => k + ':' + paid[k]).join(','), languages: langs.join(', '),
     schedule: JSON.stringify(rows('sched')), events: k === 'dfy' ? '' : JSON.stringify(rows('events')), hotels: JSON.stringify(rows('hotels')),
     photoCount: Object.values(photos).reduce((n, a) => n + a.length, 0) }
@@ -378,8 +427,10 @@ form.addEventListener('submit', async e => {
   try {
     const all = Object.entries(photos).filter(([slot]) => k === 'cus' || (slot !== 'venue' && slot !== 'mood')).flatMap(([slot, list]) => list.map((p, n) => [slot === 'hero' ? 'hero' : slot + '-' + (n + 1), p]))
     for (const [n, [slot, p]] of all.entries()) {
+      if (uploaded.has(p)) continue
       status.textContent = `Uploading photo ${n + 1} of ${all.length}…`
       await sendStudio({ type: 'photo', orderId, sessionId, slot, name: p.name, data: p.data.split(',')[1] })
+      uploaded.add(p)
     }
     status.textContent = 'Sending your details…'
     await sendStudio(order)
@@ -399,7 +450,7 @@ form.addEventListener('submit', async e => {
     document.querySelector('.page-hd').hidden = true; document.getElementById('oflow').hidden = true
     const imgs = ['villa-invite', 'pearl-day', 'amalfi-invite', 'cathedral-day', 'villa-soiree', 'pearl-invite', 'amalfi-day', 'cathedral-invite', 'villa-day', 'pearl-stay', 'amalfi-soiree', 'cathedral-stay', 'villa-story', 'pearl-soiree', 'amalfi-stay', 'cathedral-soiree']
     document.querySelector('#done .track').innerHTML = imgs.concat(imgs).map(n => `<img src="/assets/form/${n}.webp" alt="">`).join('')
-    try { localStorage.removeItem('vw-session') } catch (e) {}
+    try { localStorage.removeItem('vw-session'); localStorage.removeItem(DRAFT); sent = true } catch (e) {}
     document.getElementById('done').hidden = false; scrollTo({ top: 0 })
   } catch (err) {
     status.textContent = 'Something didn’t send. Check your connection and press Send again; nothing is lost.'; btn.disabled = false

@@ -154,6 +154,7 @@
 const book = document.getElementById('book'), extras = extrasBox(document.getElementById('extras'), pick)
 function pick() { extras.draw('cus'); document.getElementById('tPrice').textContent = '$' + (CONFIG.plans.cus.price + extras.total()); document.getElementById("tWas").textContent = "$" + (CONFIG.plans.cus.was + extras.total()); wireBook(book, 'cus', extras.picked()); wireBuy(book.parentElement) }
 pick()
+addEventListener('pageshow', () => { extras.sync(); pick() }) // the browser may have put ticks back after a reload
 const f = document.getElementById('enq'), msg = document.getElementById('enqMsg')
 f.addEventListener('submit', async e => {
   e.preventDefault()

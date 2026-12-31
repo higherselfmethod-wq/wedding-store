@@ -77,6 +77,7 @@ function doGet(e) {
     const v = isPreview(p.session) ? { configured: true, paid: true, plan: p.plan || 'dfy', seat: p.seat === '1', amount: 'preview', preview: true } : verify(p.session)
     out = { preview: !!v.preview, configured: v.configured, paid: !!v.paid, plan: v.plan || '', seat: !!v.seat, email: v.email || '', amount: v.amount || '', used: v.paid && !v.preview ? sessionUsed(p.session) : false }
   }
+  if (p.action === 'welcome') { try { out = welcome(p.session) } catch (err) { console.error(err); out = { sent: false } } }
   if (p.callback && /^[\w.]{1,40}$/.test(p.callback))
     return ContentService.createTextOutput(p.callback + '(' + JSON.stringify(out) + ')').setMimeType(ContentService.MimeType.JAVASCRIPT)
   return json(out)
@@ -440,7 +441,7 @@ function matchEmail(sceneKey, planKey) {
 const WAIT_TAB = 'Waiting for form'
 const WAIT_HEAD = ['Paid seen', 'Email', 'Plan', 'Amount', 'Email 1', 'Email 2', 'Email 3', 'Form received', 'Stop', 'Problem', 'Session']
 const MINUTE = 60000, DAY = 864e5
-const WAIT_AFTER = [15 * MINUTE, 2 * DAY, 5 * DAY] // since the payment was first seen
+const WAIT_AFTER = [0, 2 * DAY, 5 * DAY] // since the payment was first seen: the first one goes straight away
 
 function followUp() {
   const lock = LockService.getScriptLock()
@@ -453,25 +454,46 @@ function followUp() {
       sh.appendRow([new Date(now), "'" + s.email, s.plan, s.amount, '', '', '', '', '', '', s.id])
     })
     if (sh.getLastRow() < 2) return
-    sh.getRange(2, 1, sh.getLastRow() - 1, WAIT_HEAD.length).getValues().forEach((r, i) => {
-      const row = i + 2, set = (col, v) => sh.getRange(row, col).setValue(v)
-      if (r[7] || String(r[8]).trim()) return
-      if (sessionUsed(r[10])) return set(8, new Date())
-      const n = r[4] ? r[5] ? r[6] ? 3 : 2 : 1 : 0 // how many have gone out
-      if (n > 2 || now - new Date(r[0]).getTime() < WAIT_AFTER[n]) return
-      if (n && now - new Date(r[3 + n]).getTime() < DAY) return // never two within a day, even after an outage
-      if (MailApp.getRemainingDailyQuota() < 5) return
-      const to = String(r[1]).replace(/^'/, '')
-      try {
-        const m = waitEmail(n, r[2], r[10])
-        MailApp.sendEmail({ to: to, subject: m.subject, htmlBody: m.html, body: m.text, name: 'Vowerie', replyTo: REPLY_TO })
-        set(5 + n, new Date())
-      } catch (err) {
-        if (!r[9]) { set(10, String(err)); notify('A couple paid, but our email to them failed', { email: to, plan: PLAN_LABEL[r[2]] || r[2], error: String(err) }) }
-        return
-      }
-      if (n === 2) notify('Paid 5 days ago, no order form yet: ' + to, { email: to, plan: PLAN_LABEL[r[2]] || r[2], paid: r[3], next: 'They have had all three emails. Please write to them yourself.' })
-    })
+    sh.getRange(2, 1, sh.getLastRow() - 1, WAIT_HEAD.length).getValues().forEach((r, i) => waitStep(sh, i + 2, r, now))
+  } finally { lock.releaseLock() }
+}
+
+// Sends one couple the next email they are due, if any
+function waitStep(sh, row, r, now) {
+  const set = (col, v) => sh.getRange(row, col).setValue(v)
+  if (r[7] || String(r[8]).trim()) return
+  if (sessionUsed(r[10])) return set(8, new Date())
+  const n = r[4] ? r[5] ? r[6] ? 3 : 2 : 1 : 0 // how many have gone out
+  if (n > 2 || now - new Date(r[0]).getTime() < WAIT_AFTER[n]) return
+  if (n && now - new Date(r[3 + n]).getTime() < DAY) return // never two within a day, even after an outage
+  if (MailApp.getRemainingDailyQuota() < 5) return
+  const to = String(r[1]).replace(/^'/, '')
+  try {
+    sendWait(to, waitEmail(n, r[2], r[10]))
+    set(5 + n, new Date())
+  } catch (err) {
+    if (!r[9]) { set(10, String(err)); notify('A couple paid, but our email to them failed', { email: to, plan: PLAN_LABEL[r[2]] || r[2], error: String(err) }) }
+    return
+  }
+  if (n === 2) notify('Paid 5 days ago, no order form yet: ' + to, { email: to, plan: PLAN_LABEL[r[2]] || r[2], paid: r[3], next: 'They have had all three emails. Please write to them yourself.' })
+}
+function sendWait(to, m) { MailApp.sendEmail({ to: to, subject: m.subject, htmlBody: m.html, body: m.text, name: 'Vowerie', replyTo: REPLY_TO }) }
+
+// The order page calls this as soon as Stripe sends a couple back, so our first email is on its way within seconds.
+// Once per payment, only to the address they paid with. If they close the page too soon, followUp() sends it instead.
+function welcome(sid) {
+  if (isPreview(sid)) { const m = waitEmail(0, 'dfy', sid); m.subject = '[Preview] ' + m.subject; sendWait(OWNER_EMAIL, m); return { sent: true, email: OWNER_EMAIL } }
+  const v = verify(sid)
+  if (!v.paid || !v.plan || !EMAIL.test(v.email)) return { sent: false }
+  const lock = LockService.getScriptLock()
+  if (!lock.tryLock(8000)) return { sent: false }
+  try {
+    if (sessionUsed(sid)) return { sent: false }
+    const sh = waitSheet(), now = Date.now(), find = () => sh.getLastRow() < 2 ? -1 : sh.getRange(2, 11, sh.getLastRow() - 1, 1).getValues().findIndex(r => r[0] === sid)
+    if (find() < 0) sh.appendRow([new Date(now), "'" + v.email, v.plan, v.amount, '', '', '', '', '', '', sid])
+    const row = find() + 2, read = () => sh.getRange(row, 1, 1, WAIT_HEAD.length).getValues()[0]
+    if (!read()[4]) waitStep(sh, row, read(), now)
+    return { sent: !!read()[4], email: v.email }
   } finally { lock.releaseLock() }
 }
 

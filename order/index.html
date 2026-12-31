@@ -29,6 +29,7 @@
   <p class="kick" id="thanks">Thank you for booking</p>
   <h1>Your wedding, <em>in your words</em></h1>
   <p class="lead" id="lead">This is everything we need to make your site. Anything you don’t have yet, leave blank and email it to us later.</p>
+  <p class="small" id="mailed" style="max-width:60ch;margin-top:10px" aria-live="polite" hidden></p>
   <p class="small" id="checking" hidden>Checking your booking…</p>
 </div>
 
@@ -175,6 +176,7 @@
   <div class="marq" aria-hidden="true"><div class="track"></div></div>
   <p class="kick">Received</p><h2>Thank you, <em id="doneNames"></em></h2>
   <p class="lead" style="margin:0 auto" id="doneText">We’ve got everything. Your private preview link will arrive by email within 5–7 working days, and you can ask for changes until it’s just right.</p>
+  <p id="doneMail" style="margin:14px auto 0;max-width:52ch" aria-live="polite" hidden></p>
   <a class="btn ghost" href="/">Back to the home page</a>
 </div>
 </div>
@@ -289,6 +291,10 @@ function gate(kind) {
   }
   g.hidden = false
 }
+function mailedNote(id, before, email, after) {
+  const n = document.getElementById(id), b = document.createElement('b')
+  b.textContent = email; b.style.overflowWrap = 'anywhere'; n.replaceChildren(before, b, after + ' Can’t see it? Look in your spam folder, and mark it “not spam”.'); n.hidden = false
+}
 async function checkBooking() {
   if (CONFIG.test) return plan()
   let sid = qs.get('session_id') || ''
@@ -306,6 +312,10 @@ async function checkBooking() {
     seatPaid = !!r.seat; payCheck = 'paid ✓ ' + (r.amount || '')
     if (r.email && !form.email.value) form.email.value = r.email
     lockPlan(CONFIG.plans[r.plan] ? r.plan : form.plan.value)
+    // our own "we've got your payment" email leaves now, not when the form is sent
+    if (!r.preview || qs.get('mail') === '1') jsonp(CONFIG.studio + '?action=welcome&session=' + encodeURIComponent(sid)).then(w => {
+      if (w && w.sent) mailedNote('mailed', 'We’ve emailed ', w.email, ' to confirm your payment.')
+    }).catch(() => {}) // too slow or offline: the studio sends it by itself a few minutes later
   } else { payCheck = 'not verified, check Stripe'; seatPaid = qs.get('seat') === '1'; lockPlan(form.plan.value) }
 }
 plan(); checkBooking()
@@ -359,14 +369,17 @@ form.addEventListener('submit', async e => {
     status.textContent = 'Sending your details…'
     await sendStudio(order)
     // the send itself gets no answer, so ask whether this booking's details have really arrived
+    let mailed = /^preview_/.test(sessionId)
     if (/^cs_/.test(sessionId)) {
       let r = null
       try { r = await jsonp(CONFIG.studio + '?action=verify&session=' + encodeURIComponent(sessionId)) } catch (e) {}
       if (r && r.paid && !r.used) throw new Error('not saved')
+      mailed = !!(r && r.paid)
     }
     form.hidden = true
     document.getElementById('doneNames').textContent = order.name1 + ' & ' + order.name2
     if (k === 'cus') document.getElementById('doneText').textContent = 'We’ve got everything. We’ll email you a plan of your scenes within 2 working days, then start painting your venue once you’re happy.'
+    if (mailed) mailedNote('doneMail', 'We’ve sent a confirmation to ', order.email, '.')
     document.querySelector('.page-hd').hidden = true; document.getElementById('oflow').hidden = true
     const imgs = ['villa-invite', 'pearl-day', 'amalfi-invite', 'cathedral-day', 'villa-soiree', 'pearl-invite', 'amalfi-day', 'cathedral-invite', 'villa-day', 'pearl-stay', 'amalfi-soiree', 'cathedral-stay', 'villa-story', 'pearl-soiree', 'amalfi-stay', 'cathedral-soiree']
     document.querySelector('#done .track').innerHTML = imgs.concat(imgs).map(n => `<img src="/assets/form/${n}.webp" alt="">`).join('')
